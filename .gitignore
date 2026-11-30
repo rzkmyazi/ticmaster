@@ -40,3 +40,6 @@ apercus/
 apercu-maintenance.html
 .neon
 node_modules/
+
+# Sauvegardes automatiques (générées au démarrage)
+instance/sauvegardes/
