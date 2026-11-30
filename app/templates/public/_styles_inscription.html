@@ -1,0 +1,282 @@
+{# Build 1.042.0 / 1.042.1 — styles partagés par le formulaire d'inscription,
+   la page de confirmation et le suivi du dossier.
+   Tout est local à la page : aucune feuille externe, donc rien ne dépend d'un
+   chargement réseau (les aperçus et les connexions lentes y gagnent). #}
+<style>
+  /* ===================================================================
+     1. Navigation publique sur téléphone
+     ===================================================================
+     L'arrivée de « Aller en Allemagne » faisait sortir « Se connecter » de
+     l'écran à 390 px. Les entrées secondaires passent dans un menu déroulant ;
+     l'accès Allemagne garde un libellé court (le drapeau). */
+  .pub-nav-court { display: none; }
+  .pub-nav-menu { display: none; position: relative; }
+  .pub-nav-menu > summary {
+    list-style: none; cursor: pointer; display: grid; place-items: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid rgba(148,178,230,.35); color: inherit;
+  }
+  .pub-nav-menu > summary::-webkit-details-marker { display: none; }
+  .pub-nav-menu-liste {
+    position: absolute; left: 0; top: calc(100% + .4rem); z-index: 40;
+    display: grid; min-width: 11rem; padding: .35rem; text-align: left;
+    border-radius: 12px; background: var(--surface, #fff);
+    border: 1px solid rgba(148,178,230,.3);
+    box-shadow: 0 16px 38px rgba(15,23,42,.18);
+  }
+  .pub-nav-menu-liste a {
+    padding: .5rem .6rem; border-radius: 8px; text-decoration: none; color: inherit;
+    font-size: .9rem; display: block;
+  }
+  .pub-nav-menu-liste a:hover, .pub-nav-menu-liste a:focus-visible {
+    background: var(--surface-2, rgba(148,178,230,.12));
+  }
+  .pub-nav-menu-theme { display: flex; justify-content: center; padding: .35rem 0; }
+
+  @media (max-width: 640px) {
+    /* Marque sur une ligne, navigation sur la suivante (dessin d'origine de
+       app.css) ; il ne reste ici que : ☰ · 🇩🇪 · « Se connecter ». */
+    .pub-nav-menu { display: block; }
+    .public-nav .pub-nav-secondaire { display: none; }
+    .public-nav .pub-nav-long { display: none; }
+    .public-nav .pub-nav-court { display: inline; font-size: 1.1rem; line-height: 1; }
+    .public-nav .pub-nav-theme { display: none; }
+    .public-nav { justify-content: flex-start; gap: .35rem; overflow-x: visible; }
+    .public-nav .btn--sm { min-height: 42px; padding: .35rem .6rem; font-size: .8rem; }
+  }
+  @media (max-width: 360px) {
+    .public-header .brand-name { letter-spacing: 0; }
+  }
+
+  /* ===================================================================
+     2. Le cadre général
+     =================================================================== */
+  .ins-wrap { max-width: 62rem; margin: 0 auto; padding: 1.2rem 1rem 3rem; box-sizing: border-box; }
+  .ins-wrap > * { min-width: 0; }
+
+  /* --- bandeau d'accueil (formulaire) --- */
+  .ins-hero {
+    background:
+      radial-gradient(900px 340px at 12% -20%, rgba(255,196,0,.20), transparent 62%),
+      radial-gradient(700px 320px at 92% 0%, rgba(213,0,0,.16), transparent 60%),
+      linear-gradient(180deg, #12161f, #1b2130);
+    color: #f6f7fb; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .ins-hero-in { max-width: 62rem; margin: 0 auto; padding: clamp(1.6rem,4vw,3rem) 1rem clamp(1.4rem,3vw,2.2rem); }
+  .ins-eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .74rem; font-weight: 700;
+    color: #ffd24a; margin: 0 0 .7rem; }
+  .ins-h1 { font-size: clamp(1.65rem, 4.2vw, 2.7rem); line-height: 1.12; margin: 0 0 .8rem; font-weight: 800; }
+  .ins-h1 span { color: #ffd24a; }
+  /* Le chapeau est lisible sur fond clair (confirmation, suivi) ; dans le
+     bandeau sombre, la règle .ins-hero ci-dessous le repasse en clair. */
+  .ins-chapeau { font-size: clamp(.98rem, 1.6vw, 1.08rem); line-height: 1.6;
+    color: var(--text, #2b3445); max-width: 44rem; margin: 0 0 1.1rem; }
+  .ins-hero .ins-chapeau { color: rgba(246,247,251,.86); }
+  .ins-garanties { list-style: none; margin: 0 0 1.3rem; padding: 0; display: grid; gap: .6rem; max-width: 47rem; }
+  .ins-garanties li { display: flex; gap: .6rem; align-items: flex-start; font-size: .92rem;
+    line-height: 1.5; color: rgba(246,247,251,.82); }
+  .ins-garanties .ic { flex: 0 0 auto; margin-top: .15rem; color: #ffd24a; }
+  .ins-hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+  /* --- les trois étapes --- */
+  .ins-etapes { list-style: none; margin: 0 0 1.4rem; padding: 0; display: grid; gap: .7rem;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .ins-etapes li { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem .9rem;
+    border: 1px solid rgba(148,178,230,.22); border-radius: 14px; background: var(--surface, #fff);
+    font-size: .9rem; line-height: 1.45; min-width: 0; }
+  .ins-etape-n { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid;
+    place-items: center; font-weight: 800; font-size: .85rem; background: #ffd24a; color: #1b2130; }
+
+  /* --- les repères du visa --- */
+  .ins-reperes { margin: 0 0 1.6rem; padding: 1rem; border-radius: 16px;
+    border: 1px solid rgba(148,178,230,.22); background: var(--surface-2, rgba(148,178,230,.07)); }
+  .ins-reperes-tete h2 { font-size: 1.08rem; margin: 0 0 .25rem; }
+  .ins-reperes-tete p { margin: 0 0 .9rem; font-size: .88rem; line-height: 1.5; }
+  .ins-reperes-grille { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .ins-repere { display: flex; gap: .6rem; align-items: flex-start; padding: .65rem .7rem;
+    border-radius: 12px; background: var(--surface, #fff); border: 1px solid rgba(148,178,230,.16);
+    font-size: .82rem; line-height: 1.45; min-width: 0; }
+  .ins-repere-n { flex: 0 0 auto; font-weight: 800; font-size: .95rem; color: #b8860b;
+    min-width: 3.6rem; }
+  .ins-reperes-note { display: flex; gap: .5rem; align-items: flex-start; margin: .8rem 0 .4rem;
+    font-size: .82rem; line-height: 1.5; color: var(--text-2, #667085); }
+  .ins-reperes-note .ic { flex: 0 0 auto; margin-top: .15rem; }
+
+  /* --- messages d'erreur --- */
+  .ins-alerte { border: 1px solid rgba(213,0,0,.35); background: rgba(213,0,0,.07);
+    border-radius: 14px; padding: .9rem 1rem; margin: 0 0 1.2rem; font-size: .9rem; }
+  .ins-alerte strong { display: block; margin-bottom: .4rem; }
+  .ins-alerte ul { margin: 0 0 .4rem; padding-left: 1.1rem; display: grid; gap: .2rem; }
+  .ins-alerte a { color: inherit; }
+
+  /* --- le formulaire --- */
+  .ins-form { display: grid; gap: 1rem; }
+  .ins-groupe { border: 1px solid rgba(148,178,230,.22); border-radius: 16px; padding: .9rem;
+    background: var(--surface, #fff); margin: 0; min-width: 0; }
+  .ins-groupe legend { display: flex; gap: .55rem; align-items: center; padding: 0 .35rem;
+    font-size: .96rem; max-width: 100%; }
+  .ins-groupe-ic { font-size: 1.15rem; line-height: 1; }
+  .ins-groupe-txt { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+  .ins-grille { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    margin-top: .8rem; }
+  .ins-champ { display: flex; flex-direction: column; gap: .28rem; min-width: 0; }
+  .ins-champ.is-large { grid-column: 1 / -1; }
+  .ins-champ label { font-size: .85rem; font-weight: 600; }
+  .ins-champ input:not([type=checkbox]), .ins-champ select, .ins-champ textarea {
+    width: 100%; box-sizing: border-box; padding: .55rem .65rem; font-size: .92rem;
+    border-radius: 10px; border: 1px solid rgba(148,178,230,.4); background: var(--input-bg, #fff);
+    color: inherit; font-family: inherit; }
+  .ins-champ textarea { resize: vertical; min-height: 7rem; line-height: 1.5; }
+  .ins-champ input:focus, .ins-champ select:focus, .ins-champ textarea:focus {
+    outline: 2px solid #ffd24a; outline-offset: 1px; }
+  .ins-champ.is-erreur input, .ins-champ.is-erreur select, .ins-champ.is-erreur textarea {
+    border-color: rgba(213,0,0,.6); }
+  .ins-aide, .ins-compteur { font-size: .74rem; line-height: 1.4; color: var(--text-2, #667085); }
+  .ins-erreur { display: flex; gap: .35rem; align-items: flex-start; font-size: .78rem;
+    font-weight: 600; color: #b3261e; }
+  .ins-erreur .ic { flex: 0 0 auto; margin-top: .1rem; }
+  .ins-req { color: #b3261e; font-weight: 800; }
+  .ins-case { display: flex; gap: .55rem; align-items: flex-start; font-weight: 500; font-size: .88rem;
+    line-height: 1.5; }
+  .ins-case input { margin-top: .18rem; flex: 0 0 auto; width: 1.1rem; height: 1.1rem; }
+  .ins-piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .ins-envoi { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center;
+    justify-content: space-between; padding: .9rem 1rem; border-radius: 14px;
+    background: var(--surface-2, rgba(148,178,230,.07)); border: 1px solid rgba(148,178,230,.2); }
+  .ins-envoi p { margin: 0; max-width: 30rem; }
+
+  .ins-aide-bloc { margin-top: 1.6rem; padding: 1rem; border-radius: 16px;
+    border: 1px dashed rgba(148,178,230,.4); }
+  .ins-aide-bloc h2 { font-size: 1rem; margin: 0 0 .4rem; }
+  .ins-aide-bloc p { margin: 0 0 .8rem; font-size: .88rem; line-height: 1.55; }
+  .ins-aide-liens { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+  /* --- page de confirmation --- */
+  .ins-confirm { max-width: 46rem; }
+  .ins-confirm-top { text-align: center; margin-bottom: 1.2rem; }
+  .ins-confirm-ic { display: inline-grid; place-items: center; width: 3.4rem; height: 3.4rem;
+    border-radius: 50%; background: rgba(21,128,61,.12); color: #15803d; margin-bottom: .6rem; }
+  .ins-confirm-top h1 { margin: 0 0 .6rem; font-size: clamp(1.5rem, 3.6vw, 2.1rem); }
+  .ins-dossier { display: grid; gap: .2rem; justify-items: center; text-align: center;
+    padding: 1rem; border-radius: 16px; margin-bottom: 1.2rem;
+    background: rgba(255,210,74,.14); border: 1px solid rgba(255,210,74,.5); }
+  .ins-dossier-num { font-size: clamp(1.3rem, 4vw, 1.8rem); font-weight: 800; letter-spacing: .06em; }
+  .ins-suite { margin: 0 0 1.2rem; padding-left: 1.2rem; display: grid; gap: .7rem;
+    font-size: .9rem; line-height: 1.55; }
+  .ins-rappel { padding: 1rem; border-radius: 14px; background: var(--surface-2, rgba(148,178,230,.07));
+    border: 1px solid rgba(148,178,230,.2); font-size: .9rem; line-height: 1.55; box-sizing: border-box; }
+  .ins-rappel p { margin: 0 0 .6rem; }
+  .ins-rappel ul { margin: .4rem 0 .9rem; padding-left: 1.2rem; }
+  .ins-confirm-pied { margin-top: 1.2rem; }
+
+  /* --- suivi du dossier (1.042.1) --- */
+  .ins-suivi { max-width: 46rem; }
+  .ins-suivi-tete { text-align: center; margin-bottom: 1.3rem; }
+  .ins-suivi-ic { display: inline-grid; place-items: center; width: 3.4rem; height: 3.4rem;
+    border-radius: 50%; margin-bottom: .6rem; }
+  .ins-suivi-ic.is-attente { background: rgba(255,210,74,.18); color: #a1730b; }
+  .ins-suivi-ic.is-ok { background: rgba(21,128,61,.12); color: #15803d; }
+  .ins-suivi-ic.is-ko { background: rgba(179,38,30,.1); color: #b3261e; }
+  .ins-suivi-titre { font-size: clamp(1.35rem, 3.6vw, 1.95rem); line-height: 1.2;
+    margin: 0 0 .7rem; font-weight: 800; }
+  .ins-suivi-titre.is-ok { color: #15803d; }
+  .ins-suivi-titre.is-ko { color: #b3261e; }
+  .ins-suivi-ref { font-size: .82rem; color: var(--text-2, #667085); margin: 0; }
+  .ins-suivi-fiche { padding: 1rem; border-radius: 14px; margin-bottom: 1.1rem;
+    border: 1px solid rgba(148,178,230,.25); background: var(--surface-2, rgba(148,178,230,.07)); }
+  .ins-suivi-fiche dl { display: grid; gap: .5rem; margin: 0 0 .6rem;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .ins-suivi-fiche dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-2, #667085); font-weight: 700; margin: 0 0 .12rem; }
+  .ins-suivi-fiche dd { margin: 0; font-size: .88rem; overflow-wrap: anywhere; }
+  .ins-rappel--ko { border-color: rgba(179,38,30,.35); background: rgba(179,38,30,.05); }
+  .ins-motif { margin: .3rem 0 .8rem; padding: .6rem .7rem; border-radius: 10px;
+    background: var(--surface, #fff); border: 1px solid rgba(148,178,230,.25);
+    font-size: .88rem; white-space: pre-wrap; }
+
+  @media (max-width: 520px) {
+    .ins-wrap { padding-left: .85rem; padding-right: .85rem; }
+    .ins-groupe { padding: .8rem .7rem; }
+    .ins-suivi-fiche { padding: .8rem .7rem; }
+  }
+
+  /* --- mots de passe choisis à l'inscription (1.042.2) ---------------- */
+  .ins-mdp { position: relative; display: flex; }
+  .ins-mdp input { padding-right: 2.6rem; }
+  .ins-mdp-oeil {
+    position: absolute; right: .25rem; top: 50%; transform: translateY(-50%);
+    display: grid; place-items: center; width: 2.1rem; height: 2.1rem;
+    border: 0; border-radius: 8px; background: transparent; color: inherit;
+    cursor: pointer; opacity: .7;
+  }
+  .ins-mdp-oeil:hover, .ins-mdp-oeil:focus-visible { opacity: 1; background: rgba(148,178,230,.15); }
+  .ins-mdp-oeil:focus-visible { outline: 2px solid #ffd24a; outline-offset: 1px; }
+  /* Indicateur de solidité : trois segments, sans dépendance externe. */
+  .ins-force { display: flex; gap: .25rem; margin-top: .3rem; }
+  .ins-force span { flex: 1; height: 4px; border-radius: 2px; background: rgba(148,178,230,.3); }
+  .ins-force.is-1 span:nth-child(1) { background: #b3261e; }
+  .ins-force.is-2 span:nth-child(-n+2) { background: #d97706; }
+  .ins-force.is-3 span { background: #15803d; }
+
+
+  /* ==================================================================
+     Build 1.042.5 — « Mon formulaire se souvient de moi »
+     L'avancement, le brouillon retrouvé, la note de confidentialité.
+     Tout tient sur la largeur du téléphone : aucune grille, aucun débordement.
+     ================================================================== */
+  .ins-avancement {
+    /* Le bandeau public est collant (68 px) : sans ce décalage, la barre
+       d'avancement passait dessous et on n'en voyait que le bas. */
+    position: sticky; top: calc(var(--topbar-h, 68px) + 6px); z-index: 5;
+    margin: 0 0 .9rem; padding: .7rem .8rem .65rem;
+    border: 1px solid rgba(148,178,230,.28); border-radius: 14px;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(15,23,42,.06);
+  }
+  [data-theme="dark"] .ins-avancement { background: rgba(17,24,39,.92); }
+  .ins-avancement-tete {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .5rem; flex-wrap: wrap;
+  }
+  .ins-avancement-titre {
+    font-size: .78rem; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase; color: #2563eb;
+  }
+  .ins-avancement-suivant {
+    border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: .78rem; font-weight: 600;
+    color: #2563eb; text-decoration: underline; text-underline-offset: 2px;
+    padding: .1rem 0;
+  }
+  .ins-avancement-jauge {
+    height: 8px; border-radius: 999px; overflow: hidden;
+    background: rgba(148,178,230,.24); margin: .45rem 0 .4rem;
+  }
+  .ins-avancement-jauge > span {
+    display: block; height: 100%; width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb, #22d3ee);
+    transition: width .28s ease;
+  }
+  .ins-complet .ins-avancement-jauge > span {
+    background: linear-gradient(90deg, #15803d, #22c55e);
+  }
+  .ins-avancement-texte {
+    margin: 0; font-size: .82rem; font-weight: 600; line-height: 1.35;
+  }
+  .ins-brouillon-repris {
+    margin: .35rem 0 0; font-size: .78rem; line-height: 1.4;
+    color: #15803d; font-weight: 600;
+  }
+  .ins-brouillon-note {
+    margin: .3rem 0 0; font-size: .72rem; line-height: 1.4;
+    color: #64748b;
+  }
+  @media (max-width: 620px) {
+    .ins-avancement { padding: .6rem .65rem; border-radius: 12px; }
+    .ins-avancement-texte { font-size: .78rem; }
+    .ins-brouillon-note { font-size: .69rem; }
+  }
+</style>

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Classement{% endblock %}
+{% block page_title %}Classement{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Les élèves de la classe, du plus actif au moins actif</p>{% endblock %}
+
+{% block content %}
+<div class="alert alert-info mb-2">
+  {{ icon('info') }}
+  <div>
+    <strong>Comment sont calculés les points ?</strong>
+    <span style="display:block">
+      1 point par leçon terminée · 2 points par exercice réussi · 5 points par examen réussi ·
+      3 points par victoire en battle. Seuls votre nom, votre rang et vos compteurs sont
+      visibles : aucun message privé, aucune note détaillée.
+    </span>
+  </div>
+</div>
+
+{% if total == 0 %}
+{{ empty('Aucun élève dans la classe', 'Les comptes sont créés par l’administration.', 'users') }}
+{% else %}
+
+{% if podium %}
+<div class="podium">
+  {% for ligne in podium %}
+  <a class="podium-card podium-card--{{ loop.index }}{{ ' is-me' if ligne.moi }}"
+     href="{{ url_for('user.leaderboard') if not ligne.moi else url_for('user.my_progress') }}">
+    <span class="podium-rank">{{ icon('trophy', 18) }} {{ ligne.rang }}</span>
+    {{ avatar(ligne.user, 'md') }}
+    <strong>{{ ligne.nom }}</strong>
+    <span class="podium-points">{{ ligne.points }} pts</span>
+    <span class="podium-detail">moyenne {{ ligne.moyenne }} % · {{ ligne.victoires }} battle{{ 's' if ligne.victoires > 1 }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if mienne %}
+<div class="me-banner">
+  {{ icon('target', 16) }}
+  <span>Votre place : <strong>{{ mienne.rang }}<sup>e</sup> sur {{ total }}</strong>
+    — {{ mienne.points }} points, moyenne {{ mienne.moyenne }} %.</span>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('user.my_progress') }}">Voir ma progression</a>
+</div>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('chart') }} Classement complet</h2>
+    <span class="badge badge-neutral">{{ total }} élève{{ 's' if total > 1 }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data leaderboard-table">
+      <thead>
+        <tr>
+          <th class="num">Rang</th>
+          <th>Élève</th>
+          <th class="num">Points</th>
+          <th class="num col-opt">Moyenne</th>
+          <th class="num col-opt">Leçons</th>
+          <th class="num col-opt">Exercices</th>
+          <th class="num col-opt">Examens</th>
+          <th class="num col-opt">Battles</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ligne in (podium + lignes) %}
+        <tr{{ ' class="is-me-row"' if ligne.moi }}>
+          <td class="num" data-label="Rang"><strong>{{ ligne.rang }}</strong></td>
+          <td data-label="Élève">
+            <div class="cell-user">
+              {{ avatar(ligne.user, 'xs') }}
+              <div>
+                <strong>{{ ligne.nom }}{% if ligne.moi %} <span class="badge badge-accent">vous</span>{% endif %}</strong>
+                <small class="text-muted">@{{ ligne.user.username }}</small>
+              </div>
+            </div>
+          </td>
+          <td class="num" data-label="Points"><strong>{{ ligne.points }}</strong></td>
+          <td class="num col-opt" data-label="Moyenne">{{ ligne.moyenne }} %</td>
+          <td class="num col-opt" data-label="Leçons terminées">{{ ligne.lecons }}</td>
+          <td class="num col-opt" data-label="Exercices réussis">{{ ligne.exercices }}</td>
+          <td class="num col-opt" data-label="Examens réussis">{{ ligne.examens }}</td>
+          <td class="num col-opt" data-label="Battles gagnées">{{ ligne.victoires }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Aperçu — {{ theme.name }}{% endblock %}
+{% block page_title %}Aperçu · {{ theme.emoji }} {{ theme.name }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Vraies pages de TIC MASTER, thème appliqué — réservé au fondateur</p>{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evenements-admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="evt-head-actions">
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('evenements.index') }}">{{ icon('arrow-left', 15) }} Tous les univers</a>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('evenements.personnaliser', key=key) }}">{{ icon('sliders', 15) }} Personnaliser</a>
+  {% if est_actif %}
+  <span class="evt-pill evt-pill--live"><span class="evt-dot"></span> Déjà en ligne</span>
+  {% else %}
+  <form method="post" action="{{ url_for('evenements.activer') }}" class="inline-form"
+        data-confirm="Activer {{ theme.name }} pour TOUTE la plateforme ?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ url_for('evenements.apercu', key=key) }}">
+    <input type="hidden" name="key" value="{{ key }}">
+    <button class="btn btn-primary btn-sm" type="submit">{{ icon('play', 14) }} Activer pour tous</button>
+  </form>
+  {% endif %}
+</div>
+
+<p class="evt-hint">
+  Ce n'est pas une maquette : les cadres ci-dessous affichent de <strong>vraies pages</strong> du site
+  (connexion, profil, administration) avec votre thème. Les autres membres ne le voient pas tant
+  que vous n'avez pas cliqué sur « Activer ».
+</p>
+
+<div class="evt-apercu-grid">
+  <section class="evt-apercu-bloc">
+    <h4>{{ icon('user', 15) }} Téléphone · page de connexion</h4>
+    <div class="evt-frame evt-frame--phone">
+      <iframe title="Page de connexion avec le thème" loading="lazy"
+              src="{{ url_for('auth.login', apercu=jeton) }}"></iframe>
+    </div>
+  </section>
+
+  <section class="evt-apercu-bloc">
+    <h4>{{ icon('user', 15) }} Téléphone · espace personnel</h4>
+    <div class="evt-frame evt-frame--phone">
+      <iframe title="Profil avec le thème" loading="lazy"
+              src="{{ url_for('user.profile', evenement=key) }}"></iframe>
+    </div>
+  </section>
+
+  <section class="evt-apercu-bloc evt-apercu-bloc--wide">
+    <h4>{{ icon('grid', 15) }} Ordinateur · tableau de bord</h4>
+    <div class="evt-frame evt-frame--desktop">
+      <iframe title="Tableau de bord avec le thème" loading="lazy"
+              src="{{ url_for('admin.dashboard', evenement=key) }}"></iframe>
+    </div>
+  </section>
+</div>
+{% endblock %}

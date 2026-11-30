@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+
+{% block title %}{{ 'Nouveau compte' if mode == 'create' else 'Modifier un compte' }}{% endblock %}
+{% block page_title %}{{ 'Inscrire un élève' if mode == 'create' else 'Modifier le compte' }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ 'Les identifiants sont communiqués une seule fois' if mode == 'create' else '@' ~ user.username }}</p>{% endblock %}
+
+{% block content %}
+<div class="row mb-2">
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.users') }}">{{ icon('arrow-left') }} Retour à la liste</a>
+</div>
+
+{% if created %}
+<div class="card mb-2" style="border-color:rgba(52,211,153,.5)">
+  <div class="card-body">
+    <div class="row mb-2">
+      <span class="badge badge-success">{{ icon('check-circle') }} Compte créé</span>
+    </div>
+    <h2 class="card-title mb-2">Identifiants à communiquer</h2>
+    <div class="grid grid-3">
+      <div class="stat">
+        <span class="stat-label">Identifiant</span>
+        <div class="stat-value mono" style="font-size:1.05rem" id="created-username">{{ created.username }}</div>
+        <button type="button" class="btn btn-ghost btn-sm mt-1" data-copy="{{ created.username }}">
+          {{ icon('file', 14) }} Copier l'identifiant
+        </button>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Mot de passe temporaire</span>
+        <div class="stat-value mono" style="font-size:1.05rem" id="created-password">{{ created.password }}</div>
+        <button type="button" class="btn btn-ghost btn-sm mt-1" data-copy="{{ created.password }}">
+          {{ icon('file', 14) }} Copier le mot de passe
+        </button>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Rôle</span>
+        <div class="stat-value" style="font-size:1.05rem">{{ role_labels.get(created.role) }}</div>
+      </div>
+    </div>
+    {% if created.espaces_retires %}
+    <div class="alert alert-info mt-2">
+      {{ icon('info') }}
+      <span>Les espaces présents au début ou à la fin du mot de passe saisi ont été retirés :
+        le mot de passe affiché ci-dessus est exactement celui qui fonctionne.</span>
+    </div>
+    {% endif %}
+    <div class="alert alert-warning mt-2">
+      {{ icon('alert') }}
+      <span>Ce mot de passe ne sera plus affiché. Transmettez-le par un canal sûr : l'élève devra le
+        changer à la première connexion. Attention : les majuscules comptent et il ne doit y avoir
+        <strong>aucune espace</strong> avant ou après.</span>
+    </div>
+    <div class="row mt-2">
+      <a class="btn btn-success btn-sm" href="{{ url_for('auth.login') }}" target="_blank" rel="noopener">
+        {{ icon('key') }} Ouvrir la page de connexion
+      </a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.user_new') }}">{{ icon('plus') }} Inscrire un autre élève</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.users') }}">Retour à la liste</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="auth-error auth-error--form mb-2" id="form-error" role="alert" tabindex="-1"
+     data-scroll-into-view>
+  {{ icon('alert') }}
+  <span>
+    {{ error }}
+    {% if mode == 'create' %}<br><strong>Aucun compte n'a été enregistré</strong> : corrigez puis validez à nouveau.{% endif %}
+  </span>
+</div>
+{% endif %}
+
+<form method="post" class="grid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('user') }} Identité</h2></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="last_name">Nom</label>
+            <input type="text" id="last_name" name="last_name" value="{{ form.last_name }}" maxlength="80" placeholder="Ex. Rakoto">
+          </div>
+          <div class="field">
+            <label for="first_name">Prénom</label>
+            <input type="text" id="first_name" name="first_name" value="{{ form.first_name }}" maxlength="80" placeholder="Ex. Jean">
+          </div>
+          <div class="field">
+            <label for="pseudo">Pseudo</label>
+            <input type="text" id="pseudo" name="pseudo" value="{{ form.pseudo }}" maxlength="64" placeholder="Ex. LeRoiDuRéseau">
+            <span class="hint">Le surnom affiché dans la classe et sur le fil d'actualité.</span>
+          </div>
+          <div class="field">
+            <label for="username">Nom d'utilisateur sur le site</label>
+            <input type="text" id="username" name="username" value="{{ form.username }}"
+                   {{ 'readonly' if mode == 'edit' }} maxlength="32" autocapitalize="none"
+                   autocorrect="off" spellcheck="false"
+                   placeholder="généré automatiquement si vide (ex. kanto.rasoanaivo)">
+            <span class="hint">3 à 32 caractères : lettres, chiffres, point, tiret, souligné.
+              Laissé vide, il est tiré du nom complet (le même identifiant est affiché après la création).</span>
+          </div>
+          <div class="field full">
+            <label for="full_name">Nom complet <span class="req">*</span></label>
+            <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="160" placeholder="Renseigné automatiquement depuis le nom et le prénom">
+            <span class="hint">Sert de nom de battle en solo et d'affichage partout dans l'application.</span>
+          </div>
+          <div class="field">
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="190" placeholder="prenom.nom@exemple.mg">
+          </div>
+          <div class="field">
+            <label for="bio">Note interne / biographie</label>
+            <input type="text" id="bio" name="bio" value="{{ form.bio }}" maxlength="1000">
+          </div>
+        </div>
+
+        {% if mode == 'create' %}
+        <div class="field">
+          <label for="password">Mot de passe temporaire</label>
+          <div class="input-group">
+            <input type="text" id="password" name="password" autocomplete="new-password"
+                   data-password-policy
+                   placeholder="Laisser vide pour générer automatiquement"
+                   aria-describedby="password-policy">
+            <button type="button" class="pw-toggle" data-copy-target="password" aria-label="Copier">{{ icon('file') }}</button>
+          </div>
+          <span class="hint">10 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.
+            Les espaces de bord sont retirés automatiquement.</span>
+          <ul class="pw-checks" id="password-policy" aria-live="polite">
+            <li data-check="length">{{ icon('check', 13) }} 10 caractères minimum</li>
+            <li data-check="upper">{{ icon('check', 13) }} Une majuscule</li>
+            <li data-check="lower">{{ icon('check', 13) }} Une minuscule</li>
+            <li data-check="digit">{{ icon('check', 13) }} Un chiffre</li>
+            <li data-check="special">{{ icon('check', 13) }} Un caractère spécial</li>
+          </ul>
+        </div>
+        <label class="checkbox mb-2">
+          <input type="checkbox" name="must_change" value="1" checked>
+          <span>Obliger le changement de mot de passe à la première connexion (recommandé)</span>
+        </label>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('books') }} Dossier scolaire</h2>
+        <span class="badge badge-info">Élève</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="class_number">Numéro en classe</label>
+            <input type="number" id="class_number" name="class_number" min="1" max="999"
+                   value="{{ form.class_number }}" placeholder="Ex. 7">
+          </div>
+          <div class="field">
+            <label for="study_level">Niveau d'étude</label>
+            <select id="study_level" name="study_level">
+              <option value="">— non renseigné —</option>
+              {% for level in levels %}<option value="{{ level }}" {{ 'selected' if form.study_level == level }}>{{ level }}</option>{% endfor %}
+              {% if form.study_level and form.study_level not in levels %}<option value="{{ form.study_level }}" selected>{{ form.study_level }} (ancien niveau)</option>{% endif %}
+            </select>
+            <small class="text-xs text-muted">Le niveau décide des cours que l'élève peut ouvrir.</small>
+          </div>
+          <div class="field">
+            <label for="gender">Sexe</label>
+            <select id="gender" name="gender">
+              <option value="">— non renseigné —</option>
+              {% for key, label in genders.items() %}
+              <option value="{{ key }}" {{ 'selected' if form.gender == key }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="class_group">Groupe</label>
+            {% if current_user.is_super_admin %}
+            <input type="number" id="class_group" name="class_group" min="1" max="99" step="1"
+                   list="group-options" placeholder="1, 2, 3, 4…"
+                   value="{{ form.class_group if form.class_group not in (none, '') else '' }}">
+            <datalist id="group-options">
+              {% for group in groups %}<option value="{{ group }}"></option>{% endfor %}
+            </datalist>
+            <span class="hint">Choisissez le numéro du groupe : 1, 2, 3 ou le nombre que vous voulez (jusqu'à 99).</span>
+            {% else %}
+            <input type="text" id="class_group" value="{{ ('Groupe ' ~ form.class_group) if form.class_group else 'Aucun groupe' }}" readonly>
+            <span class="hint">Seul le super administrateur attribue ou change le groupe.</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="alert alert-info">
+          {{ icon('info') }}
+          <span>Ces informations constituent le dossier scolaire de l'élève : elles apparaissent dans la liste de classe, les notes et la fiche de suivi.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('shield') }} Rôle & accès</h2></div>
+      <div class="card-body">
+        <div class="field">
+          <label for="role">Rôle</label>
+          <select id="role" name="role">
+            {% if current_user.is_super_admin %}
+            <option value="user" {{ 'selected' if form.role == 'user' or not form.role }}>Élève</option>
+            <option value="admin" {{ 'selected' if form.role == 'admin' }}>Admin</option>
+            <option value="super_admin" {{ 'selected' if form.role == 'super_admin' }}>Super Admin</option>
+            {% else %}
+            <option value="user" selected>Élève</option>
+            {% endif %}
+          </select>
+          {% if not current_user.is_super_admin %}
+          <span class="hint">Seul le super administrateur peut attribuer un rôle administrateur.</span>
+          {% else %}
+          <span class="hint">Trois rôles seulement : Super Admin, Admin, Élève.</span>
+          {% endif %}
+        </div>
+
+        {% if current_user.is_super_admin %}
+        <div class="field" id="champ-matiere">
+          <label for="professor_subject_id">Rôle (matière) du professeur <span class="req">*</span></label>
+          <select id="professor_subject_id" name="professor_subject_id">
+            <option value="">— Choisir la matière —</option>
+            {% for matiere in subjects %}
+            <option value="{{ matiere.id }}" {{ 'selected' if matiere_choisie == matiere.id|string }}>{{ matiere.name }}</option>
+            {% endfor %}
+          </select>
+          <span class="hint">
+            Obligatoire pour un compte <strong>Admin</strong> : c'est vous, super administrateur,
+            qui nommez le rôle (« professeur de SVT », « professeur d'EPS »…). Un élève n'a pas de matière.
+          </span>
+          {% if user and user.is_admin and not user.professor_subject_id %}
+          <span class="hint" style="color:var(--amber,#fbbf24)">Ce professeur n'a pas encore de matière : choisissez-la maintenant.</span>
+          {% endif %}
+        </div>
+        {% endif %}
+        <div class="field">
+          <label for="status">Statut du compte</label>
+          <select id="status" name="status">
+            <option value="active" {{ 'selected' if form.status == 'active' }}>Actif</option>
+            <option value="suspended" {{ 'selected' if form.status == 'suspended' }}>Suspendu</option>
+            <option value="disabled" {{ 'selected' if form.status == 'disabled' }}>Désactivé</option>
+          </select>
+        </div>
+        <div class="alert alert-info">
+          {{ icon('lock') }}
+          <span>Les permissions sont contrôlées côté serveur : masquer un bouton ne suffit pas.</span>
+        </div>
+      </div>
+      <div class="card-foot row">
+        <button class="btn btn-primary" type="submit">{{ icon('check') }} {{ 'Inscrire l\'élève' if mode == 'create' else 'Enregistrer' }}</button>
+        <a class="btn btn-ghost" href="{{ url_for('admin.users') }}">Annuler</a>
+      </div>
+    </section>
+
+    {% if mode == 'edit' %}
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('info') }} Compte</h2></div>
+      <div class="card-body text-sm">
+        <div class="row-between"><span class="text-muted">Créé le</span><strong>{{ fmt_dt(user.created_at) }}</strong></div>
+        <div class="row-between mt-1"><span class="text-muted">Dernière connexion</span><strong>{{ time_ago(user.last_login_at) }}</strong></div>
+        <div class="row-between mt-1"><span class="text-muted">Mot de passe changé</span><strong>{{ time_ago(user.password_changed_at) }}</strong></div>
+      </div>
+    </section>
+    {% endif %}
+  </aside>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+  (function () {
+    var last = document.getElementById("last_name");
+    var first = document.getElementById("first_name");
+    var full = document.getElementById("full_name");
+    if (!last || !first || !full) return;
+    var auto = !full.value;
+    function compose() {
+      if (!auto) return;
+      full.value = (last.value + " " + first.value).trim();
+    }
+    function touch() { auto = false; }
+    full.addEventListener("input", touch);
+    last.addEventListener("blur", compose);
+    first.addEventListener("blur", compose);
+  })();
+</script>
+
+<script nonce="{{ g.csp_nonce }}">
+  // V3.1 — la matière n'est demandée que pour un rôle administrateur
+  (function () {
+    var role = document.getElementById('role');
+    var champ = document.getElementById('champ-matiere');
+    var matiere = document.getElementById('professor_subject_id');
+    if (!role || !champ || !matiere) return;
+    function sync() {
+      var admin = role.value === 'admin';
+      champ.style.display = admin ? '' : 'none';
+      matiere.required = admin;
+    }
+    role.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+{% endblock %}

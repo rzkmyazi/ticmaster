@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }}{% endblock %}
+{% block page_title %}{{ item.title }}{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">
+  {{ item.libelle_type }}
+  {% if item.subject %} · {{ item.subject.name }}{% endif %}
+  {% if item.level %} · {{ item.level }}{% else %} · tous niveaux{% endif %}
+  {% if not item.est_publie %} · <span class="badge badge-warning">Brouillon</span>{% endif %}
+</p>
+{% endblock %}
+
+{% block content %}
+<div class="biblio-fiche">
+  <section class="card">
+    {% if item.summary %}
+    <div class="prose biblio-description">{{ item.summary }}</div>
+    {% else %}
+    <p class="muted">Aucune description n'a été rédigée pour cette ressource.</p>
+    {% endif %}
+
+    <ul class="biblio-infos">
+      <li>{{ icon('file', 15) }} <span>Type</span> <strong>{{ item.libelle_type }}</strong></li>
+      <li>{{ icon('book', 15) }} <span>Matière</span> <strong>{{ item.subject.name if item.subject else 'Non précisée' }}</strong></li>
+      <li>{{ icon('layers', 15) }} <span>Cours</span> <strong>{{ item.module.title if item.module else 'Non rattachée' }}</strong></li>
+      <li>{{ icon('users', 15) }} <span>Niveau</span> <strong>{{ item.level or 'Tous niveaux' }}</strong></li>
+      <li>{{ icon('download', 15) }} <span>Téléchargements</span> <strong>{{ item.downloads or 0 }}</strong></li>
+      <li>{{ icon('clock', 15) }} <span>Ajoutée le</span> <strong>{{ fmt_date(item.created_at) }}</strong></li>
+      {% if item.file_size %}
+      <li>{{ icon('database', 15) }} <span>Taille</span> <strong>{{ human_size(item.file_size) }}</strong></li>
+      {% endif %}
+    </ul>
+
+    {% if item.tags %}
+    <p class="biblio-etiquettes">
+      {% for etiquette in item.tags.split(',') if etiquette.strip() %}
+      <span class="biblio-etiquette">{{ etiquette.strip() }}</span>
+      {% endfor %}
+    </p>
+    {% endif %}
+
+    <div class="biblio-actions">
+      {% if item.a_un_fichier %}
+        <a class="btn" href="{{ url_for('bibliotheque.fichier', item_id=item.id) }}">
+          {{ icon('download', 16) }} Télécharger{{ ' (' ~ item.file_name ~ ')' if item.file_name }}
+        </a>
+      {% endif %}
+      {% if item.url %}
+        <a class="btn {{ 'btn-ghost' if item.a_un_fichier }}" href="{{ url_for('bibliotheque.visiter', item_id=item.id) }}"
+           rel="noopener noreferrer nofollow" target="_blank">
+          {{ icon('external', 16) }} Ouvrir le lien
+        </a>
+      {% endif %}
+      {% if peut_gerer %}
+        <a class="btn btn-ghost" href="{{ url_for('bibliotheque.admin_detail', item_id=item.id) }}">
+          {{ icon('edit', 16) }} Modifier
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if item.a_un_fichier and item.kind == 'image' %}
+  <section class="card">
+    <h2 class="card-title">{{ icon('eye', 18) }} Aperçu</h2>
+    <img class="biblio-apercu" src="{{ url_for('bibliotheque.apercu', item_id=item.id) }}"
+         alt="Aperçu de {{ item.title }}" loading="lazy">
+  </section>
+  {% endif %}
+
+  {% if similaires %}
+  <section class="card">
+    <h2 class="card-title">{{ icon('book-open', 18) }} Dans la même matière</h2>
+    <ul class="biblio-similaires">
+      {% for autre in similaires %}
+      <li>
+        <a href="{{ url_for('bibliotheque.detail', item_id=autre.id) }}">{{ autre.title }}</a>
+        <span class="muted text-sm">{{ autre.libelle_type }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+
+<p><a class="btn btn-ghost btn-sm" href="{{ url_for('bibliotheque.index') }}">{{ icon('arrow-left', 16) }} Toute la bibliothèque</a></p>
+{% endblock %}

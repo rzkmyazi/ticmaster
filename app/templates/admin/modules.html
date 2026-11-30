@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+
+{% block title %}Cours & exercices{% endblock %}
+{% block page_title %}Cours & modules{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ modules|length }} module{{ accord(modules|length) }}{% if mes_cours %} — les vôtres uniquement{% endif %}</p>{% endblock %}
+
+{% block content %}
+{% if role_a_nommer %}
+<div class="alert alert-warning mb-2" role="status">
+  {{ icon('alert-triangle') }}
+  <div>
+    <strong>Votre rôle (matière) n'est pas encore nommé.</strong>
+    <span style="display:block">Seul le fondateur nomme la matière d'un professeur. Dès qu'il
+      l'aura fait, vous créerez vos modules et vos catégories dans cette matière.</span>
+  </div>
+</div>
+{% endif %}
+{% if mes_cours %}
+<div class="card mb-2" style="border-color:var(--line-strong)">
+  <div class="card-body text-sm" style="display:flex;gap:.55rem;align-items:flex-start">
+    <span style="color:var(--accent)">{{ icon('shield', 16) }}</span>
+    <span>Vous voyez <strong>uniquement les cours dont vous êtes responsable</strong>, avec leurs leçons et
+      leurs exercices. Les cours des autres professeurs ne s'affichent pas ici.
+      {% if ma_matiere %}<br>Vos modules se créent dans <strong>votre matière</strong> —
+      <strong>{{ ma_matiere.name }}</strong> — et seules ses catégories vous sont proposées.{% endif %}</span>
+  </div>
+</div>
+{% endif %}
+<div class="row-between mb-2">
+  <form method="get" class="row" style="gap:.5rem">
+    <div class="quick-search">
+      {{ icon('search') }}
+      <label class="sr-only" for="q">Rechercher</label>
+      <input id="q" type="search" name="q" value="{{ q }}" placeholder="Rechercher un module…">
+    </div>
+    <select name="status" aria-label="Statut">
+      <option value="">Tous</option>
+      <option value="published" {{ 'selected' if status == 'published' }}>Publiés</option>
+      <option value="draft" {{ 'selected' if status == 'draft' }}>Brouillons</option>
+      <option value="archived" {{ 'selected' if status == 'archived' }}>Archivés</option>
+    </select>
+    <button class="btn btn-sm btn-outline" type="submit">{{ icon('filter') }} Filtrer</button>
+  </form>
+  <a class="btn btn-sm btn-outline" href="{{ url_for('admin.exercises') }}">{{ icon('clipboard') }} Exercices & examens</a>
+</div>
+
+<div class="grid grid-2" style="align-items:start">
+  <section class="card">
+    <div class="card-head"><h2 class="card-title">{{ icon('layers') }} Modules</h2></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Module</th><th>Leçons</th><th>Statut</th>{% if not mes_cours %}<th>Responsable</th>{% endif %}<th></th></tr></thead>
+        <tbody>
+          {% for module in modules %}
+          <tr>
+            <td>
+              <div class="row" style="gap:.5rem">
+                <span class="lesson-num">{{ "%02d"|format(module.order_index) }}</span>
+                <div>
+                  <strong>{{ module.title }}</strong>
+                  <div class="text-xs text-muted">{{ module.subject.name if module.subject else 'Sans matière' }}{% if module.category %} · {{ module.category.name }}{% endif %} · {{ module.lessons|length }} leçon{{ accord(module.lessons|length) }}</div>
+                  <div class="text-xs"><span class="badge badge--level">{{ module.level_label }}</span></div>
+                </div>
+              </div>
+            </td>
+            <td class="text-sm">{{ module.published_lessons|length }}</td>
+            <td>
+              {% if module.status == 'published' %}<span class="badge badge-success">Publié</span>
+              {% elif module.status == 'draft' %}<span class="badge badge-warning">Brouillon</span>
+              {% else %}<span class="badge badge-neutral">Archivé</span>{% endif %}
+            </td>
+            {% if not mes_cours %}
+            <td class="text-xs">{{ owner_label(module) }}</td>
+            {% endif %}
+            <td class="row-actions">
+              <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.module_edit', module_id=module.id) }}" aria-label="Modifier">{{ icon('edit') }}</a>
+              <a class="btn btn-sm btn-ghost" href="{{ url_for('learning.module_detail', slug=module.slug) }}" aria-label="Aperçu">{{ icon('eye') }}</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="{{ 5 if not mes_cours else 4 }}"><div class="empty"><div class="empty-icon">{{ icon('layers') }}</div><h3>Aucun module</h3><p>{% if mes_cours %}Aucun cours ne vous est encore attribué. Créez le vôtre ci-contre, ou demandez au fondateur de vous confier un cours.{% else %}Créez votre premier module.{% endif %}</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2 class="card-title">{{ icon('plus') }} Nouveau module</h2></div>
+    <div class="card-body">
+      {% if role_a_nommer %}
+      <div class="empty">
+        <div class="empty-icon">{{ icon('award') }}</div>
+        <h3>Matière à nommer</h3>
+        <p>Demandez au fondateur de nommer votre rôle (« professeur de SVT », « professeur d'EPS »…).
+          Vous pourrez ensuite créer vos modules ici.</p>
+      </div>
+      {% else %}
+      <form method="post" action="{{ url_for('admin.module_new') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="title">Titre du module <span class="req">*</span></label>
+          <input id="title" type="text" name="title" required maxlength="190" placeholder="Ex. Introduction aux TIC">
+        </div>
+        <div class="field">
+          <label for="summary">Résumé court</label>
+          <textarea id="summary" name="summary" rows="2" maxlength="500" placeholder="Objectif pédagogique en une phrase"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="subject_id">Matière</label>
+            {% if ma_matiere %}
+            <input type="hidden" name="subject_id" value="{{ ma_matiere.id }}">
+            <div class="fixed-role">
+              {{ icone(ma_matiere, 18) }}
+              <strong>{{ ma_matiere.name }}</strong>
+              <span class="badge badge-brand">Votre rôle</span>
+            </div>
+            <span class="hint">La matière de vos modules est celle de votre rôle
+              ({{ current_user.professor_title }}) : elle est nommée par le fondateur.</span>
+            {% else %}
+            <select id="subject_id" name="subject_id">
+              <option value="">Sans matière</option>
+              {% for subject in subjects %}
+              <option value="{{ subject.id }}">{{ subject.name }}</option>
+              {% endfor %}
+            </select>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label for="category_id">Catégorie</label>
+            <select id="category_id" name="category_id">
+              <option value="">Sans catégorie</option>
+              {% for subject in subjects %}
+                {% set liste = categories_matieres.get(subject.id) %}
+                {% if liste %}
+                {% if ma_matiere %}
+                  {% for category in liste %}
+                  <option value="{{ category.id }}">{{ category.icon }} {{ category.name }}</option>
+                  {% endfor %}
+                {% else %}
+                <optgroup label="{{ subject.name }}">
+                  {% for category in liste %}
+                  <option value="{{ category.id }}">{{ category.icon }} {{ category.name }}</option>
+                  {% endfor %}
+                </optgroup>
+                {% endif %}
+                {% endif %}
+              {% endfor %}
+            </select>
+            <span class="hint">{% if ma_matiere %}Les catégories de {{ ma_matiere.name }} uniquement
+              — <a href="#categories">en ajouter une</a>.{% else %}Catégorie absente ?
+              <a href="#categories">Ajoutez-la ici</a>.{% endif %}</span>
+          </div>
+          <div class="field">
+            <label for="level">Niveau</label>
+            <select id="level" name="level">
+              {% for valeur, libelle in module_level_choices() %}
+              <option value="{{ valeur }}">{{ libelle }}</option>
+              {% endfor %}
+            </select>
+            <span class="hint">6ème → Terminale : seuls les élèves de ce niveau voient le module.</span>
+          </div>
+          <div class="field">
+            <label for="icon">Icône</label>
+            <select id="icon" name="icon">
+              <option value="book-open">Livre</option>
+              <option value="cpu">Processeur</option>
+              <option value="settings">Système</option>
+              <option value="file">Document</option>
+              <option value="grid">Tableur</option>
+              <option value="presentation">Présentation</option>
+              <option value="globe">Internet</option>
+              <option value="mail">E-mail</option>
+              <option value="shield">Sécurité</option>
+              <option value="wifi">Réseaux</option>
+              <option value="code">Programmation</option>
+              <option value="sparkles">Intelligence artificielle</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="order_index">Ordre d'affichage</label>
+          <input id="order_index" type="number" name="order_index" min="1" max="99" value="{{ modules|length + 1 }}">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">{{ icon('plus') }} Créer le module</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card" id="categories">
+    <div class="card-head">
+      <h2 class="card-title">{{ icon('layers') }} Catégories par matière</h2>
+    </div>
+    <div class="card-body">
+      <p class="text-sm text-muted mb-1">Chaque matière a ses propres catégories.
+        Ajoutez-en une si votre programme en demande une autre — professeurs et fondateur.</p>
+      <div class="cat-groups">
+        {% for subject in subjects %}
+          {% set liste = categories_matieres.get(subject.id) or [] %}
+          <div>
+            <div class="cat-group-title">{{ icone(subject, 16) }} {{ subject.name }}
+              <span class="text-xs text-muted">({{ liste|length }})</span></div>
+            <div class="cat-group-list">
+              {% for category in liste %}
+              <span class="cat-tag">
+                <span class="cat-tag-ic">{{ category.icon or '📘' }}</span>{{ category.name }}
+                {% if g.user.role == 'super_admin' %}
+                <form method="post" action="{{ url_for('admin.category_delete', category_id=category.id) }}"
+                      data-confirm="Supprimer la catégorie « {{ category.name }} » ? Les cours sont conservés.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="confirm" value="{{ category.name }}">
+                  <button type="submit" class="cat-tag-x" aria-label="Supprimer {{ category.name }}">{{ icon('x', 12) }}</button>
+                </form>
+                {% endif %}
+              </span>
+              {% else %}
+              <span class="text-xs text-muted">Aucune catégorie pour l'instant.</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="sep"></div>
+      <h3 class="text-sm" style="margin:.2rem 0 .6rem">{{ icon('plus') }} Nouvelle catégorie</h3>
+      {% if role_a_nommer %}
+      <p class="text-sm text-muted">Votre rôle n'est pas encore nommé : les catégories suivent
+        la matière du rôle. Demandez au fondateur de le nommer.</p>
+      {% else %}
+      <form method="post" action="{{ url_for('admin.category_new') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ url_for('admin.modules') }}#categories">
+        <div class="field">
+          <label for="cat_name">Nom de la catégorie <span class="req">*</span></label>
+          <input id="cat_name" type="text" name="name" required maxlength="120"
+                 placeholder="Ex. Grammaire, Athlétisme, Optique…">
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="cat_subject">Matière</label>
+            {% if ma_matiere %}
+            <input type="hidden" name="subject_id" value="{{ ma_matiere.id }}">
+            <div class="fixed-role">
+              {{ icone(ma_matiere, 18) }}
+              <strong>{{ ma_matiere.name }}</strong>
+              <span class="badge badge-brand">Votre rôle</span>
+            </div>
+            <span class="hint">Vos catégories rejoignent la matière de votre rôle.</span>
+            {% else %}
+            <select id="cat_subject" name="subject_id">
+              <option value="">Sans matière (générale)</option>
+              {% for subject in subjects %}
+              <option value="{{ subject.id }}">{{ subject.name }}</option>
+              {% endfor %}
+            </select>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label for="cat_icon">Emoji</label>
+            <input id="cat_icon" type="text" name="icon" maxlength="8" placeholder="📘"
+                   class="ic-emoji" data-icon-text>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cat_description">Description courte (facultative)</label>
+          <input id="cat_description" type="text" name="description" maxlength="255"
+                 placeholder="Ce que l'élève trouvera dans cette catégorie">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">{{ icon('plus') }} Ajouter la catégorie</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

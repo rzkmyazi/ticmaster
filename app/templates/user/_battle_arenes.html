@@ -1,0 +1,36 @@
+{# Build 1.039.0 — à l'intérieur du Battle, deux arènes : Étudiants et Allemagne.
+   Le sélecteur est un simple couple de liens : aucun script, aucun bouton mort. #}
+<style>
+  .battle-arenes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1.1rem; }
+  .battle-arene {
+    display: flex; align-items: center; gap: .7rem; min-width: 0;
+    padding: .8rem .95rem; border: 1px solid var(--line, rgba(148,178,230,.14));
+    border-radius: var(--radius, 16px); background: var(--surface, #fff);
+    color: var(--text, inherit); text-decoration: none;
+    transition: border-color var(--fast, .16s) var(--ease, ease), transform var(--fast, .16s) var(--ease, ease);
+  }
+  .battle-arene:hover { border-color: var(--line-strong, rgba(148,178,230,.26)); transform: translateY(-1px); }
+  .battle-arene:focus-visible { outline: 2px solid var(--accent, #38bdf8); outline-offset: 2px; }
+  .battle-arene.is-active { border-color: var(--accent, #38bdf8); background: var(--accent-soft, rgba(56,189,248,.12)); }
+  .battle-arene-emoji { font-size: 1.35rem; line-height: 1; flex: none; }
+  .battle-arene-txt { display: flex; flex-direction: column; min-width: 0; }
+  .battle-arene-txt strong { font-size: .95rem; }
+  .battle-arene-txt small { color: var(--text-2, #a9bcd8); font-size: .78rem; overflow-wrap: anywhere; }
+  @media (max-width: 560px) { .battle-arenes { grid-template-columns: 1fr; } }
+</style>
+<nav class="battle-arenes" aria-label="Arènes du Battle">
+  <a class="battle-arene {{ 'is-active' if arene == 'etudiants' }}" href="{{ url_for('social.battle_home') }}"{% if arene == 'etudiants' %} aria-current="page"{% endif %}>
+    <span class="battle-arene-emoji" aria-hidden="true">⚔️</span>
+    <span class="battle-arene-txt">
+      <strong>Battle Étudiants</strong>
+      <small>Les matières du programme TIC</small>
+    </span>
+  </a>
+  <a class="battle-arene {{ 'is-active' if arene == 'allemagne' }}" href="{{ url_for('social.battle_allemagne_home') }}"{% if arene == 'allemagne' %} aria-current="page"{% endif %}>
+    <span class="battle-arene-emoji" aria-hidden="true">🇩🇪</span>
+    <span class="battle-arene-txt">
+      <strong>Battle Allemagne</strong>
+      <small>Le parcours Aller en Allemagne</small>
+    </span>
+  </a>
+</nav>

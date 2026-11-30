@@ -1,0 +1,49 @@
+/* ==========================================================================
+   🎃 HALLOWEEN MODE — effets (TIC MASTER · GLOBAL THEME EVENTS)
+   Brume qui dérive, braises qui montent, lueur vacillante.
+   ========================================================================== */
+
+html[data-event="halloween"] .evt-layer::before {
+  inset: -20%;
+  background:
+    radial-gradient(38% 26% at 18% 82%, rgba(249, 115, 22, .16), transparent 70%),
+    radial-gradient(42% 28% at 76% 88%, rgba(139, 92, 246, .18), transparent 72%),
+    radial-gradient(50% 30% at 50% 100%, rgba(120, 80, 30, .22), transparent 75%);
+  animation: evt-brume 34s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes evt-brume {
+  from { transform: translate3d(-3%, 0, 0) scale(1); }
+  to { transform: translate3d(3%, -1.5%, 0) scale(1.06); }
+}
+
+/* Braises : petites lueurs orange qui montent lentement. */
+html[data-event="halloween"] .evt-layer::after {
+  inset: -100% 0 -10%;
+  background-image:
+    radial-gradient(2px 2px at 30px 60px, rgba(251, 146, 60, .85), transparent 60%),
+    radial-gradient(1.6px 1.6px at 120px 180px, rgba(253, 186, 116, .7), transparent 60%),
+    radial-gradient(1.4px 1.4px at 200px 40px, rgba(192, 132, 252, .6), transparent 60%);
+  background-size: 260px 300px;
+  background-repeat: repeat;
+  animation: evt-braises 26s linear infinite;
+  opacity: .7;
+}
+@keyframes evt-braises {
+  from { transform: translate3d(0, 30%, 0); }
+  to { transform: translate3d(0, -30%, 0); }
+}
+
+/* Lueur vacillante du titre de marque : discrète, jamais clignotante. */
+html[data-event="halloween"] .brand-name span {
+  animation: evt-flicker 6s ease-in-out infinite;
+}
+@keyframes evt-flicker {
+  0%, 100% { opacity: 1; text-shadow: 0 0 16px var(--glow); }
+  42% { opacity: .88; text-shadow: 0 0 8px var(--glow); }
+  46% { opacity: 1; }
+  60% { opacity: .92; }
+}
+
+html[data-event="halloween"] .card { border-color: rgba(249, 115, 22, .24); }
+html[data-event="halloween"] .btn-primary { box-shadow: 0 10px 28px -14px var(--glow); }

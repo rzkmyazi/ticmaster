@@ -1,0 +1,90 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Évaluations · Deutsch{% endblock %}
+{% block page_title %}Mes évaluations{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ total_faites }} {{ pluriel(total_faites, 'évaluation') }} passée{{ 's' if total_faites > 1 else '' }} · moyenne {{ moyenne }} %</p>{% endblock %}
+
+{# Build 1.040.0 — §4 de la spécification : « passer les évaluations autorisées ».
+   Chaque évaluation est le quiz de la leçon, corrigé côté serveur et enregistré
+   en base (meilleur score conservé). Seuls les niveaux autorisés apparaissent :
+   la liste est construite à partir de l'état filtré par le serveur. #}
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Deine <span class="de-or">Prüfungen</span></h2>
+  <p class="de-hero-desc">Tes évaluations portent uniquement sur les niveaux que tu suis.
+    Chaque score est corrigé par le serveur et gardé en base : tu peux refaire une
+    évaluation, c'est le meilleur résultat qui compte.</p>
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">📝</span>
+      Évaluations passées&nbsp;: <strong>{{ total_faites }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🎯</span>
+      Moyenne&nbsp;: <strong>{{ moyenne }} %</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🇩🇪</span>
+      Niveaux autorisés&nbsp;: <strong>{{ niveaux|map(attribute='meta.cle')|join(' · ') if niveaux else '—' }}</strong></span>
+  </div>
+</section>
+
+{% if not niveaux %}
+<div class="de-etat">
+  <span class="de-etat-ic" aria-hidden="true">🔒</span>
+  <strong>Aucune évaluation accessible pour le moment.</strong>
+  <span>Ton administrateur ne t'a pas encore ouvert de niveau.</span>
+</div>
+{% endif %}
+
+{% for niveau in niveaux %}
+<section class="de-bloc">
+  <div class="de-bloc-titre">
+    <span aria-hidden="true">🇩🇪</span> {{ niveau.meta.cle }} · {{ niveau.meta.nom }}
+    <span class="de-compte">{{ niveau.faites }}/{{ niveau.lignes|length }} · {{ niveau.moyenne }} %</span>
+  </div>
+  <div class="de-jauge">
+    <div>
+      <div class="de-jauge-ligne">
+        <span class="de-jauge-nom">Moyenne du niveau</span>
+        <span class="de-puce">{{ niveau.moyenne }} %</span>
+      </div>
+      <div class="de-barre"><span style="width:{{ niveau.moyenne }}%"></span></div>
+    </div>
+  </div>
+
+  {# Liste de cartes plutôt qu'un tableau : à 320 px, cinq colonnes ne
+     tiennent pas sans déborder. La même information, sans défilement latéral. #}
+  <div class="de-eval-liste" style="display:grid;gap:.55rem">
+    {% for ligne in niveau.lignes %}
+    <article style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;
+                    padding:.65rem .8rem;border-radius:14px;
+                    border:1px solid rgba(148,178,230,.22);min-width:0">
+      <div style="flex:1 1 12rem;min-width:0">
+        <strong style="display:block">{{ ligne.titre }}</strong>
+        <span class="text-muted text-sm">
+          <span class="mono">{{ ligne.cle }}</span> ·
+          {{ ligne.questions }} question{{ 's' if ligne.questions > 1 }}
+          {% if ligne.faite %} · meilleur score <strong>{{ ligne.score }} %</strong>{% endif %}
+        </span>
+      </div>
+      <span class="de-puce">
+        {% if ligne.faite %}terminée{% elif ligne.disponible %}à passer{% else %}verrouillée{% endif %}
+      </span>
+      {% if ligne.disponible %}
+      <a class="de-btn de-btn--sm{{ ' de-btn--or' if not ligne.faite }}"
+         href="{{ url_for('allemagne.lecon', cle=ligne.cle) }}#quiz">
+        {{ icon('play', 14) }} {{ 'Refaire' if ligne.faite else 'Passer' }}
+      </a>
+      {% else %}
+      <span class="text-muted text-sm">Termine la leçon précédente</span>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+<p class="de-note">
+  Une évaluation n'ouvre jamais un niveau : seuls les niveaux autorisés par
+  l'administrateur apparaissent ici. Pour obtenir un accès supplémentaire,
+  contacte ton administrateur.
+</p>
+{% endblock %}

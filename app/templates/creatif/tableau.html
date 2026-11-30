@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf8ec">
+<meta name="robots" content="noindex">
+<title>Mon tableau de bord — TIC MASTER</title>
+
+{# Polices embarquées dans app/static/fonts/ : aucune requête vers un tiers,
+   la page garde son aspect même hors ligne (usage mobile fréquent). #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/creatif.css') }}">
+</head>
+<body class="creatif" style="margin:0;padding:12px;">
+
+{% include "creatif/_sprite.html" %}
+
+<div class="cr-grille">
+
+  {# ======================= NAVIGATION ======================= #}
+  <nav class="cr-nav" aria-label="Navigation du tableau de bord">
+    <p class="cr-logo">TIC MASTER</p>
+
+    <div class="cr-profil">
+      <span class="cr-avatar" aria-hidden="true">
+        {% if current_user.has_avatar %}
+          <img src="{{ url_for('user.avatar', filename=current_user.avatar_filename) }}" alt="">
+        {% else %}{{ initiales }}{% endif %}
+      </span>
+      <span class="cr-profil-nom">{{ current_user.full_name or current_user.username }}</span>
+      <span class="cr-profil-role">{{ role_label }}</span>
+    </div>
+
+    <p class="cr-section">{{ "Enseignement" if t.staff else "Apprentissage" }}</p>
+    <a class="cr-lien is-actif" href="{{ url_for('creatif.tableau') }}" aria-current="page">
+      <svg class="ic"><use href="#cr-grille"></use></svg> Tableau de bord
+    </a>
+    {% if t.staff %}
+    <a class="cr-lien" href="{{ url_for('admin.modules') }}">
+      <svg class="ic"><use href="#cr-livre-nav"></use></svg> Cours
+    </a>
+    <a class="cr-lien" href="{{ url_for('devoirs.admin_index') }}">
+      <svg class="ic"><use href="#cr-devoir-nav"></use></svg> Devoirs
+    </a>
+    {% else %}
+    <a class="cr-lien" href="{{ url_for('learning.catalog') }}">
+      <svg class="ic"><use href="#cr-livre-nav"></use></svg> Mes cours
+    </a>
+    <a class="cr-lien" href="{{ url_for('devoirs.index') }}">
+      <svg class="ic"><use href="#cr-devoir-nav"></use></svg> Mes devoirs
+    </a>
+    {% endif %}
+    <a class="cr-lien" href="{{ url_for('bibliotheque.index') }}">
+      <svg class="ic"><use href="#cr-livre-nav"></use></svg> Bibliothèque
+    </a>
+    <a class="cr-lien" href="{{ url_for('emploi_du_temps.index') }}">
+      <svg class="ic"><use href="#cr-calendrier"></use></svg> Emploi du temps
+    </a>
+    {% if t.staff %}
+    <a class="cr-lien" href="{{ url_for('admin.statistics') }}">
+      <svg class="ic"><use href="#cr-fiole-nav"></use></svg> Statistiques
+    </a>
+    <a class="cr-lien" href="{{ url_for('admin.grades') }}">
+      <svg class="ic"><use href="#cr-medaille-nav"></use></svg> Notes des élèves
+    </a>
+    {% else %}
+    <a class="cr-lien" href="{{ url_for('user.my_progress') }}">
+      <svg class="ic"><use href="#cr-fiole-nav"></use></svg> Ma progression
+    </a>
+    <a class="cr-lien" href="{{ url_for('user.history') }}">
+      <svg class="ic"><use href="#cr-medaille-nav"></use></svg> Résultats
+    </a>
+    {% endif %}
+
+    <p class="cr-section">Compte</p>
+    <a class="cr-lien" href="{{ url_for('user.profile') }}">
+      <svg class="ic"><use href="#cr-personne-nav"></use></svg> Profil
+    </a>
+    <a class="cr-lien" href="{{ url_for('user.settings') }}">
+      <svg class="ic"><use href="#cr-reglage-nav"></use></svg> Paramètres
+    </a>
+    <a class="cr-lien" href="{{ url_for('public.about') }}">
+      <svg class="ic"><use href="#cr-aide-nav"></use></svg> Aide
+    </a>
+
+    <form class="cr-nav-pied" method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="cr-lien" type="submit" style="width:100%;background:none;font:inherit;cursor:pointer;">
+        <svg class="ic"><use href="#cr-sortie-nav"></use></svg> Se déconnecter
+      </button>
+    </form>
+  </nav>
+
+  {# ======================= COLONNE CENTRALE ======================= #}
+  <main class="cr-centre">
+    <div class="cr-entete">
+      <h1 class="cr-titre">Tableau de bord</h1>
+      <div class="cr-entete-actions">
+        <a class="cr-rond" href="{{ url_for('user.settings') }}" title="Rechercher" aria-label="Rechercher">
+          <svg class="ic"><use href="#cr-loupe-nav"></use></svg>
+        </a>
+        <a class="cr-rond" href="{{ url_for('notifications.index') }}" title="Notifications" aria-label="Notifications">
+          <svg class="ic"><use href="#cr-cloche-nav"></use></svg>
+        </a>
+        <a class="cr-rond" href="{{ url_for('creatif.tableau', style='classique') }}" title="Revenir au tableau de bord classique" aria-label="Revenir au tableau de bord classique">
+          <svg class="ic"><use href="#cr-lune-nav"></use></svg>
+        </a>
+      </div>
+    </div>
+
+    {# ---------- Bienvenue ---------- #}
+    <div class="cr-accueil">
+      <h2 class="cr-bonjour">Bonjour {{ prenom }}&nbsp;!</h2>
+      <svg class="cr-accueil-mascotte" aria-hidden="true"><use href="#cr-chien"></use></svg>
+      <p class="cr-bulle">
+        {% if t.fondateur %}
+          {{ t.eleves }} élève{{ 's' if t.eleves > 1 }} et {{ t.professeurs }} professeur{{ 's' if t.professeurs > 1 }} sur la plateforme,
+          {{ t.en_ligne }} en ligne en ce moment.
+        {% elif t.staff %}
+          {{ t.a_noter }} copie{{ 's' if t.a_noter > 1 }} à noter et {{ t.modules }} cours sous votre responsabilité.
+        {% elif t.serie.jours %}
+          Vous êtes en feu&nbsp;! 🔥 Gardez votre série de {{ t.serie.jours }} jour{{ 's' if t.serie.jours > 1 }}.
+        {% else %}
+          Commencez une leçon aujourd'hui pour lancer votre série&nbsp;!
+        {% endif %}
+      </p>
+    </div>
+
+    {% if t.staff %}
+    {# ============ POSTE DE PILOTAGE DU PERSONNEL (prof / fondateur) =========
+       Build 1.027.0 — remplace XP, série, niveau et défi (qui n'ont aucun
+       sens pour un compte qui ne suit pas de cours) par les chiffres qu'il
+       pilote réellement. Chaque nombre vient d'une requête. #}
+    <div class="cr-stats">
+      <a class="cr-stat" href="{{ url_for('admin.users') }}">
+        <div>
+          <strong>{{ t.eleves }}</strong>
+          <span>Élève{{ 's' if t.eleves > 1 }}</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-xp"></use></svg>
+      </a>
+      <a class="cr-stat" href="{{ url_for('user.online_users') }}">
+        <div>
+          <strong>{{ t.en_ligne }}</strong>
+          <span>En ligne</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-gemme"></use></svg>
+      </a>
+      <a class="cr-stat" href="{{ url_for('devoirs.admin_index') }}">
+        <div>
+          <strong>{{ t.a_noter }}</strong>
+          <span>Copie{{ 's' if t.a_noter > 1 }} à noter</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-flamme"></use></svg>
+      </a>
+      {% if t.fondateur %}
+      <a class="cr-stat" href="{{ url_for('admin.sessions') }}">
+        <div>
+          <strong>{{ t.sessions_actives }}</strong>
+          <span>Session{{ 's' if t.sessions_actives > 1 }} ouverte{{ 's' if t.sessions_actives > 1 }}</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-rang"></use></svg>
+      </a>
+      {% else %}
+      <a class="cr-stat" href="{{ url_for('admin.modules') }}">
+        <div>
+          <strong>{{ t.modules }}</strong>
+          <span>Mes cours</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-rang"></use></svg>
+      </a>
+      {% endif %}
+    </div>
+
+    {# ---------- Ce qui attend une décision ---------- #}
+    <section class="cr-carte">
+      <div class="cr-carte-tete">
+        <div>
+          <h2 class="cr-carte-titre">Ce qui attend une décision</h2>
+          <p class="cr-carte-sous">Uniquement des faits enregistrés en base</p>
+        </div>
+        <a class="cr-rond" style="margin-left:auto;width:38px;height:38px"
+           href="{{ url_for('admin.dashboard') }}" aria-label="Tableau de bord d'administration">
+          <svg class="ic"><use href="#cr-fleche"></use></svg>
+        </a>
+      </div>
+      <ul class="cr-liste-puces">
+        {% for action in t.actions %}
+        <li style="display:flex;gap:.6rem;align-items:flex-start;margin-bottom:.6rem">
+          <span class="cr-puce" style="background:#f97316;margin-top:.35rem"></span>
+          <span>
+            <strong><a href="{{ action.url }}" style="color:inherit;text-decoration:none">{{ action.texte }}</a></strong>
+            <span class="cr-carte-sous" style="display:block">{{ action.detail }}</span>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {# ---------- Contenus et devoirs ---------- #}
+    <div class="cr-duo">
+      <section class="cr-carte" style="margin-bottom:0">
+        <h2 class="cr-carte-titre" style="margin-bottom:10px">
+          {{ "Contenus publiés" if t.fondateur else "Mes contenus publiés" }}</h2>
+        <ul class="cr-liste-puces">
+          <li><span class="cr-puce" style="background:#fb923c"></span>
+            <a href="{{ url_for('admin.modules') }}" style="color:inherit;text-decoration:none">{{ t.modules }} cours</a></li>
+          <li><span class="cr-puce" style="background:#fcd34d"></span> {{ t.lecons }} leçon{{ 's' if t.lecons > 1 }}</li>
+          <li><span class="cr-puce" style="background:#fca5a5"></span>
+            <a href="{{ url_for('admin.exercises') }}" style="color:inherit;text-decoration:none">{{ t.exercices }} exercice{{ 's' if t.exercices > 1 }}</a></li>
+          <li><span class="cr-puce" style="background:#86efac"></span>
+            <a href="{{ url_for('admin.announcements') }}" style="color:inherit;text-decoration:none">{{ t.annonces }} annonce{{ 's' if t.annonces > 1 }}</a></li>
+        </ul>
+      </section>
+
+      <section class="cr-carte" style="margin-bottom:0">
+        <h2 class="cr-carte-titre" style="margin-bottom:10px">Devoirs</h2>
+        <ul class="cr-liste-puces">
+          <li><span class="cr-puce" style="background:#fb923c"></span>
+            <a href="{{ url_for('devoirs.admin_index') }}" style="color:inherit;text-decoration:none">{{ t.devoirs_ouverts }} devoir{{ 's' if t.devoirs_ouverts > 1 }} ouvert{{ 's' if t.devoirs_ouverts > 1 }}</a></li>
+          <li><span class="cr-puce" style="background:#fca5a5"></span> {{ t.a_noter }} copie{{ 's' if t.a_noter > 1 }} en attente de note</li>
+        </ul>
+        <a class="cr-btn cr-btn--doux" style="width:100%;margin-top:12px"
+           href="{{ url_for('devoirs.admin_index') }}">Ouvrir les devoirs</a>
+      </section>
+    </div>
+
+    {# ---------- Derniers comptes créés (fondateur) ---------- #}
+    {% if t.fondateur %}
+    <section class="cr-carte">
+      <div class="cr-carte-tete">
+        <div>
+          <h2 class="cr-carte-titre">Derniers comptes créés</h2>
+          <p class="cr-carte-sous">Vérifiez vous-même qui entre sur la plateforme</p>
+        </div>
+        <a class="cr-rond" style="margin-left:auto;width:38px;height:38px"
+           href="{{ url_for('admin.users') }}" aria-label="Gérer les comptes">
+          <svg class="ic"><use href="#cr-fleche"></use></svg>
+        </a>
+      </div>
+      {% if t.derniers_comptes %}
+      <ul class="cr-liste-puces">
+        {% for u in t.derniers_comptes %}
+        <li style="display:flex;justify-content:space-between;gap:.5rem">
+          <span><strong>{{ u.full_name or u.username }}</strong>
+            <span class="cr-carte-sous" style="display:inline">· {{ role_labels.get(u.role, u.role) }}</span></span>
+          <span class="cr-carte-sous">{{ fmt_date(u.created_at) }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="cr-carte-sous">Aucun compte pour l'instant.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+    {% else %}
+    {# ============ ÉLÈVE ET PROFESSEUR : le tableau de progression ========== #}
+
+    {# ---------- Quatre indicateurs ---------- #}
+    <div class="cr-stats">
+      <a class="cr-stat" href="{{ url_for('user.leaderboard') }}">
+        <div>
+          <strong>{{ '{:,}'.format(t.xp).replace(',', ' ') }} XP</strong>
+          <span>XP au total</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-xp"></use></svg>
+      </a>
+      <div class="cr-stat">
+        <div>
+          <strong>{{ t.niveau.nom }}</strong>
+          <span>Niveau {{ t.niveau.numero }}</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-gemme"></use></svg>
+      </div>
+      <div class="cr-stat">
+        <div>
+          <strong>{{ t.serie.jours }} jour{{ 's' if t.serie.jours > 1 }}</strong>
+          <span>Série en cours</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-flamme"></use></svg>
+      </div>
+      <div class="cr-stat">
+        <div>
+          <strong>{% if t.rang %}#{{ t.rang }}{% else %}—{% endif %}</strong>
+          <span>Rang{% if t.total_eleves %} sur {{ t.total_eleves }}{% endif %}</span>
+        </div>
+        <svg class="cr-stat-illu" aria-hidden="true"><use href="#cr-rang"></use></svg>
+      </div>
+    </div>
+
+    {# ---------- Progression du cours ---------- #}
+    <section class="cr-carte">
+      <div class="cr-carte-tete">
+        <div>
+          <h2 class="cr-carte-titre">Progression du cours</h2>
+          <p class="cr-carte-sous">Reprenez là où vous vous êtes arrêté</p>
+        </div>
+        <a class="cr-rond" style="margin-left:auto;width:38px;height:38px"
+           href="{{ url_for('learning.catalog') }}" aria-label="Tous les cours">
+          <svg class="ic"><use href="#cr-fleche"></use></svg>
+        </a>
+      </div>
+
+      {% if t.cours %}
+      <div class="cr-cours">
+        <div class="cr-cours-visuel">
+          <div class="cr-cours-image">
+            <svg class="cr-etude" aria-hidden="true"><use href="#cr-etude"></use></svg>
+            <a class="cr-play" aria-label="Continuer {{ t.cours.module.title }}"
+               href="{% if t.cours.lecon %}{{ url_for('learning.lesson', slug=t.cours.module.slug, lesson_id=t.cours.lecon.id) }}{% else %}{{ url_for('learning.module_detail', slug=t.cours.module.slug) }}{% endif %}">
+              <svg class="ic"><use href="#cr-play"></use></svg>
+            </a>
+          </div>
+          <strong class="cr-cours-titre">{{ t.cours.module.title }}</strong>
+          <span class="cr-cours-pied">
+            {{ t.cours.progression.done }} leçon{{ 's' if t.cours.progression.done > 1 }} sur {{ t.cours.progression.total }}
+          </span>
+        </div>
+
+        <div>
+          <div class="cr-barre-ligne">
+            <div class="cr-barre-label">
+              <span>Module en cours</span>
+              <span>{{ t.cours.progression.percent }} % terminé</span>
+            </div>
+            <div class="cr-barre" role="progressbar" aria-valuenow="{{ t.cours.progression.percent }}"
+                 aria-valuemin="0" aria-valuemax="100" aria-label="Progression du module">
+              <i style="width: {{ t.cours.progression.percent }}%"></i>
+            </div>
+            <p class="cr-gain"><svg class="ic" aria-hidden="true"><use href="#cr-eclair"></use></svg>
+              +1 XP par leçon terminée</p>
+          </div>
+
+          <div class="cr-barre-ligne">
+            <div class="cr-barre-label">
+              <span>Niveau {{ t.niveau.nom }}</span>
+              <span>{{ t.niveau.pourcent }} %</span>
+            </div>
+            <div class="cr-barre" role="progressbar" aria-valuenow="{{ t.niveau.pourcent }}"
+                 aria-valuemin="0" aria-valuemax="100" aria-label="Progression du niveau">
+              <i style="width: {{ t.niveau.pourcent }}%"></i>
+            </div>
+            <p class="cr-gain">
+              {% if t.niveau.suivant %}
+                Encore {{ t.niveau.reste }} XP avant « {{ t.niveau.suivant }} »
+              {% else %}
+                Palier le plus haut atteint
+              {% endif %}
+            </p>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:10px">
+            <a class="cr-btn"
+               href="{% if t.cours.lecon %}{{ url_for('learning.lesson', slug=t.cours.module.slug, lesson_id=t.cours.lecon.id) }}{% else %}{{ url_for('learning.module_detail', slug=t.cours.module.slug) }}{% endif %}">Continuer</a>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <p class="cr-carte-sous" style="margin:12px 0 4px">
+        Aucun cours commencé pour l'instant. Choisissez une matière pour démarrer.
+      </p>
+      <a class="cr-btn" href="{{ url_for('learning.catalog') }}">Choisir un cours</a>
+      {% endif %}
+    </section>
+
+    {# ---------- Défi du jour + Efficacité ---------- #}
+    <div class="cr-duo">
+      <section class="cr-carte" style="margin-bottom:0">
+        <div class="cr-carte-tete">
+          <h2 class="cr-carte-titre">Défi du jour</h2>
+          <a class="cr-rond" style="margin-left:auto;width:34px;height:34px"
+             href="{{ url_for('learning.exercises') }}"
+             aria-label="Tous les exercices"><svg class="ic"><use href="#cr-fleche"></use></svg></a>
+        </div>
+        {% if t.defi %}
+        <div class="cr-defi">
+          <div>
+            <p class="cr-defi-texte">Testez vos acquis et gagnez +{{ t.defi.points }} XP.</p>
+            <strong style="font-size:.86rem;display:block;margin-bottom:8px">{{ t.defi.exercice.title }}</strong>
+            <a class="cr-btn cr-btn--doux"
+               href="{{ url_for('learning.exercise_detail', exercise_id=t.defi.exercice.id) }}">
+              Relever le défi
+            </a>
+          </div>
+          <div class="cr-defi-illu" aria-hidden="true">
+            <svg class="cr-puzzle"><use href="#cr-puzzle"></use></svg>
+            <svg class="cr-mascotte"><use href="#cr-chien-mini"></use></svg>
+          </div>
+        </div>
+        {% else %}
+        <p class="cr-carte-sous">Tous les exercices de votre niveau sont réussis. Bravo&nbsp;!</p>
+        {% endif %}
+      </section>
+
+      <section class="cr-carte" style="margin-bottom:0">
+        <h2 class="cr-carte-titre" style="margin-bottom:10px">Efficacité d'apprentissage</h2>
+        <div class="cr-eff">
+          <div class="cr-donut">
+            <svg viewBox="0 0 120 120" role="img"
+                 aria-label="{% if t.efficacite.taux is not none %}Taux de réussite {{ t.efficacite.taux }} pour cent{% else %}Taux de réussite non mesuré{% endif %}">
+              <circle class="cr-donut-piste" cx="60" cy="60" r="48"></circle>
+              {% if t.efficacite.taux is not none %}
+              <circle class="cr-donut-valeur" cx="60" cy="60" r="48"
+                      stroke-dasharray="{{ (t.efficacite.taux * 3.0168)|round(1) }} 301.68"></circle>
+              {% endif %}
+            </svg>
+            <span class="cr-donut-texte">{% if t.efficacite.taux is not none %}{{ t.efficacite.taux }}%{% else %}—{% endif %}</span>
+          </div>
+          <div>
+            <ul class="cr-liste-puces">
+              <li><span class="cr-puce" style="background:#fb923c"></span> Exercices réussis&nbsp;: {{ t.efficacite.reussies }}</li>
+              <li><span class="cr-puce" style="background:#fcd34d"></span> Évaluations notées&nbsp;: {{ t.efficacite.notees }}</li>
+              <li><span class="cr-puce" style="background:#fca5a5"></span> Jours actifs (7 j)&nbsp;: {{ t.efficacite.jours_semaine }}</li>
+            </ul>
+            {% if t.efficacite.taux is none %}
+            <p class="cr-carte-sous" style="margin-top:8px">Aucune évaluation corrigée : le taux apparaîtra à votre premier résultat.</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    </div>
+    {% endif %}
+  </main>
+
+  {# ======================= COLONNE DROITE ======================= #}
+  <aside class="cr-droite">
+    <div class="cr-droite-entete">
+      <h2 class="cr-carte-titre">
+        {% if t.fondateur %}La plateforme{% elif t.staff %}Mes raccourcis{% else %}Mon activité{% endif %}</h2>
+    </div>
+
+    {% if t.staff %}
+    <div class="cr-cal">
+      <p class="cr-cal-titre">Accès directs</p>
+      <ul class="cr-liste-puces">
+        {% if t.fondateur %}
+        <li><a href="{{ url_for('admin.users') }}" style="color:inherit;text-decoration:none;font-weight:800">Gestion des élèves</a></li>
+        <li><a href="{{ url_for('admin.admins') }}" style="color:inherit;text-decoration:none;font-weight:800">Gestion des administrateurs</a></li>
+        {% else %}
+        <li><a href="{{ url_for('admin.modules') }}" style="color:inherit;text-decoration:none;font-weight:800">Mes cours</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('devoirs.admin_index') }}" style="color:inherit;text-decoration:none;font-weight:800">Devoirs et notes</a></li>
+        <li><a href="{{ url_for('admin.grades') }}" style="color:inherit;text-decoration:none;font-weight:800">Notes des élèves</a></li>
+        <li><a href="{{ url_for('admin.announcements') }}" style="color:inherit;text-decoration:none;font-weight:800">Annonces</a></li>
+        <li><a href="{{ url_for('emploi_du_temps.index') }}" style="color:inherit;text-decoration:none;font-weight:800">Emploi du temps</a></li>
+        {% if t.fondateur %}
+        <li><a href="{{ url_for('admin.battles') }}" style="color:inherit;text-decoration:none;font-weight:800">Battles à valider</a></li>
+        <li><a href="{{ url_for('admin.statistics') }}" style="color:inherit;text-decoration:none;font-weight:800">Statistiques générales</a></li>
+        <li><a href="{{ url_for('admin.backups') }}" style="color:inherit;text-decoration:none;font-weight:800">Sauvegardes</a></li>
+        {% endif %}
+      </ul>
+    {% if not t.fondateur %}
+    <hr style="border:0;border-top:2px dashed #e3d9c9;margin:16px 0">
+    <h2 class="cr-carte-titre" style="margin-bottom:2px">Copies en attente</h2>
+    <p class="cr-carte-sous" style="margin-bottom:10px">Les plus récentes d'abord</p>
+    {% if t.derniers_rendus %}
+    <ul class="cr-liste-puces">
+      {% for rendu in t.derniers_rendus %}
+      <li style="display:block">
+        <strong style="display:block">{{ rendu.eleve }}</strong>
+        <span class="cr-carte-sous">{{ rendu.devoir }}{% if rendu.quand %} · {{ fmt_date(rendu.quand) }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <a class="cr-btn cr-btn--doux" style="width:100%;margin-top:12px"
+       href="{{ url_for('devoirs.admin_index') }}">Corriger maintenant</a>
+    {% else %}
+    <p class="cr-carte-sous">Aucune copie en attente. Tout est corrigé.</p>
+    {% endif %}
+    {% endif %}
+    </div>
+    {% else %}
+
+    {# ---------- Calendrier ---------- #}
+    <div class="cr-cal">
+      <p class="cr-cal-titre">
+        <svg class="ic" aria-hidden="true"><use href="#cr-calendrier"></use></svg> Activité mensuelle
+      </p>
+      <span class="cr-cal-mois">{{ t.calendrier.libelle }}</span>
+      <div class="cr-cal-jours" aria-hidden="true">
+        <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+      </div>
+      <div class="cr-cal-grille" role="grid" aria-label="Jours d'activité de {{ t.calendrier.libelle }}">
+        {% for case in t.calendrier.cases %}
+          {% if case %}
+          <span class="cr-cal-case{% if case.fait %} cr-cal-case--fait{% elif case.aujourdhui %} cr-cal-case--aujourdhui{% elif case.futur %} cr-cal-case--futur{% endif %}"
+                role="gridcell"
+                title="{{ case.numero }} {{ t.calendrier.libelle }}{% if case.fait %} — activité{% elif case.aujourdhui %} — aujourd'hui{% endif %}">
+            {{ case.numero }}
+          </span>
+          {% else %}<span aria-hidden="true"></span>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="cr-cal-legende">
+        <span><i style="background:#fdba74"></i> Activité</span>
+        <span><i style="background:#fff;border:2px dashed #f97316"></i> Aujourd'hui</span>
+        <span>{{ t.calendrier.faits }} jour{{ 's' if t.calendrier.faits > 1 }} ce mois</span>
+      </div>
+    </div>
+
+    <hr style="border:0;border-top:2px dashed #e3d9c9;margin:16px 0">
+
+    {# ---------- Classement ----------
+       Réservé aux élèves : un professeur n'a pas de rang d'élève et n'en
+       reçoit pas d'inventé (le bloc est alors absent, pas vide). #}
+    {% if not t.adulte %}
+    <svg class="cr-mascotte-coin" aria-hidden="true"><use href="#cr-chien-mini"></use></svg>
+    <h2 class="cr-carte-titre" style="margin-bottom:2px">Classement</h2>
+    <p class="cr-carte-sous" style="margin-bottom:10px">Les meilleurs de l'établissement</p>
+
+    {% if t.classement %}
+    <div class="cr-podium">
+      {# Ordre visuel de la maquette : 2ᵉ, 1ᵉʳ, 3ᵉ #}
+      {% for position in [1, 0, 2] %}
+        {% if t.classement|length > position %}
+        {% set ligne = t.classement[position] %}
+        <div class="cr-podium-item cr-podium-item--{{ position + 1 }}">
+          <span class="cr-podium-avatar" style="background:{{ ['#ffe3c2','#fde68a','#dbeafe'][position] }}">{{ ligne.initiales }}</span>
+          <span class="cr-podium-nom">{{ ligne.nom }}</span>
+          <div class="cr-podium-bloc">
+            {{ position + 1 }}
+            <span class="cr-podium-xp">{{ ligne.points }} XP</span>
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div>
+      {% for ligne in t.classement %}
+      <div class="cr-rang-ligne{% if ligne.user.id == current_user.id %} cr-rang-ligne--moi{% endif %}">
+        <span class="cr-rang-num">{{ ligne.rang }}</span>
+        <span class="cr-rang-avatar" style="background:{{ ['#ffe3c2','#fde68a','#dbeafe','#fde2e4','#dcfce7'][loop.index0 % 5] }}">{{ ligne.initiales }}</span>
+        <span class="cr-rang-nom">{{ ligne.nom }}{% if ligne.user.id == current_user.id %} (vous){% endif %}</span>
+        <svg class="ic" style="width:14px;height:14px;color:#f97316" aria-hidden="true"><use href="#cr-flamme"></use></svg>
+        <span class="cr-rang-xp">{{ ligne.points }} XP</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if t.mienne and t.rang and t.rang > 5 %}
+    <div class="cr-rang-ligne cr-rang-ligne--moi" style="margin-top:8px">
+      <span class="cr-rang-num">{{ t.mienne.rang }}</span>
+      <span class="cr-rang-avatar" style="background:#fde68a">{{ initiales }}</span>
+      <span class="cr-rang-nom">{{ t.mienne.nom }} (vous)</span>
+      <span class="cr-rang-xp">{{ t.mienne.points }} XP</span>
+    </div>
+    {% endif %}
+
+    <a class="cr-btn cr-btn--doux" style="width:100%;margin-top:12px" href="{{ url_for('user.leaderboard') }}">
+      Voir le classement complet
+    </a>
+    {% else %}
+    <p class="cr-carte-sous">Le classement apparaîtra dès que des élèves auront travaillé.</p>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+  </aside>
+</div>
+
+<p style="text-align:center;font-size:.72rem;color:#8a8073;margin:14px 0 4px;font-weight:700">
+  TIC MASTER — {{ version_libelle }} · tableau de bord créatif
+</p>
+
+</body>
+</html>

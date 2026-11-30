@@ -1,0 +1,86 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Mes cours d'allemand{% endblock %}
+{% block page_title %}Mes cours d'allemand{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ etat.faites }} {{ pluriel(etat.faites, 'leçon') }} {{ pluriel(etat.faites, 'terminée', 'terminées') }} sur {{ etat.total }}.</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Deine <span class="de-or">Kurse</span></h2>
+  <p class="de-hero-desc">Les niveaux s'ouvrent au fur et à mesure de ta progression réelle : dans un niveau,
+    la leçon suivante se déverrouille quand la précédente est terminée.</p>
+  <div class="de-barre de-barre--or" role="progressbar" aria-valuenow="{{ etat.part_globale }}"
+       aria-valuemin="0" aria-valuemax="100" aria-label="Progression globale">
+    <span style="width:{{ etat.part_globale }}%"></span>
+  </div>
+  <div class="de-barre-legend"><span>{{ etat.part_globale }} % du parcours</span>
+    <span>{{ etat.faites }}/{{ etat.total }}</span></div>
+</section>
+
+{% for niveau in etat.niveaux %}
+<section class="de-bloc de-niveau" id="niveau-{{ niveau.meta.cle }}">
+  <div class="de-niveau-tete">
+    <span class="de-niveau-sigle{{ ' de-niveau-sigle--aup' if niveau.meta.cle == 'AUP' }}">{{ niveau.meta.cle }}</span>
+    <div class="de-niveau-titre">
+      <h3>{{ niveau.meta.nom }}</h3>
+      <p>{{ niveau.meta.resume }}</p>
+    </div>
+    {% if niveau.ouvert %}
+    <span class="de-niveau-etat de-niveau-etat--ouvert">Ouvert · {{ niveau.faites }}/{{ niveau.total }}</span>
+    {% else %}
+    <span class="de-niveau-etat de-niveau-etat--verrou">{{ icon('lock', 12) }} Verrouillé</span>
+    {% endif %}
+  </div>
+
+  <div class="de-barre"><span style="width:{{ niveau.part }}%"></span></div>
+  <div class="de-barre-legend"><span>{{ niveau.part }} %</span><span>{{ niveau.faites }}/{{ niveau.total }} leçons</span></div>
+
+  {% if not niveau.ouvert %}
+  <p class="de-texte-fr" style="margin:.75rem 0 0">
+    {% if niveau.meta.cle == 'AUP' %}
+      {%- set a1 = etat.niveaux|selectattr('meta.cle', 'equalto', 'A1')|first -%}
+      Ce parcours s'ouvre dès que tu as terminé la moitié du niveau A1
+      ({{ (a1.total // 2) }} leçons sur {{ a1.total }} suffisent).
+    {% elif niveau.meta.cle == 'A2' %}
+      Termine 50 % du niveau A1 pour ouvrir A2.
+    {% elif niveau.meta.cle == 'B1' %}
+      Termine 50 % du niveau A2 pour ouvrir B1.
+    {% endif %}
+    <a href="{{ url_for('allemagne.progression') }}">Voir ma progression →</a>
+  </p>
+  {% endif %}
+
+  <ul class="de-lecons" style="margin-top:.7rem">
+    {% for item in niveau.lecons %}
+    <li>
+      {% if item.disponible %}
+      <a class="de-lecon{{ ' is-faite' if item.faite }}{{ ' is-courante' if niveau.prochaine and niveau.prochaine.lecon.cle == item.lecon.cle and not item.faite }}"
+         href="{{ url_for('allemagne.lecon', cle=item.lecon.cle) }}">
+        <span class="de-lecon-num">{% if item.faite %}{{ icon('check', 13) }}{% else %}{{ item.lecon.ordre }}{% endif %}</span>
+        <span class="de-lecon-corps">
+          <span class="de-lecon-titre">{{ item.lecon.titre }}</span>
+          <span class="de-lecon-meta">{{ item.lecon.minutes }} min · {{ item.lecon.objectif }}</span>
+        </span>
+        <span class="de-lecon-fin">
+          {% if item.faite %}★ {{ item.score }} %{% else %}{{ icon('play', 14) }}{% endif %}
+        </span>
+      </a>
+      {% else %}
+      <span class="de-lecon is-verrou" aria-disabled="true">
+        <span class="de-lecon-num">{{ icon('lock', 12) }}</span>
+        <span class="de-lecon-corps">
+          <span class="de-lecon-titre">{{ item.lecon.titre }}</span>
+          <span class="de-lecon-meta">{{ item.lecon.minutes }} min · termine la leçon précédente</span>
+        </span>
+        <span class="de-lecon-fin">Verrouillée</span>
+      </span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+{% endblock %}

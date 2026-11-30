@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, avatar, logo %}
+
+{% block title %}Actualités · TIC MASTER{% endblock %}
+{% block page_title %}Actualités{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Le réseau social éducatif de TIC MASTER</p>{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/actualites.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="act" id="actu"
+     data-base="{{ url_for('actualites.index') }}"
+     data-fil="{{ url_for('actualites.api_fil') }}"
+     data-publier="{{ url_for('actualites.publier') }}"
+     data-nouveautes="{{ url_for('actualites.api_nouveautes') }}"
+     data-stories="{{ url_for('actualites.creer_story') }}"
+     data-store="{{ url_for('actualites.api_stories') }}"
+     data-csrf="{{ csrf_token() }}"
+     data-filtre="{{ filtre }}"
+     data-q="{{ recherche }}"
+     data-page="{{ page }}"
+     data-a-suite="{{ '1' if a_suite else '0' }}"
+     data-u-reagir="{{ url_for('actualites.reagir', post_id=0) }}"
+     data-u-commenter="{{ url_for('actualites.commenter', post_id=0) }}"
+     data-u-modifier="{{ url_for('actualites.modifier', post_id=0) }}"
+     data-u-supprimer="{{ url_for('actualites.supprimer', post_id=0) }}"
+     data-u-partager="{{ url_for('actualites.partager', post_id=0) }}"
+     data-u-signaler="{{ url_for('actualites.signaler', post_id=0) }}"
+     data-u-action="{{ url_for('actualites.action_rapide', post_id=0) }}"
+     data-u-cmt-modifier="{{ url_for('actualites.modifier_commentaire', comment_id=0) }}"
+     data-u-cmt-supprimer="{{ url_for('actualites.supprimer_commentaire', comment_id=0) }}"
+     data-u-cmt-reagir="{{ url_for('actualites.reagir_commentaire', comment_id=0) }}"
+     data-u-commentaires="{{ url_for('actualites.api_commentaires', post_id=0) }}"
+     data-u-reponses="{{ url_for('actualites.api_reponses', comment_id=0) }}"
+     data-u-story-vue="{{ url_for('actualites.story_vue', story_id=0) }}"
+     data-u-story-repondre="{{ url_for('actualites.repondre_story', story_id=0) }}"
+     data-u-destinataires="{{ url_for('actualites.api_destinataires') }}"
+     data-u-salons="{{ url_for('actualites.api_salons') }}"
+     data-medias-max="{{ limites_actualites().medias }}"
+     data-image-max="{{ limites_actualites().image_mo }}"
+     data-video-max="{{ limites_actualites().video_mo }}"
+     data-doc-max="{{ limites_actualites().doc_mo }}">
+
+  {# =================== Barre supérieure du fil =================== #}
+  <header class="act-top">
+    <div class="act-top-title">
+      {# Build 1.030.0 — le `<h1>` de la page est désormais le titre de la barre
+         supérieure ; cet en-tête de section devient un niveau 2 (même style). #}
+      <h2>{{ icon('news', 22) }} Actualités</h2>
+      <span class="act-build" title="Version et build en service">{{ version.libelle }}</span>
+    </div>
+
+    <form class="act-search" method="get" action="{{ url_for('actualites.index') }}" role="search">
+      <span class="act-search-ic">{{ icon('search', 19) }}</span>
+      <input type="search" name="q" value="{{ recherche }}" maxlength="60"
+             placeholder="Rechercher une publication, un membre…" aria-label="Rechercher dans les actualités">
+      <input type="hidden" name="filtre" value="{{ filtre }}">
+      {% if recherche %}
+      <a class="act-search-clear" href="{{ url_for('actualites.index', filtre=filtre) }}"
+         title="Effacer la recherche" aria-label="Effacer la recherche">{{ icon('x', 16) }}</a>
+      {% endif %}
+    </form>
+
+    <div class="act-top-actions">
+      <a class="act-round-btn" href="{{ url_for('notifications.index') }}" title="Notifications"
+         aria-label="Notifications">
+        {{ icon('bell', 20) }}
+        {% if notifications_non_lues %}<span class="act-badge">{{ notifications_non_lues if notifications_non_lues < 100 else '99+' }}</span>{% endif %}
+      </a>
+      {% if est_moderateur %}
+      <a class="act-round-btn" href="{{ url_for('actualites.admin') }}"
+         title="Gestion des actualités" aria-label="Gestion des actualités">{{ icon('shield', 20) }}</a>
+      {% endif %}
+      <a class="act-round-btn act-round-btn--me" href="{{ url_for('user.profile') }}"
+         title="{{ current_user.display_name }}" aria-label="Mon profil">
+        {{ avatar(current_user, 'sm', false) }}
+      </a>
+    </div>
+  </header>
+
+  {% if blocage %}
+  <div class="act-alert act-alert--warn">
+    {{ icon('alert-triangle', 19) }}
+    <span>Votre droit de publier est suspendu{% if blocage.until %} jusqu'au
+      {{ blocage.until.strftime('%d/%m/%Y à %H:%M') }}{% endif %}.
+      {% if blocage.reason %}Motif&nbsp;: {{ blocage.reason }}.{% endif %}</span>
+  </div>
+  {% endif %}
+
+  <div class="act-layout">
+
+    {# =================== Colonne gauche : communauté =================== #}
+    <aside class="act-left" aria-label="Navigation communautaire">
+      <a class="act-me" href="{{ url_for('user.profile') }}">
+        {{ avatar(current_user, 'lg', false) }}
+        <span class="act-me-txt">
+          <strong>{{ current_user.display_name }}</strong>
+          <small>{{ current_user.role_label }}{% if current_user.class_label %} · {{ current_user.class_label }}{% endif %}</small>
+        </span>
+      </a>
+
+      <div class="act-me-stats">
+        <span><b>{{ stats_miennes.publications }}</b> publication{{ 's' if stats_miennes.publications > 1 else '' }}</span>
+        <span><b>{{ stats_miennes.reactions_recues }}</b> réaction{{ 's' if stats_miennes.reactions_recues > 1 else '' }}</span>
+      </div>
+
+      <nav class="act-nav">
+        {% for r in raccourcis %}
+        <a class="act-nav-link{{ ' is-active' if r.actif }}" href="{{ r.url }}">
+          <span class="act-nav-ic">{{ icon(r.icon, 20) }}</span>
+          <span>{{ r.label }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+
+      <div class="act-left-foot">
+        <p><strong>TIC MASTER</strong> · espace communautaire<br>
+          <a href="{{ url_for('public.about') }}">Aupairworld MADA</a></p>
+        <p class="act-version">{{ version.libelle }}</p>
+      </div>
+    </aside>
+
+    {# =================== Colonne centrale =================== #}
+    <main class="act-main" id="act-main">
+
+      {# ---------- Stories ---------- #}
+      <section class="act-stories" aria-label="Stories de la communauté">
+        <div class="act-stories-track" id="act-stories-track">
+          <button type="button" class="act-story act-story--add" id="act-story-add"
+                  aria-label="Créer une story">
+            <span class="act-story-preview act-story-preview--add">
+              {{ avatar(current_user, 'xl', false) }}
+            </span>
+            <span class="act-story-plus" aria-hidden="true">{{ icon('plus', 16) }}</span>
+            <span class="act-story-label">Créer une story</span>
+          </button>
+
+          {% for groupe in stories %}
+          <button type="button" class="act-story{{ '' if groupe.toutes_vues else ' is-new' }}"
+                  data-story-open="{{ groupe.auteur.id }}"
+                  aria-label="Stories de {{ groupe.auteur.display_name }}">
+            <span class="act-story-preview" style="background-image:url('{{ groupe.couverture }}')"></span>
+            <span class="act-story-ring">{{ avatar(groupe.auteur, 'sm', false) }}</span>
+            <span class="act-story-label">{{ groupe.auteur.display_name|truncate(16, true, '…') }}</span>
+            {% if groupe.stories|length > 1 %}
+            <span class="act-story-count">{{ groupe.stories|length }}</span>
+            {% endif %}
+          </button>
+          {% endfor %}
+        </div>
+      </section>
+
+      {# ---------- Zone de publication ---------- #}
+      <section class="act-composer" id="act-composer">
+        <div class="act-composer-row">
+          {{ avatar(current_user, 'md', false) }}
+          <button type="button" class="act-composer-open" id="act-composer-open">
+            Quoi de neuf dans la communauté ?
+          </button>
+        </div>
+        <div class="act-composer-tools">
+          <button type="button" class="act-tool" data-compose="image">
+            <span class="act-tool-ic act-tool-ic--photo">{{ icon('camera', 20) }}</span> Photo
+          </button>
+          <button type="button" class="act-tool" data-compose="video">
+            <span class="act-tool-ic act-tool-ic--video">{{ icon('video', 20) }}</span> Vidéo
+          </button>
+          <button type="button" class="act-tool" data-compose="doc">
+            <span class="act-tool-ic act-tool-ic--doc">{{ icon('file', 20) }}</span> Document
+          </button>
+          {% if est_moderateur %}
+          <button type="button" class="act-tool" data-compose="annonce">
+            <span class="act-tool-ic act-tool-ic--annonce">{{ icon('megaphone', 20) }}</span> Annonce
+          </button>
+          {% endif %}
+        </div>
+      </section>
+
+      {# ---------- À la une : annonces et tendances, sur téléphone ---------- #}
+      {% if annonces or populaires %}
+      <section class="act-hits" aria-label="À la une">
+        <div class="act-hits-head">
+          <span class="act-hits-title">{{ icon('sparkles', 15) }} À la une</span>
+          <button type="button" class="act-hits-more" id="act-hits-more" aria-controls="act-right"
+                  aria-expanded="false">Tout voir {{ icon('arrow-right', 14) }}</button>
+        </div>
+        <div class="act-hits-track">
+          {% for p in annonces %}
+          <a class="act-hit act-hit--annonce" href="{{ url_for('actualites.index') }}#post-{{ p.id }}">
+            <span class="act-hit-ic">{{ icon('megaphone', 14) }}</span>
+            <span class="act-hit-txt">
+              <strong>{{ (p.body or 'Annonce officielle').split('\n')[0]|truncate(46, true, '…') }}</strong>
+              <small>Annonce · {{ p.author.display_name }}</small>
+            </span>
+          </a>
+          {% endfor %}
+          {% for p in populaires %}
+          <a class="act-hit" href="{{ url_for('actualites.index') }}#post-{{ p.id }}">
+            <span class="act-hit-ic">{{ icon('activity', 14) }}</span>
+            <span class="act-hit-txt">
+              <strong>{{ (p.body or 'Publication').split('\n')[0]|truncate(46, true, '…') }}</strong>
+              <small>{{ p.reactions|length }} réaction{{ 's' if p.reactions|length > 1 else '' }} ·
+                     {{ p.comments|length }} commentaire{{ 's' if p.comments|length > 1 else '' }}</small>
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {# ---------- Filtres ---------- #}
+      <nav class="act-filters" aria-label="Filtrer le fil d'actualité">
+        {% for cle, infos in filtres.items() %}
+        <a class="act-filter{{ ' is-active' if filtre == cle }}"
+           href="{{ url_for('actualites.index', filtre=cle, q=recherche or None) }}"
+           data-filtre="{{ cle }}"
+           {% if filtre == cle %}aria-current="page"{% endif %}>
+          {{ icon(infos.icon, 16) }}
+          <span>{{ infos.label }}</span>
+          <span class="act-filter-count">{{ compteurs_filtres.get(cle, 0) }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+
+      {% if recherche %}
+      <div class="act-alert">
+        {{ icon('search', 17) }}
+        <span>{{ posts|length }} résultat{{ 's' if posts|length > 1 else '' }} pour « {{ recherche }} ».
+          <a href="{{ url_for('actualites.index', filtre=filtre) }}">Tout afficher</a></span>
+      </div>
+      {% endif %}
+
+      {# ---------- Le fil ---------- #}
+      <div class="act-feed" id="act-feed" aria-live="polite">
+        {% include "actualites/_posts.html" %}
+      </div>
+
+      <div class="act-load" id="act-load">
+        <button type="button" class="act-load-more" id="act-load-more" {{ 'hidden' if not a_suite }}>
+          {{ icon('refresh', 17) }} Afficher plus de publications
+        </button>
+        <span class="act-load-end" id="act-load-end" {{ '' if not a_suite and posts else 'hidden' }}>
+          Vous êtes à jour — tout a été chargé.
+        </span>
+        <div class="act-spinner" id="act-spinner" hidden><span></span><span></span><span></span></div>
+      </div>
+    </main>
+
+    {# =================== Colonne droite (ou feuille sur mobile) =================== #}
+    <aside class="act-right" id="act-right" aria-label="Annonces, tendances et membres">
+      <div class="act-sheet-head">
+        <strong>Découvrir la communauté</strong>
+        <button type="button" class="act-round-btn" id="act-sheet-close" aria-label="Fermer">
+          {{ icon('x', 18) }}
+        </button>
+      </div>
+
+      <section class="act-panel">
+        <h2>{{ icon('megaphone', 17) }} Annonces officielles</h2>
+        {% for p in annonces %}
+        <a class="act-panel-item" href="{{ url_for('actualites.index') }}#post-{{ p.id }}">
+          <span class="act-panel-dot act-panel-dot--annonce">{{ icon('megaphone', 14) }}</span>
+          <span class="act-panel-txt">
+            <strong>{{ (p.body or 'Annonce').split('\n')[0]|truncate(52, true, '…') }}</strong>
+            <small>{{ p.author.display_name }} · {{ p.created_at.strftime('%d/%m') }}</small>
+          </span>
+        </a>
+        {% else %}
+        <p class="act-panel-empty">Aucune annonce pour le moment.</p>
+        {% endfor %}
+        {% if est_moderateur %}
+        <a class="act-panel-link" href="{{ url_for('actualites.admin') }}">Gérer les actualités {{ icon('arrow-right', 15) }}</a>
+        {% endif %}
+      </section>
+
+      {% if populaires %}
+      <section class="act-panel">
+        <h2>{{ icon('trophy', 17) }} Ça marche en ce moment</h2>
+        {% for p in populaires %}
+        <a class="act-panel-item" href="{{ url_for('actualites.index') }}#post-{{ p.id }}">
+          <span class="act-panel-dot">{{ icon('activity', 14) }}</span>
+          <span class="act-panel-txt">
+            <strong>{{ (p.body or 'Publication').split('\n')[0]|truncate(50, true, '…') }}</strong>
+            <small>{{ p.reactions|length }} réaction{{ 's' if p.reactions|length > 1 else '' }} ·
+                   {{ p.comments|length }} commentaire{{ 's' if p.comments|length > 1 else '' }}</small>
+          </span>
+        </a>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      <section class="act-panel">
+        <h2>{{ icon('users', 17) }} Membres récents</h2>
+        <div class="act-panel-members">
+          {% for m in membres %}
+          <a class="act-member" href="{{ url_for('user.member', username=m.username) }}"
+             title="{{ m.display_name }} — {{ m.role_label }}">
+            {{ avatar(m, 'sm', false) }}
+            <span>{{ m.display_name|truncate(13, true, '…') }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        <a class="act-panel-link" href="{{ url_for('user.online_users') }}">Voir qui est en ligne {{ icon('arrow-right', 15) }}</a>
+      </section>
+
+      <p class="act-right-foot">
+        TIC MASTER · espace communautaire éducatif<br>
+        <a href="{{ url_for('public.about') }}">Aupairworld MADA</a> · {{ version.libelle }}
+      </p>
+    </aside>
+  </div>
+
+  {# Bouton d'accès aux panneaux sur téléphone et tablette #}
+  <button type="button" class="act-discover" id="act-discover" aria-controls="act-right"
+          aria-expanded="false">
+    {{ icon('globe', 18) }}<span class="act-discover-label">Découvrir</span>
+  </button>
+  <div class="act-backdrop" id="act-backdrop" hidden></div>
+</div>
+
+{# =================== Éditeur de publication (fenêtre) =================== #}
+<div class="act-modal act-modal--compose" id="act-compose-modal" hidden role="dialog"
+     aria-modal="true" aria-labelledby="act-compose-title">
+  <div class="act-modal-card">
+    <header class="act-modal-head">
+      <h2 id="act-compose-title">Créer une publication</h2>
+      <button type="button" class="act-round-btn" id="act-compose-close" aria-label="Fermer">
+        {{ icon('x', 20) }}
+      </button>
+    </header>
+
+    <form class="act-editor" id="act-composer-form" enctype="multipart/form-data" novalidate>
+      <div class="act-drop" id="act-drop" hidden>
+        <span class="act-drop-ic">{{ icon('image', 26) }}</span>
+        <strong>Déposez ici</strong>
+        <small>Photos, vidéos et documents · {{ limites_actualites().medias }} au plus</small>
+      </div>
+      <div class="act-editor-who">
+        {{ avatar(current_user, 'md', false) }}
+        <span>
+          <strong>{{ current_user.display_name }}</strong>
+          <small>{{ current_user.role_label }}</small>
+        </span>
+      </div>
+
+      <div class="act-kinds" role="radiogroup" aria-label="Type de publication">
+        {% for cle, infos in types_actualites().items() %}
+        {% if cle in ('annonce', 'ecole') and not est_moderateur %}{% else %}
+        <label class="act-kind-chip act-kind-chip--{{ cle }}">
+          <input type="radio" name="kind" value="{{ cle }}" {{ 'checked' if loop.first }}>
+          <span>{{ icon(infos.icon, 15) }} {{ infos.label }}</span>
+        </label>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <textarea id="act-body" name="body" rows="5" maxlength="4000"
+                placeholder="Quoi de neuf dans la communauté ? Partagez un cours, une découverte, une question…"></textarea>
+      <div class="act-editor-meta">
+        <span class="act-editor-hint">Ctrl + Entrée pour publier · glissez une photo dans cette fenêtre</span>
+        <span class="act-editor-count" id="act-body-count" aria-live="off">0 / 4000</span>
+      </div>
+
+      <div class="act-attach-preview" id="act-attach-preview" hidden></div>
+
+      <div class="act-link-row">
+        <span class="act-link-row-ic">{{ icon('link', 17) }}</span>
+        <input type="url" id="act-link" name="link" maxlength="400"
+               placeholder="Ajouter un lien externe (facultatif)">
+      </div>
+
+      <div class="act-editor-tools">
+        <label class="act-tool" title="Ajouter des photos">
+          <span class="act-tool-ic act-tool-ic--photo">{{ icon('camera', 20) }}</span> Photo
+          <input type="file" id="act-input-image" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+        </label>
+        <label class="act-tool" title="Ajouter une vidéo">
+          <span class="act-tool-ic act-tool-ic--video">{{ icon('video', 20) }}</span> Vidéo
+          <input type="file" id="act-input-video" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden>
+        </label>
+        <label class="act-tool" title="Ajouter un document">
+          <span class="act-tool-ic act-tool-ic--doc">{{ icon('file', 20) }}</span> Document
+          <input type="file" id="act-input-doc" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.odt,.ods" hidden>
+        </label>
+      </div>
+
+      <p class="act-limits">
+        {{ limites_actualites().medias }} pièces jointes au plus · images {{ limites_actualites().image_mo }} Mo ·
+        vidéos {{ limites_actualites().video_mo }} Mo · documents {{ limites_actualites().doc_mo }} Mo.
+      </p>
+
+      <div class="act-editor-foot">
+        <button type="button" class="act-btn act-btn--ghost" id="act-composer-cancel">Annuler</button>
+        <button type="submit" class="act-btn act-btn--primary" id="act-composer-submit">
+          {{ icon('send', 17) }} Publier
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# =================== Lecteur de stories =================== #}
+<div class="act-viewer" id="act-viewer" hidden role="dialog" aria-modal="true"
+     aria-label="Stories de la communauté" tabindex="-1">
+  <div class="act-viewer-bars" id="act-viewer-bars" aria-hidden="true"></div>
+
+  <header class="act-viewer-top">
+    <span class="act-viewer-avatar" id="act-viewer-avatar"></span>
+    <span class="act-viewer-meta">
+      <strong id="act-viewer-who">—</strong>
+      <small id="act-viewer-time"></small>
+    </span>
+    <button type="button" class="act-viewer-btn" id="act-viewer-pause"
+            aria-label="Mettre en pause">{{ icon('pause', 20) }}</button>
+    <button type="button" class="act-viewer-btn" id="act-viewer-close"
+            aria-label="Fermer les stories">{{ icon('x', 22) }}</button>
+  </header>
+
+  <div class="act-viewer-stage" id="act-viewer-stage"></div>
+  <div class="act-viewer-caption" id="act-viewer-caption"></div>
+
+  <div class="act-viewer-nav">
+    <button type="button" class="act-viewer-btn" id="act-viewer-prev" aria-label="Story précédente">
+      {{ icon('arrow-left', 22) }}
+    </button>
+    <form class="act-viewer-reply" id="act-viewer-reply">
+      <input type="text" id="act-viewer-reply-input" maxlength="400" autocomplete="off"
+             placeholder="Répondre à cette story…" aria-label="Répondre à cette story">
+      <button type="submit" class="act-viewer-send" aria-label="Envoyer la réponse">
+        {{ icon('send', 19) }}
+      </button>
+    </form>
+    <button type="button" class="act-viewer-btn" id="act-viewer-next" aria-label="Story suivante">
+      {{ icon('arrow-right', 22) }}
+    </button>
+  </div>
+
+  <p class="act-viewer-hint" id="act-viewer-hint">
+    Maintenez pour mettre en pause · glissez vers le bas pour fermer
+  </p>
+</div>
+
+{# =================== Boîte de dialogue générique =================== #}
+<div class="act-modal" id="act-modal" hidden role="dialog" aria-modal="true" aria-labelledby="act-modal-title">
+  <div class="act-modal-card act-modal-card--small">
+    <header class="act-modal-head">
+      <h2 id="act-modal-title">Partager</h2>
+      <button type="button" class="act-round-btn" id="act-modal-close" aria-label="Fermer">{{ icon('x', 20) }}</button>
+    </header>
+    <div class="act-modal-body" id="act-modal-body"></div>
+  </div>
+</div>
+
+<input type="file" id="act-story-file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" hidden>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/actualites.js') }}" defer></script>
+{% endblock %}

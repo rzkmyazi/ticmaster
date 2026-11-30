@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Gestion des administrateurs{% endblock %}
+{% block page_title %}Gestion des administrateurs{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Les professeurs (ADMIN) et leur matière — réservé au fondateur</p>{% endblock %}
+
+{% block content %}
+<div class="alert alert-info mb-2">
+  {{ icon('shield') }}
+  <div>
+    <strong>Réservé au SUPER ADMIN.</strong>
+    <span style="display:block">
+      Vous créez ici les comptes professeurs et vous êtes <strong>la seule personne</strong> qui
+      nomme leur matière (leur rôle) : « Professeur de SVT », « Professeur d'EPS »…
+      Un ADMIN ne peut ni créer un autre ADMIN, ni choisir ou changer sa matière,
+      ni modifier, suspendre ou supprimer le compte du fondateur.
+      Le rôle SUPER ADMIN ne peut jamais être attribué depuis cette page.
+    </span>
+  </div>
+</div>
+
+{% if error %}<div class="alert alert-danger mb-2">{{ icon('alert-triangle') }}<div>{{ error }}</div></div>{% endif %}
+
+{% if created %}
+<div class="alert alert-success mb-2" role="status">
+  {{ icon('check-circle') }}
+  <div>
+    <strong>Compte professeur créé : {{ created.full_name }}</strong>
+    {% if created.subject %}<div class="text-sm" style="margin-top:.15rem">Rôle nommé : <strong>{{ created.title }}</strong></div>{% endif %}
+    <div class="credential-box">
+      <div><span>Identifiant</span><code>{{ created.username }}</code></div>
+      <div><span>Mot de passe temporaire</span><code>{{ created.password }}</code></div>
+    </div>
+    <small>Notez-le maintenant : il ne sera plus affiché. La personne devra le changer à sa première connexion.</small>
+  </div>
+</div>
+{% endif %}
+
+{% if stats.sans_matiere %}
+<div class="alert alert-warning mb-2" role="status">
+  {{ icon('alert-triangle') }}
+  <div>
+    <strong>{{ stats.sans_matiere }} professeur{{ accord(stats.sans_matiere) }} sans matière.</strong>
+    <span style="display:block">Nommez leur rôle dans la liste ci-dessous : un professeur sans
+      matière ne voit aucun cours.</span>
+  </div>
+</div>
+{% endif %}
+
+<div class="stats-grid mb-2">
+  {{ stat(stats.total, 'Professeurs', 'users') }}
+  {{ stat(stats.actifs, 'Comptes actifs', 'check-circle', tone='green') }}
+  {{ stat(stats.suspendus, 'Suspendus / désactivés', 'ban', tone='red') }}
+</div>
+
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:start">
+  <section class="card">
+    <div class="card-head"><h2 class="card-title">{{ icon('plus') }} Nouveau professeur</h2></div>
+    <div class="card-body">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="full_name">Nom complet</label>
+          <input id="full_name" type="text" name="full_name" value="{{ form.full_name }}" required maxlength="160" placeholder="Ex. Rakoto Miora">
+        </div>
+        <div class="field">
+          <label for="username">Identifiant de connexion</label>
+          <input id="username" type="text" name="username" value="{{ form.username }}" required maxlength="32" placeholder="Ex. miora.rakoto" autocapitalize="none">
+          <span class="hint">Lettres, chiffres, point et tiret — 3 à 32 caractères.</span>
+        </div>
+        <div class="field">
+          <label for="email">E-mail (facultatif)</label>
+          <input id="email" type="email" name="email" value="{{ form.email }}" maxlength="190">
+        </div>
+        <div class="field">
+          <label for="subject_id">Rôle (matière) <span class="req">*</span></label>
+          <select id="subject_id" name="subject_id" required>
+            <option value="">— Choisir la matière de ce professeur —</option>
+            {% for matiere in subjects %}
+            <option value="{{ matiere.id }}" {{ 'selected' if form.subject_id == matiere.id|string }}>{{ matiere.name }}</option>
+            {% endfor %}
+          </select>
+          <span class="hint">Exemple : « SVT » fera de ce compte le <strong>professeur de SVT</strong>.
+            Vous seul pouvez nommer ce rôle. Vous pourrez le changer plus tard.</span>
+        </div>
+        <div class="field">
+          <label class="row" style="gap:.45rem;align-items:center">
+            <input type="checkbox" name="assign_courses" value="1" checked>
+            <span class="text-sm">Confier aussi les cours de cette matière à ce professeur</span>
+          </label>
+          <span class="hint">Les cours de la matière passent sous sa responsabilité : il les voit
+            et les modifie, et les autres professeurs ne les voient plus. Rien n'est supprimé.</span>
+        </div>
+        <div class="field">
+          <label for="password">Mot de passe temporaire (facultatif)</label>
+          <input id="password" type="text" name="password" maxlength="64" autocomplete="new-password"
+                 placeholder="Laisser vide pour en générer un">
+          <span class="hint">10 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</span>
+        </div>
+        <button class="btn btn-primary" type="submit">{{ icon('user-plus') if false else icon('plus') }} Créer le compte professeur</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ icon('users') }} Professeurs de la plateforme</h2>
+      <span class="badge badge-neutral">{{ profs|length }}</span>
+    </div>
+    {% if profs %}
+    <div class="table-wrap">
+      <table class="data data--cards">
+        <thead><tr><th>Professeur</th><th>Rôle (matière)</th><th>État</th><th class="col-opt">Dernière connexion</th><th class="ta-right">Actions</th></tr></thead>
+        <tbody>
+          {% for prof in profs %}
+          <tr>
+            <td data-label="Professeur">
+              <div class="cell-user">
+                {{ avatar(prof, 'xs') }}
+                <div>
+                  <strong>{{ prof.full_name or prof.username }}</strong>
+                  <small class="text-muted">@{{ prof.username }}{% if prof.email %} · {{ prof.email }}{% endif %}</small>
+                </div>
+              </div>
+            </td>
+            <td class="cell-subject" data-label="Rôle (matière)">
+              {% if prof.professor_subject %}
+              <span class="badge badge-brand">{{ prof.professor_subject.name }}</span>
+              {% else %}
+              <span class="badge badge-warning">Non attribuée</span>
+              {% endif %}
+              <form method="post" action="{{ url_for('admin.admin_set_subject', user_id=prof.id) }}"
+                    class="subject-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="subject_id" aria-label="Matière de {{ prof.username }}"
+                        style="width:100%;font-size:.82rem;padding:.4rem .5rem">
+                  {% if not prof.professor_subject_id %}
+                  <option value="">— choisir une matière —</option>
+                  {% endif %}
+                  {% for matiere in subjects %}
+                  <option value="{{ matiere.id }}" {{ 'selected' if prof.professor_subject_id == matiere.id }}>{{ matiere.name }}</option>
+                  {% endfor %}
+                </select>
+                <label class="row text-xs" style="gap:.3rem;align-items:center">
+                  <input type="checkbox" name="assign_courses" value="1">
+                  <span>Confier aussi ses cours</span>
+                </label>
+                <button class="btn btn-outline btn-sm" type="submit" style="width:100%">Nommer ce rôle</button>
+              </form>
+            </td>
+            <td data-label="État">{{ status_badge(prof.status) }}</td>
+            <td class="text-xs text-muted col-opt" data-label="Dernière connexion">{{ fmt_dt(prof.last_login_at) or 'jamais' }}</td>
+            <td class="ta-right row-actions">
+              <div class="row" style="justify-content:flex-end;gap:.3rem;flex-wrap:wrap">
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.user_detail', user_id=prof.id) }}">Fiche</a>
+                <form method="post" action="{{ url_for('admin.user_status', user_id=prof.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="{{ 'suspend' if prof.status == 'active' else 'activate' }}">
+                  <button class="btn btn-outline btn-sm" type="submit">
+                    {{ 'Suspendre' if prof.status == 'active' else 'Réactiver' }}
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for('admin.user_reset_password', user_id=prof.id) }}"
+                      data-confirm="Réinitialiser le mot de passe de {{ prof.username }} ?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-ghost btn-sm" type="submit">Mot de passe</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.admin_promote', user_id=prof.id) }}"
+                      data-confirm="Retirer le rôle professeur à {{ prof.username }} ? Le compte redevient un compte élève, sans perdre ses données.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="role" value="user">
+                  <button class="btn btn-ghost btn-sm" type="submit">Repasser élève</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">
+      <p class="text-sm text-muted" style="margin:0">{{ icon('info', 15) }} Aucun professeur pour le moment.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

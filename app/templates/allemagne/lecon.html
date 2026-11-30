@@ -1,0 +1,221 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}{{ contenu.titre }} · Deutsch{% endblock %}
+{% block page_title %}{{ contenu.titre }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Niveau {{ contenu.niveau }} · {{ contenu.minutes }} min · {{ contenu.objectif }}</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <div class="de-lecon-entete">
+    <span class="de-puce">{{ contenu.niveau }}</span>
+    <span class="de-puce">{{ icon('clock', 12) }} {{ contenu.minutes }} min</span>
+    <span class="de-puce">Leçon {{ contenu.ordre }}</span>
+    {% if dispo.faite %}<span class="de-puce" style="color:var(--de-ok);border-color:rgba(31,157,99,.45)">
+      Déjà terminée · {{ dispo.score }} %</span>{% endif %}
+  </div>
+  <h2 class="de-hero-titre" style="font-size:clamp(1.2rem,2.6vw,1.7rem)">{{ contenu.titre }}</h2>
+  <p class="de-hero-desc"><strong>Objectif :</strong> {{ contenu.objectif }}</p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('allemagne.mes_cours') }}">
+      {{ icon('arrow-left', 15) }} Toutes les leçons
+    </a>
+    <a class="de-btn de-btn--sm" href="{{ url_for('allemagne.exercices') }}">Banque d'exercices</a>
+  </div>
+</section>
+
+{# ------------------------- 1. Le cours en français -------------------- #}
+{# Build 1.041.2 — certaines leçons portent un cours structuré (`cours`) :
+   plusieurs parties, des tableaux, des exemples traduits et des points de
+   vigilance. Les leçons plus anciennes n'ont que `explication` : on garde
+   alors exactement l'affichage d'avant. #}
+{% if contenu.cours %}
+<section class="de-bloc" id="cours">
+  <div class="de-bloc-titre"><span aria-hidden="true">📖</span> Le cours
+    <span class="de-compte">{{ contenu.cours|length }} parties</span></div>
+  <p class="de-texte-fr de-cours-resume">{{ contenu.explication }}</p>
+  {% for partie in contenu.cours %}
+  <article class="de-cours-partie">
+    <h3 class="de-cours-titre">{{ partie.titre }}</h3>
+    {% for paragraphe in partie.paragraphes %}<p class="de-cours-p">{{ paragraphe }}</p>{% endfor %}
+    {% if partie.tableau %}
+    <div class="de-tab-enveloppe">
+      <table class="de-tab">
+        <thead><tr>{% for entete in partie.tableau.entetes %}<th>{{ entete }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for ligne in partie.tableau.lignes %}
+          <tr>{% for cellule in ligne %}<td>{{ cellule }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% if partie.exemples %}
+    <ul class="de-exemples">
+      {% for exemple in partie.exemples %}
+      <li><span class="de-ex-de">{{ exemple[0] }}</span>
+          <span class="de-ex-fr">{{ exemple[1] }}</span>
+          {% if exemple|length > 2 and exemple[2] %}<span class="de-ex-note">{{ exemple[2] }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if partie.puces %}
+    <ul class="de-puces">{% for puce in partie.puces %}<li>{{ puce }}</li>{% endfor %}</ul>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">📖</span> L'explication</div>
+  <p class="de-texte-fr" style="margin:0;font-size:.9rem;line-height:1.65">{{ contenu.explication }}</p>
+</section>
+{% endif %}
+
+{# ------------------------------ 2. Vocabulaire ------------------------ #}
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">🧠</span> Le vocabulaire
+    <span class="de-compte">{{ contenu.vocabulaire|length }} mots</span></div>
+  {% for mot in contenu.vocabulaire %}
+  <div class="de-mot">
+    <div style="min-width:0">
+      <div class="de-mot-de">{{ mot[0] }}</div>
+      <div class="de-mot-fr">{{ mot[1] }}</div>
+      <div class="de-mot-pron">≈ {{ mot[2] }}</div>
+    </div>
+    <button type="button" class="de-son" data-dit="{{ mot[0] }}"
+            aria-label="Écouter {{ mot[0] }}" title="Écouter">{{ icon('play', 14) }}</button>
+  </div>
+  {% endfor %}
+</section>
+
+{# ------------------------------- 3. Phrases --------------------------- #}
+{% if contenu.phrases %}
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">💬</span> Les phrases utiles
+    <span class="de-compte">{{ contenu.phrases|length }}</span></div>
+  {% for phrase in contenu.phrases %}
+  <div class="de-mot">
+    <div style="min-width:0">
+      <div class="de-mot-de">{{ phrase[0] }}</div>
+      <div class="de-mot-fr">{{ phrase[1] }}</div>
+      <div class="de-mot-pron">≈ {{ phrase[2] }}</div>
+    </div>
+    <button type="button" class="de-son" data-dit="{{ phrase[0] }}"
+            aria-label="Écouter cette phrase" title="Écouter">{{ icon('play', 14) }}</button>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ------------------------ 3 bis. Expression orale --------------------- #}
+<section class="de-bloc" id="de-oral">
+  <div class="de-bloc-titre"><span aria-hidden="true">🗣️</span> À toi de parler
+    <span class="de-compte">30 s</span></div>
+  <p class="de-texte-fr" style="margin:0 0 .7rem">Choisis une phrase ci-dessus, écoute-la une fois,
+    puis répète-la à voix haute sans regarder. Lance le chronomètre et enchaîne les phrases de la leçon.</p>
+
+  <div class="de-mot" style="margin-bottom:.7rem">
+    <div style="min-width:0">
+      <div class="de-mot-de" id="de-oral-modele">{{ contenu.phrases[0][0] if contenu.phrases else contenu.vocabulaire[0][0] }}</div>
+      <div class="de-mot-fr">Le modèle à imiter (tu peux en choisir un autre dans la leçon).</div>
+    </div>
+    <button type="button" class="de-son" data-dit="{{ contenu.phrases[0][0] if contenu.phrases else contenu.vocabulaire[0][0] }}"
+            aria-label="Écouter le modèle">{{ icon('play', 14) }}</button>
+  </div>
+
+  <div class="de-hero-actions" style="margin-top:0">
+    <button type="button" class="de-btn de-btn--or" id="de-oral-demarrer" data-de-oral="start">Démarrer les 30 secondes</button>
+    <button type="button" class="de-btn" id="de-oral-stop" data-de-oral="stop" hidden>Arrêter</button>
+  </div>
+
+  <div class="de-barre" id="de-oral-barre-bloc" hidden style="margin-top:.7rem">
+    <span id="de-oral-barre" style="width:0%"></span>
+  </div>
+  <p class="de-texte-fr" id="de-oral-etat" aria-live="polite" style="margin:.5rem 0 0">
+    Prêt quand tu veux : le chronomètre ne s'enregistre pas, il sert seulement à t'entraîner.</p>
+
+  <div class="de-chips" style="margin-top:.6rem">
+    <label class="de-chip" style="cursor:pointer"><input type="checkbox" id="de-oral-1"
+      style="accent-color:var(--de-or)"> J'ai parlé sans lire</label>
+    <label class="de-chip" style="cursor:pointer"><input type="checkbox" id="de-oral-2"
+      style="accent-color:var(--de-or)"> J'ai utilisé au moins 3 phrases</label>
+  </div>
+</section>
+
+{# ------------------------------ 4. Exercices -------------------------- #}
+<section class="de-bloc" id="exercices">
+  <div class="de-bloc-titre"><span aria-hidden="true">✍️</span> Les exercices
+    <span class="de-compte" id="de-score">0 / {{ contenu.exercices|length }}</span></div>
+
+  {% for ex in contenu.exercices %}
+  {% set id = contenu.cle ~ ':' ~ loop.index0 %}
+  {% set exi = loop.index0 %}
+  <div class="de-question" data-de-exercice="{{ id }}" data-type="{{ ex.type }}">
+    <div class="de-question-tete">
+      <span class="de-question-num">{{ loop.index }}</span>
+      <div style="min-width:0">
+        <span class="de-question-txt">{{ ex.question }}</span>
+        <span class="de-question-consigne">
+          {% if ex.type == 'qcm' %}Choisis la bonne réponse.
+          {% elif ex.type == 'complete' %}Complète la phrase en allemand.
+          {% else %}Traduis en allemand.{% endif %}
+        </span>
+      </div>
+    </div>
+
+    {% if ex.type == 'qcm' %}
+    <div class="de-choix">
+      {% for choix in ex.choix %}
+      <label class="de-choix-item">
+        <input type="radio" name="q-{{ contenu.cle }}-{{ exi }}" value="{{ loop.index0 }}">
+        <span>{{ choix }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% else %}
+    <input type="text" class="de-saisie" autocomplete="off" spellcheck="false"
+           aria-label="Ta réponse" placeholder="Ta réponse en allemand…">
+    {% endif %}
+
+    <div class="de-hero-actions" style="margin-top:.55rem">
+      <button type="button" class="de-btn de-btn--sm de-btn--or" data-de-verifier>Vérifier</button>
+    </div>
+    <div class="de-verdict" data-de-verdict hidden></div>
+  </div>
+  {% endfor %}
+
+  <div class="de-barre-legend" style="margin:1rem 0 .6rem">
+    <span>Le score est calculé et enregistré par le serveur.</span>
+    <span>Meilleur score conservé</span>
+  </div>
+  <button type="button" class="de-btn de-btn--or de-btn--lg de-btn--bloc"
+          data-de-terminer="{{ contenu.cle }}"
+          data-mots='{{ contenu.vocabulaire|map(attribute=0)|list|tojson }}'>
+    {{ icon('check-circle', 18) }} Terminer la leçon et enregistrer
+  </button>
+</section>
+
+{# --------------------- 5. Panneau de fin (masqué) -------------------- #}
+<section class="de-bloc" id="de-fin-panneau" hidden
+         style="border-color:rgba(31,157,99,.5);background:rgba(31,157,99,.07)">
+  <div class="de-bloc-titre"><span aria-hidden="true">🎉</span> Leçon enregistrée</div>
+  <div class="de-chips" style="margin-top:0">
+    <span class="de-chip">Score du quiz&nbsp;: <strong id="de-fin-score">—</strong></span>
+    <span class="de-chip">XP total&nbsp;: <strong id="de-fin-xp">—</strong></span>
+    <span class="de-chip">Parcours&nbsp;: <strong id="de-fin-global">—</strong></span>
+  </div>
+  <p class="de-texte-fr" style="margin:.8rem 0 0">Ta progression est enregistrée : tu la retrouveras
+    même après déconnexion.</p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--or" id="de-fin-suivante"
+       href="{{ url_for('allemagne.lecon', cle=suivante.cle) if suivante else url_for('allemagne.mes_cours') }}">
+      {% if suivante %}Leçon suivante : {{ suivante.titre }} {% else %}Retour aux cours{% endif %}
+      {{ icon('arrow-right', 16) }}
+    </a>
+    <a class="de-btn" href="{{ url_for('allemagne.progression') }}">Ma progression</a>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Progression pédagogique{% endblock %}
+{% block page_title %}Progression pédagogique{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Où en est chaque élève {% if mes_cours %}dans vos cours{% else %}dans le programme{% endif %}</p>{% endblock %}
+
+{% block content %}
+<section class="card mb-2">
+  <div class="card-body">
+    <form method="get" class="filter-bar">
+      <div class="field" style="margin:0">
+        <label for="groupe">Groupe</label>
+        <select id="groupe" name="groupe">
+          <option value="">Tous les groupes</option>
+          {% for g in groupes %}
+          <option value="{{ g }}" {{ 'selected' if groupe_filtre == g|string }}>Groupe {{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="niveau">Niveau</label>
+        <select id="niveau" name="niveau">
+          <option value="">Tous les niveaux</option>
+          {% for n in niveaux %}
+          <option value="{{ n }}" {{ 'selected' if niveau_filtre == n }}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-outline btn-sm" type="submit">{{ icon('filter', 15) }} Filtrer</button>
+      {% if groupe_filtre or niveau_filtre %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.progression') }}">Réinitialiser</a>
+      {% endif %}
+    </form>
+  </div>
+</section>
+
+<div class="stats-grid mb-2">
+  {{ stat(tableau|length, 'Élèves suivis', 'users') }}
+  {{ stat(nombre_cours, 'Cours suivis', 'layers') }}
+  {{ stat(total_lecons, 'Leçons au programme', 'book-open') }}
+  {{ stat((tableau|sum(attribute='faites')) if tableau else 0, 'Leçons terminées', 'check-circle', tone='green') }}
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('chart') }} Avancement des élèves</h2>
+    <span class="badge badge-neutral">{{ tableau|length }}</span>
+  </div>
+  {% if tableau %}
+  <div class="table-wrap">
+    <table class="data data--cards">
+      <thead>
+        <tr>
+          <th>Élève</th><th>Classe</th><th>Progression</th>
+          <th class="num">Leçons</th><th class="num col-opt">%</th>
+          <th class="num">{{ 'Moyenne (vos cours)' if mes_cours else 'Moyenne /20' }}</th>
+          <th>Dernière activité</th><th class="ta-right"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ligne in tableau %}
+        <tr>
+          <td data-label="Élève">
+            <div class="cell-user">
+              {{ avatar(ligne.user, 'xs') }}
+              <div>
+                <strong>{{ ligne.user.full_name or ligne.user.username }}</strong>
+                <small class="text-muted">@{{ ligne.user.username }}</small>
+              </div>
+            </div>
+          </td>
+          <td class="text-sm" data-label="Classe">
+            {% if ligne.user.class_group %}G{{ ligne.user.class_group }}{% endif %}
+            {% if ligne.user.study_level %}<small class="text-muted">{{ ligne.user.study_level }}</small>{% endif %}
+            {% if not ligne.user.class_group and not ligne.user.study_level %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td class="progress-cell" data-label="Progression">{{ progress(ligne.percent) }}</td>
+          <td class="num" data-label="Leçons terminées">{{ ligne.faites }}/{{ ligne.total }}</td>
+          <td class="num col-opt" data-label="Pourcentage"><strong>{{ ligne.percent }} %</strong></td>
+          <td class="num" data-label="Moyenne">
+            {% set note = notes.get(ligne.user.id) %}
+            {% if note is not none %}<strong>{{ '%.2f'|format(note) }}</strong><small class="text-muted">/20</small>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td class="text-xs text-muted" data-label="Dernière activité">{{ time_ago(ligne.user.last_seen_at) }}</td>
+          <td class="ta-right row-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.student_sheet', user_id=ligne.user.id) }}">Fiche</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body">
+    <p class="text-sm text-muted" style="margin:0">{{ icon('info', 15) }} Aucun élève pour ce filtre.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card mt-2">
+  <div class="card-head"><h2 class="card-title">{{ icon('layers') }} Contenu au programme</h2></div>
+  <div class="card-body">
+    <div class="module-chips">
+      {% for module in modules %}
+      <a class="module-chip" href="{{ url_for('admin.module_edit', module_id=module.id) }}">
+        {{ icon('book-open', 14) }} {{ module.title }}
+        <span>{{ module.published_lessons|length }} leçon{{ 's' if module.published_lessons|length > 1 }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

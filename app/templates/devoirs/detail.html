@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ devoir.title }}{% endblock %}
+{% block page_title %}{{ devoir.title }}{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">
+  {{ devoir.module.title if devoir.module else '' }}
+  · Barème /{{ devoir.max_score }}
+  · {{ echeance.texte }}
+</p>
+{% endblock %}
+
+{% block content %}
+<div class="devoir-detail">
+
+  {# ---------- Consignes ---------- #}
+  <section class="card">
+    <h2 class="card-title">{{ icon('clipboard', 18) }} Consignes</h2>
+    {% if echeance.depassee %}<p class="alert alert-warning">{{ icon('clock', 16) }} Échéance dépassée le {{ fmt_dt(devoir.due_at) }}.</p>{% endif %}
+    <div class="prose">{{ devoir.instructions|safe if devoir.instructions else '<p class="muted">Aucune consigne écrite.</p>' }}</div>
+    <ul class="devoir-infos">
+      <li>{{ icon('clock', 15) }} {{ echeance.texte }}</li>
+      <li>{{ icon('award', 15) }} Noté sur {{ devoir.max_score }}</li>
+      {% if devoir.require_file %}<li>{{ icon('upload', 15) }} Un fichier est exigé</li>{% endif %}
+      {% if devoir.allow_late %}<li>{{ icon('check', 15) }} Rendu tardif accepté</li>{% endif %}
+    </ul>
+  </section>
+
+  {# ---------- Mon rendu ---------- #}
+  <section class="card">
+    <h2 class="card-title">{{ icon('upload', 18) }} Mon travail</h2>
+
+    {% if rendu and rendu.est_note %}
+      <div class="devoir-note">
+        <span class="devoir-note-valeur">{{ rendu.score|round(1) }}<small>/{{ devoir.max_score }}</small></span>
+        <span class="devoir-note-etat">Corrigé le {{ fmt_dt(rendu.graded_at) }}</span>
+      </div>
+      {% if rendu.feedback %}
+        <div class="prose devoir-feedback"><strong>Appréciation du professeur</strong>{{ rendu.feedback }}</div>
+      {% endif %}
+
+      {% if rendu.body %}<div class="prose devoir-rendu-texte">{{ rendu.body }}</div>{% endif %}
+      {% if rendu.file_stored %}
+        <p><a class="btn btn-sm btn-ghost" href="{{ url_for('devoirs.fichier', rendu_id=rendu.id) }}">{{ icon('download', 16) }} {{ rendu.file_name }} ({{ taille_lisible(rendu.file_size) }})</a></p>
+      {% endif %}
+      {% if not peut_deposer %}
+        <p class="muted text-sm">Ce travail est corrigé : le dépôt est clos.</p>
+      {% endif %}
+
+    {% elif rendu %}
+      <p class="alert alert-info">{{ icon('clock', 16) }} Travail déposé le {{ fmt_dt(rendu.submitted_at) }}{% if rendu.late %} (en retard){% endif %} — en attente de correction.</p>
+      {% if rendu.body %}<div class="prose devoir-rendu-texte">{{ rendu.body }}</div>{% endif %}
+      {% if rendu.file_stored %}
+        <p><a class="btn btn-sm btn-ghost" href="{{ url_for('devoirs.fichier', rendu_id=rendu.id) }}">{{ icon('download', 16) }} {{ rendu.file_name }} ({{ taille_lisible(rendu.file_size) }})</a></p>
+      {% endif %}
+    {% else %}
+      <p class="muted">Vous n'avez encore rien déposé pour ce devoir.</p>
+    {% endif %}
+
+    {# ---------- Formulaire de dépôt ---------- #}
+    {% if peut_deposer %}
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('devoirs.rendre', devoir_id=devoir.id) }}" class="devoir-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="field">
+        <span>Votre réponse</span>
+        <textarea name="body" rows="8" placeholder="Rédigez votre travail ici…">{{ rendu.body if rendu else '' }}</textarea>
+      </label>
+      <label class="field">
+        <span>Pièce jointe {% if not devoir.require_file %}(facultative){% endif %}</span>
+        <input type="file" name="fichier">
+        <small class="muted">PDF, image, texte ou archive — 12 Mo maximum.</small>
+      </label>
+      <button class="btn" type="submit">{{ icon('send', 16) }} {{ 'Mettre à jour mon dépôt' if rendu else 'Déposer mon travail' }}</button>
+    </form>
+    {% elif raison_blocage %}
+      <p class="alert alert-warning">{{ icon('ban', 16) }} {{ raison_blocage }}</p>
+    {% endif %}
+  </section>
+</div>
+
+<p><a class="btn btn-ghost btn-sm" href="{{ url_for('devoirs.index') }}">{{ icon('arrow-left', 16) }} Retour à mes devoirs</a></p>
+{% endblock %}

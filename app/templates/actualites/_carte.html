@@ -1,0 +1,191 @@
+{# ==========================================================================
+   Build 1.005.2 — carte de publication « premium ».
+   `post`, `est_moderateur` et `maintenant` sont fournis par le serveur.
+   Tout le texte a déjà été nettoyé par clean_text() côté Python.
+   ========================================================================== #}
+{% from "macros.html" import icon, avatar %}
+{% from "actualites/_commentaires.html" import depuis, commentaire with context %}
+
+{% macro media_publication(m, post) -%}
+  {%- if m.kind == 'image' -%}
+    <a class="act-media act-media--image" href="{{ url_for('actualites.media', media_id=m.id) }}"
+       target="_blank" rel="noopener" data-lightbox="{{ m.id }}" aria-label="Agrandir la photo">
+      <img loading="lazy" decoding="async" src="{{ url_for('actualites.media', media_id=m.id) }}" alt="Photo de la publication"
+           loading="lazy" decoding="async">
+    </a>
+  {%- elif m.kind == 'video' -%}
+    <div class="act-media act-media--video">
+      <video controls preload="metadata" playsinline
+             src="{{ url_for('actualites.media', media_id=m.id) }}"></video>
+    </div>
+  {%- elif m.kind == 'document' -%}
+    <a class="act-file" href="{{ url_for('actualites.document', media_id=m.id) }}"
+       rel="noopener" download>
+      <span class="act-file-ic">{{ icon('file', 22) }}</span>
+      <span class="act-file-txt">
+        <strong>{{ m.name or 'Document' }}</strong>
+        <small>{{ (m.size / 1024 / 1024)|round(1) }} Mo · appuyez pour télécharger</small>
+      </span>
+      {{ icon('download', 20) }}
+    </a>
+  {%- elif m.kind == 'link' -%}
+    <a class="act-link" href="{{ m.url }}" target="_blank" rel="noopener nofollow">
+      <span class="act-link-ic">{{ icon('link', 19) }}</span>
+      <span class="act-link-txt">
+        <strong>{{ m.name or m.url }}</strong>
+        <small>{{ m.url.split('//')[-1].split('/')[0] }}</small>
+      </span>
+      {{ icon('external', 17) }}
+    </a>
+  {%- endif -%}
+{%- endmacro %}
+
+{% set kind = post.kind or 'general' %}
+{% set infos = types_actualites().get(kind, types_actualites()['general']) %}
+{% set mes_reactions = post.reactions|selectattr('user_id', 'equalto', current_user.id)|list %}
+{% set ma_reaction = mes_reactions[0].kind if mes_reactions else '' %}
+{% set comptes = {} %}
+{% for r in post.reactions %}{% set _ = comptes.update({r.kind: comptes.get(r.kind, 0) + 1}) %}{% endfor %}
+{% set total_reactions = post.reactions|length %}
+{# L'arbre est préparé par le serveur (2 commentaires, 2 réponses par niveau). #}
+{% set arbre = arbre_commentaires(post) %}
+{% set total_commentaires = arbre.total_general %}
+{% set images = post.media|selectattr('kind', 'equalto', 'image')|list %}
+
+<article class="act-post{{ ' is-pinned' if post.pinned }}{{ ' is-hidden' if post.hidden }}"
+         id="post-{{ post.id }}" data-post="{{ post.id }}" data-kind="{{ kind }}">
+
+  <header class="act-post-head">
+    <a class="act-avatar-link" href="{{ url_for('user.member', username=post.author.username) }}"
+       aria-label="Profil de {{ post.author.display_name }}">
+      {{ avatar(post.author, 'md', false) }}
+    </a>
+
+    <div class="act-post-id">
+      <a class="act-post-name" href="{{ url_for('user.member', username=post.author.username) }}">
+        {{ post.author.display_name }}
+        {% if post.author.is_admin %}
+        <span class="act-verified" title="Membre vérifié de l'équipe">{{ icon('check-circle', 15) }}</span>
+        {% endif %}
+      </a>
+      <div class="act-post-meta">
+        <span class="act-role act-role--{{ post.author.role }}">{{ post.author.role_label }}</span>
+        {% if post.author.professor_subject %}
+        <span class="act-sep" aria-hidden="true">·</span>
+        <span>{{ post.author.professor_subject.name }}</span>
+        {% endif %}
+        <span class="act-sep" aria-hidden="true">·</span>
+        <time datetime="{{ post.created_at.isoformat() }}"
+              title="{{ post.created_at.strftime('%d/%m/%Y à %H:%M') }}">{{ depuis(post.created_at, maintenant) }}</time>
+        {% if post.pinned %}<span class="act-chip act-chip--pin">{{ icon('pin', 12) }} Épinglée</span>{% endif %}
+        {% if post.hidden %}<span class="act-chip act-chip--warn">{{ icon('eye-off', 12) }} Masquée</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="act-post-tools">
+      <span class="act-kind act-kind--{{ kind }}">{{ icon(infos.icon, 13) }} {{ infos.label }}</span>
+      {% if post.author_id == current_user.id %}
+      <div class="act-menu-wrap">
+        <button type="button" class="act-icon-btn" data-post-menu="{{ post.id }}"
+                aria-label="Actions sur la publication" aria-expanded="false">{{ icon('sliders', 18) }}</button>
+        <div class="act-menu" data-post-menu-panel="{{ post.id }}" hidden>
+          <button type="button" data-post-edit="{{ post.id }}">{{ icon('edit', 16) }} Modifier</button>
+          <button type="button" data-post-pin="{{ post.id }}">{{ icon('pin', 16) }} {{ 'Désépingler' if post.pinned else 'Épingler' }}</button>
+          <button type="button" data-post-hide="{{ post.id }}">{{ icon('eye-off', 16) }} {{ 'Rendre visible' if post.hidden else 'Masquer' }}</button>
+          <button type="button" class="is-danger" data-post-del="{{ post.id }}">{{ icon('trash', 16) }} Supprimer</button>
+        </div>
+      </div>
+      {% endif %}
+      {% if post.author_id != current_user.id %}
+      <button type="button" class="act-icon-btn act-icon-btn--soft" data-report="{{ post.id }}"
+              title="Signaler cette publication" aria-label="Signaler cette publication">{{ icon('flag', 16) }}</button>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if post.body %}
+  <div class="act-body{{ ' is-long' if post.body|length > 480 }}" data-post-body="{{ post.id }}">
+    <div class="act-body-text">{{ post.body }}</div>
+    {% if post.body|length > 480 %}
+    <button type="button" class="act-more" data-more="{{ post.id }}">Voir plus</button>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if post.media %}
+  <div class="act-media-grid" data-count="{{ images|length if images|length and images|length < 4 else (4 if images|length else 1) }}">
+    {% for m in post.media %}{{ media_publication(m, post) }}{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if total_reactions or total_commentaires or post.shares %}
+  <div class="act-counters">
+    {% if total_reactions %}
+    <span class="act-count-reacts" data-reacts-summary="{{ post.id }}">
+      {% for kind_reaction, nombre in comptes.items() %}
+      <span title="{{ nombre }} {{ nombre > 1 and 'réactions' or 'réaction' }}">{{ emoji_reaction(kind_reaction) }}</span>
+      {% endfor %}
+      <b>{{ total_reactions }}</b>
+    </span>
+    {% else %}
+    {# Aucune réaction : on n'affiche pas un « 0 » esseulé, la ligne reste propre. #}
+    <span class="act-count-empty" aria-hidden="true"></span>
+    {% endif %}
+    <span class="act-count-right">
+      <span data-count-comments="{{ post.id }}">{{ total_commentaires }} commentaire{{ 's' if total_commentaires > 1 else '' }}</span>
+      {% if post.shares|length %}
+      <span class="act-sep" aria-hidden="true">·</span>
+      <span>{{ post.shares|length }} partage{{ 's' if post.shares|length > 1 else '' }}</span>
+      {% endif %}
+    </span>
+  </div>
+  {% endif %}
+
+  <div class="act-actions">
+    <div class="act-react-wrap">
+      <button type="button" class="act-action{{ ' is-on' if ma_reaction }}" data-react-main="{{ post.id }}"
+              aria-haspopup="true" aria-expanded="false">
+        <span class="act-action-emoji" data-react-emoji="{{ post.id }}">{{ emoji_reaction(ma_reaction) if ma_reaction else icon('heart', 20) }}</span>
+        <span data-react-label="{{ post.id }}">{{ reaction_label(ma_reaction) if ma_reaction else "J'aime" }}</span>
+      </button>
+      <div class="act-react-pop" data-react-pop="{{ post.id }}" hidden role="menu" aria-label="Choisir une réaction">
+        {% for r in reactions_actualites() %}
+        <button type="button" data-react-kind="{{ r.kind }}" data-post-react="{{ post.id }}"
+                title="{{ r.label }}" aria-label="{{ r.label }}">{{ r.emoji }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    <button type="button" class="act-action" data-comment-focus="{{ post.id }}">
+      {{ icon('message', 20) }} <span>Commenter</span>
+    </button>
+    <button type="button" class="act-action" data-share="{{ post.id }}">
+      {{ icon('forward', 20) }} <span>Partager</span>
+    </button>
+  </div>
+
+  <section class="act-comments" data-comments="{{ post.id }}"
+           data-comments-total="{{ arbre.total_general }}">
+    <div class="act-cmts" data-cmts="{{ post.id }}">
+      {%- for n in arbre.noeuds %}{{ commentaire(n, post, maintenant) }}{% endfor -%}
+    </div>
+    <div class="act-cmts-more" data-cmts-more="{{ post.id }}"></div>
+    {% if arbre.restants %}
+    <button type="button" class="act-thread-more act-thread-more--root"
+            data-more-comments="{{ post.id }}" data-offset="{{ arbre.affiches }}"
+            data-total="{{ arbre.total }}">Voir {% if arbre.restants == 1 %}1 autre commentaire{% else %}les {{ arbre.restants }} autres commentaires{% endif %}</button>
+    {% endif %}
+    {# Zone de saisie : un champ qui grandit avec le texte (textarea d'une
+       ligne), un bouton d'envoi lisible, et l'état d'attente géré par le JS.
+       Entrée envoie, Maj+Entrée va à la ligne. #}
+    <form class="act-comment-form" data-comment-form="{{ post.id }}" autocomplete="off">
+      {{ avatar(current_user, 'sm', false) }}
+      <div class="act-comment-field">
+        <textarea rows="1" maxlength="800" placeholder="Écrire un commentaire…"
+                  data-comment-input="{{ post.id }}" aria-label="Écrire un commentaire"
+                  enterkeyhint="send"></textarea>
+        <button type="button" class="act-send" data-comment-send="{{ post.id }}"
+                aria-label="Envoyer le commentaire" title="Envoyer (Entrée)">{{ icon('send', 18) }}</button>
+      </div>
+    </form>
+  </section>
+</article>

@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+
+{% block title %}Tableau de bord{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/deutsch.css') }}">
+{% endblock %}
+{% block page_title %}Bonjour, {{ current_user.full_name.split(' ')[0] if current_user.full_name else current_user.username }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">
+  {%- if devoirs_a_rendre -%}
+    {{ devoirs_a_rendre }} {{ pluriel(devoirs_a_rendre, 'devoir') }} à rendre
+  {%- elif stats.progress.total -%}
+    {{ stats.progress.done }} {{ pluriel(stats.progress.done, 'leçon') }} sur {{ stats.progress.total }} terminées
+  {%- else -%}
+    Voici l'état de votre progression
+  {%- endif -%}
+</p>{% endblock %}
+
+{% block content %}
+{# ==========================================================================
+   Tableau de bord élève — build 1.026.0
+   --------------------------------------------------------------------------
+   Ordre revu après audit : ce que l'élève doit FAIRE vient d'abord (devoir à
+   rendre, cours à reprendre, examen), son avancement ensuite, les rubriques
+   d'ambiance en dernier. Les états vides disent la vérité : plus de
+   « Programme terminé ! » affiché à un élève qui n'a rien commencé.
+   Aucune donnée n'est inventée : tout vient du serveur.
+   ========================================================================== #}
+
+{# V3.3 — le niveau décide des cours visibles : on le rappelle à l'élève #}
+{% if not current_user.is_admin and not mon_niveau %}
+<section class="card mb-2 level-banner">
+  <div class="card-body text-sm">
+    <strong>{{ icon('award') }} Votre niveau n'est pas encore renseigné.</strong>
+    <p class="mb-0">En attendant, vous ne voyez que les cours ouverts à <em>tous les niveaux</em>.</p>
+    <p class="mb-0">Votre professeur (ou le super administrateur) peut vous placer dans votre
+    niveau depuis l'écran « Niveaux des élèves ».</p>
+    <a class="btn btn-sm btn-outline" href="{{ url_for('learning.catalog') }}">Voir les cours disponibles</a>
+  </div>
+</section>
+{% endif %}
+
+<div class="grid dash-grid" style="grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap:1rem; align-items:start">
+
+  <div class="stack">
+
+    <!-- ============================================================
+         1. PROCHAINE ACTION : une seule chose à faire, tout de suite
+         ============================================================ -->
+    {% if prochain_devoir %}
+    <section class="card dash-next dash-next--devoir reveal">
+      <div class="card-body">
+        <span class="eyebrow">{{ icon('clipboard') }} À faire maintenant</span>
+        <h2 class="dash-next-title">{{ prochain_devoir.devoir.title }}</h2>
+        <p class="dash-next-meta">
+          {{ prochain_devoir.devoir.module.title if prochain_devoir.devoir.module else 'Cours' }}
+          {%- if prochain_devoir.devoir.due_at %} · à rendre avant le {{ fmt_dt(prochain_devoir.devoir.due_at, '%d/%m à %H:%M') }}{% endif %}
+          {%- if prochain_devoir.en_retard %} · <strong class="dash-late">en retard</strong>{% endif %}
+        </p>
+        <a class="btn btn-primary" href="{{ url_for('devoirs.detail', devoir_id=prochain_devoir.devoir.id) }}">
+          {{ icon('upload') }} {{ 'Rendre mon devoir' if prochain_devoir.etat == 'a_rendre' else 'Voir mon rendu' }}
+        </a>
+      </div>
+    </section>
+    {% elif continue_list %}
+    {% set item = continue_list[0] %}
+    <section class="card dash-next reveal">
+      <div class="card-body">
+        <span class="eyebrow">{{ icon('play') }} Reprendre où vous en étiez</span>
+        <h2 class="dash-next-title">{{ item.module.title }}</h2>
+        <p class="dash-next-meta">
+          {{ item.progress.done }}/{{ item.progress.total }} {{ pluriel(item.progress.total, 'leçon') }}
+          {%- if item.next_lesson %} · Prochaine : {{ item.next_lesson.title }}{% endif %}
+        </p>
+        <div class="dash-next-bar">{{ progress_bar(item.progress.percent, '') }}</div>
+        <a class="btn btn-primary" href="{{ url_for('learning.module_detail', slug=item.module.slug) }}">
+          {{ icon('book-open') }} Continuer ce cours
+        </a>
+      </div>
+    </section>
+    {% elif not a_commence %}
+    <section class="card dash-next reveal">
+      <div class="card-body">
+        <span class="eyebrow">{{ icon('sparkles') }} Première étape</span>
+        <h2 class="dash-next-title">Commencez votre premier cours</h2>
+        <p class="dash-next-meta">
+          {% if next_exam %}Votre parcours commence ici : choisissez un cours, puis un examen quand vous serez prêt.
+          {% else %}Choisissez un cours parmi ceux de votre niveau : chaque leçon terminée fait avancer votre progression.{% endif %}
+        </p>
+        <a class="btn btn-primary" href="{{ url_for('learning.catalog') }}">
+          {{ icon('book-open') }} Choisir un cours
+        </a>
+      </div>
+    </section>
+    {% else %}
+    <section class="card dash-next dash-next--fini reveal">
+      <div class="card-body">
+        <span class="eyebrow">{{ icon('check-circle') }} Parcours terminé</span>
+        <h2 class="dash-next-title">Toutes les leçons sont terminées</h2>
+        <p class="dash-next-meta">
+          Vous avez parcouru les {{ stats.progress.total }} {{ pluriel(stats.progress.total, 'leçon') }}
+          de votre niveau. Les nouveaux contenus apparaîtront ici.
+        </p>
+        <div class="row">
+          <a class="btn btn-outline" href="{{ url_for('learning.results') }}">{{ icon('chart') }} Mes résultats</a>
+          {% if next_exam %}<a class="btn btn-outline" href="{{ url_for('exam.index') }}">{{ icon('award') }} Examens</a>{% endif %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if not prochain_devoir and continue_list|length > 1 %}
+    <section class="card dash-next dash-next--souple reveal">
+      <div class="card-body row-between">
+        <span class="text-sm">
+          {{ icon('book-open', 16) }}
+          <strong>{{ continue_list|length - 1 }}</strong>
+          {{ pluriel(continue_list|length - 1, 'autre cours') }} en cours
+        </span>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('learning.catalog') }}">Tout voir</a>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- ============================================================
+         2. DEVOIRS À RENDRE (nouveau : ils n'étaient nulle part)
+         ============================================================ -->
+    {% if devoirs %}
+    <section class="card reveal">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('clipboard') }} Mes devoirs</h2>
+        <a class="text-sm" href="{{ url_for('devoirs.index') }}">Tous mes devoirs →</a>
+      </div>
+      <div class="card-body">
+        <ul class="dash-devoirs">
+          {% for item in devoirs %}
+          <li class="dash-devoir{{ ' is-late' if item.en_retard }}">
+            <a href="{{ url_for('devoirs.detail', devoir_id=item.devoir.id) }}">
+              <span class="dash-devoir-titre">{{ item.devoir.title }}</span>
+              <span class="dash-devoir-meta">
+                {% if item.etat == 'a_rendre' %}
+                  {% if item.devoir.due_at %}
+                    {% if item.en_retard %}
+                      <span class="badge badge-danger">En retard</span>
+                    {% else %}
+                      à rendre avant le {{ fmt_dt(item.devoir.due_at, '%d/%m à %H:%M') }}
+                    {% endif %}
+                  {% else %}<span class="badge badge-warning">À rendre</span>{% endif %}
+                {% else %}
+                  <span class="badge badge-info">Rendu, en attente de note</span>
+                {% endif %}
+              </span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if devoirs_total > devoirs|length %}
+        <p class="text-xs text-muted mt-1">
+          Et {{ devoirs_total - devoirs|length }} {{ pluriel(devoirs_total - devoirs|length, 'autre devoir') }}
+          — <a href="{{ url_for('devoirs.index') }}">voir la liste complète</a>.
+        </p>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- ============================================================
+         3. PROGRESSION GLOBALE (compacte)
+         ============================================================ -->
+    <section class="card reveal">
+      <div class="card-body">
+        <div class="row-between dash-progress">
+          <div>
+            <span class="eyebrow">{{ icon('target') }} Progression globale{% if mon_niveau %} · {{ icon('award', 13) }} {{ mon_niveau }}{% endif %}</span>
+            <h2 class="dash-progress-title">{{ stats.progress.percent }}% du programme parcouru</h2>
+            <p class="text-sm text-muted">
+              {{ stats.progress.done }} {{ pluriel(stats.progress.done, 'leçon') }} terminée{{ 's' if stats.progress.done > 1 }}
+              sur {{ stats.progress.total }}
+              · {{ stats.completed_modules }} {{ pluriel(stats.completed_modules, 'module') }} validé{{ 's' if stats.completed_modules > 1 }}
+            </p>
+          </div>
+          <div class="score-ring" style="--pct: {{ stats.progress.percent }}">
+            <span>{{ stats.progress.percent }}%</span>
+          </div>
+        </div>
+        <div class="mt-2">{{ progress_bar(stats.progress.percent, '') }}</div>
+        <div class="row mt-2">
+          <a class="btn btn-outline" href="{{ url_for('learning.catalog') }}">{{ icon('book-open') }} Mes cours</a>
+          {% if next_exam %}
+          <a class="btn btn-outline" href="{{ url_for('exam.index') }}">{{ icon('award') }} Examen trimestriel</a>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         4. DERNIERS RÉSULTATS (remontés : c'était après 1 000 px de cours)
+         ============================================================ -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('chart') }} Derniers résultats</h2>
+        <a class="text-sm" href="{{ url_for('learning.results') }}">Tout voir →</a>
+      </div>
+      {% if attempts %}
+      <div class="table-wrap">
+        <table class="data data--cards">
+          <thead><tr><th>Évaluation</th><th>Type</th><th>Score</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+          {% for attempt in attempts %}
+            <tr>
+              <td data-label="Évaluation">{{ attempt.exercise.title }}</td>
+              <td data-label="Type">{% if attempt.exercise.kind == 'exam' %}<span class="badge badge-brand">Examen</span>{% else %}<span class="badge badge-info">Exercice</span>{% endif %}</td>
+              <td data-label="Score">
+                {% if attempt.status == 'eliminated' %}<span class="badge badge-danger">Éliminé</span>
+                {% elif attempt.status == 'in_progress' %}<span class="badge badge-warning">En cours</span>
+                {% else %}<strong>{{ attempt.percentage }}%</strong> <span class="text-xs text-muted">({{ attempt.score }}/{{ attempt.max_score }})</span>{% endif %}
+              </td>
+              <td class="text-xs text-muted" data-label="Date">{{ fmt_dt(attempt.submitted_at or attempt.started_at) }}</td>
+              <td class="row-actions">
+                {% if attempt.status == 'submitted' %}
+                <a class="btn btn-sm btn-ghost" href="{{ url_for('learning.result_detail', attempt_id=attempt.id) }}">Détail</a>
+                {% elif attempt.status == 'eliminated' %}
+                <a class="btn btn-sm btn-ghost" href="{{ url_for('exam.exam_result', attempt_id=attempt.id) }}">Détail</a>
+                {% else %}
+                <a class="btn btn-sm btn-ghost" href="{{ url_for('exam.take_exam', attempt_id=attempt.id) if attempt.exercise.kind == 'exam' else url_for('learning.take_exercise', attempt_id=attempt.id) }}">Reprendre</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="card-body dash-empty">
+        <span class="dash-empty-ic">{{ icon('clipboard', 22) }}</span>
+        <div>
+          <strong>Pas encore de résultat</strong>
+          <p class="text-sm text-muted">Vos scores apparaîtront ici dès votre premier exercice terminé.</p>
+        </div>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('learning.exercises') }}">Voir les exercices</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- ============================================================
+         5. CHOIX DES MATIÈRES
+         ============================================================ -->
+    {% if subjects %}
+    <section>
+      <div class="row-between mb-2">
+        <h2 class="card-title" style="font-size:1rem">{{ icon('grid') }} Choisissez vos cours</h2>
+        <a class="text-sm" href="{{ url_for('learning.catalog') }}">Toutes les matières →</a>
+      </div>
+      <div class="subject-grid">
+        {% for item in subjects %}
+        <a class="subject-card reveal" style="animation-delay: {{ loop.index0 * 45 }}ms"
+           href="{{ url_for('learning.catalog', matiere=item.subject.slug) }}">
+          <span class="subject-card-icon">{{ matiere_icone(item.subject, 22) }}</span>
+          <strong>{{ item.subject.name }}</strong>
+          <span class="subject-card-meta">
+            {{ item.cours }} {{ pluriel(item.cours, 'cours') }}{% if item.percent %} · {{ item.percent }} %{% endif %}
+          </span>
+          {% if item.percent %}<span class="subject-card-bar"><span style="width:{{ item.percent }}%"></span></span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- ============================================================
+         5 bis. ALLER EN ALLEMAGNE 🇩🇪 (build 1.038.0)
+         Carte d'accès au module premium. Elle ne remplace rien :
+         elle s'ajoute après les cartes de matières.
+         ============================================================ -->
+    <section>
+      <a class="de-carte" href="{{ url_for('allemagne.accueil') }}"
+         aria-label="Aller en Allemagne : préparer son projet Au Pair et apprendre l'allemand">
+        <div class="de-carte-corps">
+          <span class="de-carte-drapeau" aria-hidden="true">{{ icon('plane', 15, 'de-carte-avion') }}🇩🇪</span>
+          <div class="de-carte-texte">
+            <span class="de-carte-surtitre"><span class="de-carte-puce" aria-hidden="true"></span>Nouveau · parcours premium</span>
+            <h2 class="de-carte-titre">Aller en Allemagne <span class="de-drapeau-inline">🇩🇪</span></h2>
+            <p class="de-carte-desc">Prépare ton avenir en Allemagne : découvre les opportunités, apprends
+              l'allemand et prépare ton projet Au Pair.</p>
+            <div class="de-carte-meta">
+              {% if deutsch and deutsch.commence %}
+              <span>{{ icon('check-circle', 13) }} <strong>{{ deutsch.faites }}/{{ deutsch.total }}</strong> leçons</span>
+              <span>{{ icon('chart', 13) }} <strong>{{ deutsch.part }} %</strong> du parcours</span>
+              <span>🔥 <strong>{{ deutsch.serie }}</strong> {{ pluriel(deutsch.serie, 'jour') }}</span>
+              {% else %}
+              <span>📚 {{ deutsch.total if deutsch else '' }} leçons A1 → B1</span>
+              <span>❤️ {{ deutsch.aupair if deutsch else '' }} modules Au Pair</span>
+              <span>🔊 prononciation incluse</span>
+              {% endif %}
+            </div>
+          </div>
+          <span class="de-carte-action">Découvrir {{ icon('arrow-right', 15) }}</span>
+        </div>
+      </a>
+    </section>
+
+    <!-- ============================================================
+         6. AUTRES COURS EN COURS (seulement s'il y en a)
+         ============================================================ -->
+    {% if continue_list %}
+    <section>
+      <div class="row-between mb-2">
+        <h2 class="card-title" style="font-size:1rem">{{ icon('play') }} Reprendre où vous en étiez</h2>
+        <a class="text-sm" href="{{ url_for('learning.catalog') }}">Tout le catalogue →</a>
+      </div>
+      <div class="module-grid">
+        {% for item in continue_list %}
+        <a class="module-card card-link reveal" style="animation-delay: {{ loop.index0 * 50 }}ms"
+           href="{{ url_for('learning.module_detail', slug=item.module.slug) }}">
+          <div class="module-cover">
+            <span class="module-num">{{ "%02d"|format(item.module.order_index) }}</span>
+            {{ icone(item.module, 20) }}
+          </div>
+          <div class="module-body">
+            <h3>{{ item.module.title }}</h3>
+            <div class="module-meta">
+              <span>{{ icon('layers') }} {{ item.progress.done }}/{{ item.progress.total }} leçons</span>
+              <span>{{ icon('clock') }} {{ item.module.estimated_minutes }} min</span>
+            </div>
+            <div class="mt-1">{{ progress_bar(item.progress.percent, '') }}</div>
+            {% if item.next_lesson %}
+            <span class="text-xs text-muted mt-1">Prochaine leçon : {{ item.next_lesson.title }}</span>
+            {% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+  <!-- ============================================================
+       Colonne latérale : repères, puis les rubriques d'ambiance
+       ============================================================ -->
+  <div class="stack">
+    <div class="stats-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="stat">
+        <span class="stat-label">Moyenne</span>
+        <div class="stat-value">{{ stats.average }}<small>%</small></div>
+        <div class="stat-foot">{{ stats.attempts }} {{ pluriel(stats.attempts, 'évaluation') }}</div>
+        {{ icon('chart', 'stat-icon') }}
+      </div>
+      <div class="stat">
+        <span class="stat-label">Devoirs</span>
+        <div class="stat-value">{{ devoirs_a_rendre }}</div>
+        <div class="stat-foot">à rendre</div>
+        {{ icon('clipboard', 'stat-icon') }}
+      </div>
+    </div>
+
+    <section class="card edt-carte">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('calendar') }} Mon emploi du temps</h2>
+        <a class="text-sm" href="{{ url_for('emploi_du_temps.index') }}">Ouvrir →</a>
+      </div>
+      <div class="card-body">
+        {% if edt_jour %}
+          {% for creneau in edt_jour[:3] %}
+          <div class="row-between text-sm">
+            <span><strong>{{ creneau.debut }}</strong> · {{ creneau.module.title if creneau.module else (creneau.subject.name if creneau.subject else 'Cours') }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="edt-carte-vide">{{ icon('clock', 15) }} Pas de cours aujourd'hui.</p>
+        {% endif %}
+        {% if edt_prochain and edt_prochain.creneau %}
+        <p class="text-xs text-muted mt-1">Prochain : {{ edt_prochain.creneau.jour_libelle }} à {{ edt_prochain.creneau.debut }}</p>
+        {% endif %}
+        <a class="btn btn-ghost btn-sm btn-block mt-1" href="{{ url_for('emploi_du_temps.index') }}">Voir la semaine</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('bell') }} Annonces</h2>
+        <a class="text-sm" href="{{ url_for('user.announcements') }}">Toutes →</a>
+      </div>
+      <div class="card-body">
+        {% for item in announcements %}
+        <article class="timeline-item">
+          <span class="timeline-dot"></span>
+          <div class="timeline-txt">
+            <strong>{{ item.title }}</strong>
+            <small>{{ time_ago(item.created_at) }}</small>
+          </div>
+        </article>
+        {% else %}
+        <p class="text-sm text-muted">Aucune annonce pour le moment.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('zap') }} Battle</h2>
+        <a class="text-sm" href="{{ url_for('social.battle_home') }}">Jouer →</a>
+      </div>
+      <div class="card-body">
+        <p class="text-sm">Défiez-vous en <strong>solo</strong> ou en <strong>groupe</strong> sur des questions du programme.</p>
+        <a class="btn btn-outline btn-block mt-2" href="{{ url_for('social.battle_home') }}">{{ icon('zap') }} Lancer une battle</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('message') }} Messages</h2>
+        <a class="text-sm" href="{{ url_for('social.messages') }}">Ouvrir →</a>
+      </div>
+      <div class="card-body">
+        <p class="text-sm">Échangez avec les autres apprenants dans le salon général ou en privé.</p>
+        <a class="btn btn-outline btn-block mt-2" href="{{ url_for('social.messages') }}">{{ icon('message') }} Ouvrir la messagerie</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('users') }} Présence</h2></div>
+      <div class="card-body">
+        <div class="row-between">
+          <span class="text-sm row"><span class="dot dot-green"></span> En ligne</span>
+          <strong>{{ online_count }}</strong>
+        </div>
+        <a class="btn btn-ghost btn-sm btn-block mt-1" href="{{ url_for('user.online_users') }}">Voir les utilisateurs</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

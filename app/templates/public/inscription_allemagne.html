@@ -1,0 +1,346 @@
+{% extends "base_public.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Créer mon compte · Aller en Allemagne · Aupairworld Mada{% endblock %}
+
+{% block hero %}
+<section class="ins-hero">
+  <div class="ins-hero-in">
+    <p class="ins-eyebrow"><span aria-hidden="true">🇩🇪</span> Aller en Allemagne</p>
+    <h1 class="ins-h1">Créer mon compte<br><span>pour partir en Allemagne</span></h1>
+    <p class="ins-chapeau">
+      Un seul formulaire, <strong>{{ nb_champs }}</strong> informations : l'équipe a besoin de
+      tout cela pour vérifier ton dossier au visa et te placer dans la bonne classe
+      d'allemand. Compte environ <strong>8 minutes</strong>.
+    </p>
+    <ul class="ins-garanties">
+      <li>{{ icon('shield', 16) }} <span><strong>Aucun compte n'est ouvert automatiquement.</strong>
+        L'administration lit ton dossier et le valide — c'est elle qui protège l'intranet.</span></li>
+      <li>{{ icon('clock', 16) }} <span>Réponse sous <strong>3 jours ouvrés</strong> à l'adresse
+        que tu indiques.</span></li>
+      <li>{{ icon('lock', 16) }} <span>Tes informations servent <strong>uniquement</strong> à
+        traiter ta demande d'inscription.</span></li>
+    </ul>
+    <div class="ins-hero-actions">
+      <a class="btn btn--primary" href="#formulaire">Remplir ma demande</a>
+      <a class="btn btn--ghost" href="#reperes">Ce qu'il faut savoir avant</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+{% include "public/_styles_inscription.html" %}
+  <div class="ins-wrap">
+
+    {# ---------------------------------------------------------------- #}
+    {# Les trois étapes, dites franchement                                 #}
+    {# ---------------------------------------------------------------- #}
+    <ol class="ins-etapes" aria-label="Les trois étapes de l'inscription">
+      <li><span class="ins-etape-n">1</span><span><strong>Tu remplis</strong><br>
+        <span class="text-muted">ce formulaire, en 8 minutes</span></span></li>
+      <li><span class="ins-etape-n">2</span><span><strong>L'équipe vérifie</strong><br>
+        <span class="text-muted">sous 3 jours ouvrés</span></span></li>
+      <li><span class="ins-etape-n">3</span><span><strong>Ton compte est créé</strong><br>
+        <span class="text-muted">mot de passe à changer à la première connexion</span></span></li>
+    </ol>
+
+
+    {# ---------------------------------------------------------------- #}
+    {# Repères vérifiés — consultables SANS compte, avant de s'inscrire.  #}
+    {# Source : antananarivo.diplo.de, fiche Au-pair, relevé en 10/2026.   #}
+    {# ---------------------------------------------------------------- #}
+    <section class="ins-reperes" id="reperes" aria-labelledby="reperes-titre">
+      <div class="ins-reperes-tete">
+        <h2 id="reperes-titre">Avant de remplir : les repères du visa Au Pair</h2>
+        <p class="text-muted">Chiffres relevés sur la fiche de l'ambassade d'Allemagne à
+          Antananarivo (mars 2026 et octobre 2026). Ils décident de ce qu'on te demande
+          dans le formulaire.</p>
+      </div>
+      <div class="ins-reperes-grille">
+        <div class="ins-repere"><span class="ins-repere-n">18–26</span>
+          <span>ans révolus à la date de départ — ni plus, ni moins</span></div>
+        <div class="ins-repere"><span class="ins-repere-n">6–12</span>
+          <span>mois de séjour, et le dépôt du dossier doit se faire
+          <strong>au plus tôt 6 mois</strong> avant le départ</span></div>
+        <div class="ins-repere"><span class="ins-repere-n">A1</span>
+          <span>d'allemand minimum. C'est pourquoi on te demande ton niveau
+          exact : pas de fausse déclaration, le test de placement corrige</span></div>
+        <div class="ins-repere"><span class="ins-repere-n">15</span>
+          <span>pièces au dossier visa, dont un accord de la famille d'accueil
+          et des traductions en allemand certifiées</span></div>
+        <div class="ins-repere"><span class="ins-repere-n">75 €</span>
+          <span>de frais consulaires, <strong>en espèces</strong>, au montant
+          exact en ariary</span></div>
+        <div class="ins-repere"><span class="ins-repere-n">8–12</span>
+          <span>semaines de traitement après le rendez-vous — et le rendez-vous
+          lui-même se réserve près d'un an à l'avance</span></div>
+      </div>
+      <p class="ins-reperes-note">
+        {{ icon('info', 15) }}
+        <span>Ces repères concernent le <strong>visa Au Pair</strong>. Pour l'Ausbildung,
+        la Chancenkarte ou un contrat de travail, les seuils diffèrent (souvent B1, parfois B2
+        pour la santé) : indique-le dans « Ton projet », l'équipe t'oriente vers la bonne
+        procédure.</span>
+      </p>
+      <p class="text-xs text-muted">
+        Seuils contestables ou périmés ? Écris-nous : la fiche de l'ambassade fait foi et
+        change sans préavis.
+      </p>
+    </section>
+
+    {% if erreurs %}
+    <div class="ins-alerte" role="alert" tabindex="-1" id="recap-erreurs">
+      <strong>{{ message_erreurs }}</strong>
+      <ul>
+        {% for nom, message in erreurs.items() %}
+        <li><a href="#champ-{{ nom }}">{{ message }}</a></li>
+        {% endfor %}
+      </ul>
+      <span class="text-xs text-muted">Rien n'a été envoyé : corrige et renvoie.</span>
+    </div>
+    {% endif %}
+
+    {# Build 1.042.5 — « Mon formulaire se souvient de moi ».
+       26 informations, dont 17 obligatoires, sur une seule page : une coupure
+       de connexion faisait tout perdre. L'avancement se voit, la saisie se
+       garde dans le navigateur, les mots de passe ne sont jamais conservés. #}
+    <div class="ins-avancement" role="group" aria-label="Avancement de mon formulaire">
+      <div class="ins-avancement-tete">
+        <span class="ins-avancement-titre">Mon avancement</span>
+        <button type="button" class="ins-avancement-suivant" data-avancement-suivant hidden>
+          Aller à la première information manquante
+        </button>
+      </div>
+      <div class="ins-avancement-jauge" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+           aria-valuenow="0" aria-label="Informations obligatoires remplies">
+        <span data-avancement-barre></span>
+      </div>
+      <p class="ins-avancement-texte" data-avancement-texte aria-live="polite">
+        {{ avancement_libelle }}
+      </p>
+      <p class="ins-brouillon-repris" data-brouillon-repris hidden></p>
+      <p class="ins-brouillon-note">
+        Ce que tu écris est gardé dans ce navigateur : si la connexion coupe, tu
+        retrouveras ta saisie. Ton mot de passe, lui, n'est jamais conservé.
+      </p>
+    </div>
+
+    <form method="post" action="{{ url_for('public.inscription_allemagne') }}"
+          class="ins-form" novalidate id="formulaire"
+          data-brouillon-cle="{{ brouillon_cle }}"
+          data-brouillon-jours="{{ brouillon_jours }}"
+          data-brouillon-champs="{{ brouillon_champs }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      {# Champ piège : un humain ne le voit pas, un robot le remplit. #}
+      <div class="ins-piege" aria-hidden="true">
+        <label for="site_web">Site web</label>
+        <input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off">
+      </div>
+
+      {% for groupe in groupes %}
+      <fieldset class="ins-groupe">
+        <legend>
+          <span class="ins-groupe-ic" aria-hidden="true">{{ groupe.icone }}</span>
+          <span class="ins-groupe-txt"><strong>{{ groupe.titre }}</strong>
+            <span class="text-xs text-muted">{{ groupe.sous_titre }}</span></span>
+        </legend>
+
+        <div class="ins-grille">
+          {% for champ in groupe.champs %}
+          {% set valeur = valeurs.get(champ.nom, champ.defaut or '') %}
+          {% set en_erreur = erreurs.get(champ.nom) %}
+          <div class="ins-champ{{ ' is-large' if champ.type == 'zone' }}
+               {{ ' is-case' if champ.type == 'case' }}
+               {{ ' is-erreur' if en_erreur }}" id="champ-{{ champ.nom }}">
+
+            {% if champ.type == 'case' %}
+              <label class="ins-case">
+                <input type="checkbox" name="{{ champ.nom }}" value="1"
+                       {% if valeur in (True, '1', 'on') %}checked{% endif %}
+                       {% if champ.obligatoire %}required data-obligatoire="1"{% endif %}
+                       data-libelle="{{ champ.libelle }}">
+                <span>{{ champ.libelle }}{% if champ.obligatoire %}
+                  <span class="ins-req" aria-hidden="true">*</span>{% endif %}</span>
+              </label>
+
+            {% elif champ.type == 'choix' %}
+              <label for="champ-{{ champ.nom }}-input">{{ champ.libelle }}
+                {% if champ.obligatoire %}<span class="ins-req" aria-hidden="true">*</span>{% endif %}</label>
+              <select id="champ-{{ champ.nom }}-input" name="{{ champ.nom }}"
+                      {% if champ.obligatoire %}required data-obligatoire="1"{% endif %}
+                      data-libelle="{{ champ.libelle }}"
+                      {% if en_erreur %}aria-invalid="true" aria-describedby="err-{{ champ.nom }}"{% endif %}>
+                {% for valeur_possible, texte in choix[champ.nom] %}
+                <option value="{{ valeur_possible }}"
+                        {% if valeur_possible == (valeur|string) %}selected{% endif %}>{{ texte }}</option>
+                {% endfor %}
+              </select>
+
+            {% elif champ.type == 'zone' %}
+              <label for="champ-{{ champ.nom }}-input">{{ champ.libelle }}
+                {% if champ.obligatoire %}<span class="ins-req" aria-hidden="true">*</span>{% endif %}</label>
+              <textarea id="champ-{{ champ.nom }}-input" name="{{ champ.nom }}" rows="5"
+                        maxlength="{{ champ.max }}"
+                        {% if champ.obligatoire %}required data-obligatoire="1"{% endif %}
+                        data-libelle="{{ champ.libelle }}"
+                        {% if en_erreur %}aria-invalid="true" aria-describedby="err-{{ champ.nom }}"{% endif %}
+                        placeholder="Parle de toi en quelques phrases : ce que tu aimes faire avec les enfants, ce qui t'attire en Allemagne, comment tu imagines ton année.">{{ valeur }}</textarea>
+              <span class="ins-compteur" data-compteur="{{ champ.nom }}"
+                    data-min="{{ champ.min }}">{{ valeur|length }} / {{ champ.min }} caractères minimum</span>
+
+            {% elif champ.type == 'pseudo' %}
+              {# Build 1.042.3 — le pseudo est l'identifiant de connexion.
+                 On montre à quoi il ressemblera une fois validé, pour éviter
+                 les surprises (espaces, majuscules, accents sont retirés). #}
+              <label for="champ-pseudo-input">{{ champ.libelle }}
+                {% if champ.obligatoire %}<span class="ins-req" aria-hidden="true">*</span>{% endif %}</label>
+              <input type="text" id="champ-pseudo-input" name="pseudo"
+                     value="{{ valeur }}" maxlength="{{ champ.max }}"
+                     autocomplete="username" autocapitalize="none" spellcheck="false"
+                     pattern="[A-Za-z0-9._-]{3,32}"
+                     {% if champ.obligatoire %}required data-obligatoire="1"{% endif %}
+                     data-libelle="{{ champ.libelle }}"
+                     aria-describedby="aide-pseudo"
+                     {% if en_erreur %}aria-invalid="true"{% endif %}>
+              <span class="ins-aide" id="apercu-pseudo" data-apercu-pseudo hidden></span>
+
+            {% elif champ.type == 'motdepasse' %}
+              {# Build 1.042.2 — la personne choisit son mot de passe ici même.
+                 Il n'est jamais réaffiché après une erreur (value vide), et un
+                 bouton permet de l'afficher pour vérifier sa saisie. #}
+              <label for="champ-{{ champ.nom }}-input">{{ champ.libelle }}
+                {% if champ.obligatoire %}<span class="ins-req" aria-hidden="true">*</span>{% endif %}</label>
+              <div class="ins-mdp">
+                <input type="password" id="champ-{{ champ.nom }}-input" name="{{ champ.nom }}"
+                       value="" {% if champ.max %}maxlength="{{ champ.max }}"{% endif %}
+                       autocomplete="new-password" spellcheck="false"
+                       {% if champ.obligatoire %}required data-obligatoire="1"{% endif %}
+                       data-libelle="{{ champ.libelle }}"
+                       aria-describedby="aide-{{ champ.nom }}"
+                       {% if en_erreur %}aria-invalid="true"{% endif %}>
+                <button type="button" class="ins-mdp-oeil" data-oeil="{{ champ.nom }}"
+                        aria-label="Afficher ou masquer le mot de passe">
+                  {{ icon('eye', 16) }}
+                </button>
+              </div>
+              {% if champ.nom == 'mot_de_passe' %}
+              <div class="ins-force" data-force hidden aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              {% endif %}
+
+            {% else %}
+              <label for="champ-{{ champ.nom }}-input">{{ champ.libelle }}
+                {% if champ.obligatoire %}<span class="ins-req" aria-hidden="true">*</span>{% endif %}</label>
+              <input type="{{ champ.type }}" id="champ-{{ champ.nom }}-input" name="{{ champ.nom }}"
+                     value="{{ valeur }}" {% if champ.max %}maxlength="{{ champ.max }}"{% endif %}
+                     {% if champ.autocomplete %}autocomplete="{{ champ.autocomplete }}"{% endif %}
+                     {% if champ.obligatoire %}required data-obligatoire="1"{% endif %}
+                     data-libelle="{{ champ.libelle }}"
+                     {% if en_erreur %}aria-invalid="true" aria-describedby="err-{{ champ.nom }}"{% endif %}>
+            {% endif %}
+
+            {% if champ.aide and champ.type != 'case' %}
+            <span class="ins-aide" id="aide-{{ champ.nom }}">{{ champ.aide }}</span>
+            {% endif %}
+            {% if en_erreur %}
+            <span class="ins-erreur" id="err-{{ champ.nom }}">{{ icon('alert', 14) }} {{ en_erreur }}</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+
+      <div class="ins-envoi">
+        <p class="text-xs text-muted">
+          Les champs marqués <span class="ins-req">*</span> sont obligatoires.
+          Tu recevras une confirmation à l'écran, avec un numéro de dossier.
+        </p>
+        <button type="submit" class="btn btn--primary btn--lg">
+          {{ icon('send', 17) }} Envoyer ma demande
+        </button>
+      </div>
+    </form>
+
+    <section class="ins-aide-bloc">
+      <h2>Une question avant de commencer ?</h2>
+      <p>
+        L'assistante <strong>Aupairworld Mada</strong> répond sur le visa, les papiers,
+        les délais, l'allemand et les autres voies (Ausbildung, Chancenkarte) — avec des
+        fiches vérifiées.
+      </p>
+      <div class="ins-aide-liens">
+        <a class="btn btn--ghost btn--sm" href="#reperes">{{ icon('file', 15) }} Visa &amp; délais</a>
+        <a class="btn btn--ghost btn--sm" href="#formulaire">{{ icon('user', 15) }} Remplir ma demande</a>
+        {# Build 1.042.1 — celui qui a déjà déposé retrouve son état ici, sans
+           retaper le formulaire : c'est la demande du fondateur. #}
+        <a class="btn btn--ghost btn--sm" href="{{ url_for('public.inscription_suivi') }}">
+          {{ icon('search', 15) }} J'ai déjà déposé : où en est mon dossier ?</a>
+        <a class="btn btn--ghost btn--sm" href="{{ url_for('auth.login') }}">
+          {{ icon('lock', 15) }} J'ai déjà un compte</a>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+{# Build 1.042.5 — la sauvegarde de la saisie et l'avancement. Fichier à part,
+   chargé seulement sur cette page : il ne pèse sur aucune autre. #}
+<script src="{{ url_for('static', filename='js/inscription_brouillon.js') }}" defer></script>
+<script nonce="{{ csp_nonce }}">
+(function () {
+  // Ouvre l'œil : afficher ce qu'on tape évite les fautes de frappe.
+  document.querySelectorAll("[data-oeil]").forEach(function (bouton) {
+    bouton.addEventListener("click", function () {
+      var champ = document.getElementById("champ-" + bouton.dataset.oeil + "-input");
+      if (!champ) return;
+      var cache = champ.type === "password";
+      champ.type = cache ? "text" : "password";
+      bouton.setAttribute("aria-pressed", cache ? "true" : "false");
+      champ.focus();
+    });
+  });
+
+
+  // Aperçu du pseudo : on applique exactement les règles du serveur
+  // (minuscules, sans espaces, sans accents) pour que la personne voie tout de
+  // suite ce qui sera retenu.
+  var pseudo = document.getElementById("champ-pseudo-input");
+  var apercu = document.querySelector("[data-apercu-pseudo]");
+  if (pseudo && apercu) {
+    pseudo.addEventListener("input", function () {
+      var brut = pseudo.value;
+      var propre = brut.trim().toLowerCase()
+        .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, "");
+      if (!propre) { apercu.hidden = true; return; }
+      apercu.hidden = false;
+      var ok = /^[a-z0-9][a-z0-9._-]{2,31}$/.test(propre);
+      apercu.textContent = ok
+        ? "Ton identifiant sera : " + propre
+        : "Le pseudo accepte les lettres, les chiffres, le point, le tiret et le souligné.";
+      apercu.style.color = ok ? "#15803d" : "#b3261e";
+    });
+  }
+
+  // Solidité : reprend les règles du serveur (10 car., maj., min., chiffre, spécial).
+  var mdp = document.getElementById("champ-mot_de_passe-input");
+  var jauge = document.querySelector("[data-force]");
+  if (mdp && jauge) {
+    mdp.addEventListener("input", function () {
+      var v = mdp.value;
+      if (!v) { jauge.hidden = true; jauge.className = "ins-force"; return; }
+      var points = 0;
+      if (v.length >= 10) points++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) points++;
+      if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) points++;
+      jauge.hidden = false;
+      jauge.className = "ins-force is-" + Math.max(1, points);
+    });
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,329 @@
+/* ==========================================================================
+   TIC MASTER — page de bienvenue (l'affiche du rôle)
+   Build 1.022.0
+
+   Principe : l'affiche est le sujet. Rien d'autre à l'écran — pas d'en-tête,
+   pas de menu, pas de pied de page. Le bouton « Continuer » est posé sur la
+   pastille déjà dessinée dans l'image, aux coordonnées mesurées au pixel
+   (`--g`, `--t`, `--l`, `--hh`), pour qu'il fasse corps avec l'affiche.
+
+   Aucune ressource externe : ni police distante, ni image hors du site.
+   ========================================================================== */
+
+:root {
+  --bv-fond: #040b2e;
+  --bv-fond-2: #01040f;
+  --bv-gouttiere: clamp(0px, 1.6vmin, 22px);
+  --bv-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html.bv-html {
+  height: 100%;
+  background: var(--bv-fond-2);
+}
+
+body.bv-corps {
+  margin: 0;
+  min-height: 100%;
+  color: #eaf0ff;
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(90% 60% at 50% 42%, rgba(var(--lueur, 37, 99, 235), .26), transparent 70%),
+    radial-gradient(120% 80% at 50% 0%, #10205e 0%, transparent 60%),
+    radial-gradient(120% 90% at 50% 100%, #0b1640 0%, transparent 65%),
+    var(--bv-fond-2);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   1. La scène : l'affiche centrée, entièrement visible, jamais déformée
+   -------------------------------------------------------------------------- */
+.bv-scene {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--bv-gouttiere) + env(safe-area-inset-top, 0px))
+           calc(var(--bv-gouttiere) + env(safe-area-inset-right, 0px))
+           calc(var(--bv-gouttiere) + env(safe-area-inset-bottom, 0px))
+           calc(var(--bv-gouttiere) + env(safe-area-inset-left, 0px));
+}
+
+/* --------------------------------------------------------------------------
+   2. L'affiche
+   -------------------------------------------------------------------------- */
+.bv-affiche {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  /* le ratio exact de l'image : aucun étirement, jamais */
+  aspect-ratio: var(--rr, 1066 / 1842);
+  max-width: calc((100vh - 2 * var(--bv-gouttiere)) * var(--r, 0.5787));
+  max-width: calc((100svh - 2 * var(--bv-gouttiere)) * var(--r, 0.5787));
+  max-height: calc(100svh - 2 * var(--bv-gouttiere));
+  isolation: isolate;
+  container-type: inline-size;   /* le bouton se dimensionne sur l'affiche */
+  animation: bv-entree .5s var(--bv-ease) both;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.bv-affiche picture {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: var(--bv-fond);
+  border-radius: clamp(10px, 1.8cqw, 24px);
+  overflow: hidden;
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, .07) inset,
+    0 30px 70px -28px rgba(0, 0, 0, .95),
+    0 0 0 1px rgba(120, 160, 255, .18);
+}
+
+.bv-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;      /* même ratio que le cadre : aucun rognage */
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. Le bouton « Continuer », posé sur la pastille dessinée
+   -------------------------------------------------------------------------- */
+.bv-continuer {
+  position: absolute;
+  z-index: 2;
+  /* coordonnées mesurées, resserrées de ~1 % pour laisser vivre le liseré
+     lumineux déjà présent dans l'image */
+  left: calc(var(--g) + 1.15%);
+  top: calc(var(--t) + 0.30%);
+  width: calc(var(--l) - 2.3%);
+  height: calc(var(--hh) - 0.60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  padding: 0 .3em;
+  border-radius: 100vmax;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: clamp(11px, 3.2vw, 28px);   /* repli pour les navigateurs sans cqw */
+  font-size: clamp(11px, 3.9cqw, 30px);
+  line-height: 1;
+  letter-spacing: .01em;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(180deg, #2b53ff 0%, #1b3ce0 48%, #1229b8 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .22) inset,
+    0 .35em .9em -.35em rgba(0, 0, 0, .65),
+    0 0 1.6em -.2em rgba(var(--lueur, 37, 99, 235), .9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  -webkit-tap-highlight-color: transparent;
+  animation: bv-respire 3.2s ease-in-out 1.1s 2;
+  transition: transform .16s var(--bv-ease), box-shadow .22s ease,
+              background .22s ease, filter .22s ease;
+}
+
+/* Zone de touche élargie sans rien changer au dessin : sur un petit téléphone
+   la pastille ne fait que ~34 px de haut, alors qu'un doigt vise 44 px.
+   Le pseudo-élément prolonge la cible au-delà du visuel, invisiblement. */
+.bv-continuer::before {
+  content: "";
+  position: absolute;
+  inset: max(-6px, -0.35em) max(-10px, -0.6em);
+  border-radius: inherit;
+}
+
+.bv-continuer-txt { transform: translateY(.02em); }
+
+.bv-continuer-fleche {
+  width: 1.15em;
+  height: 1.15em;
+  transition: transform .22s var(--bv-ease);
+}
+
+/* lueur autour de la pastille : elle vit dans le bouton, donc reste
+   parfaitement alignée sur l'affiche */
+.bv-halo {
+  position: absolute;
+  inset: -.55em;
+  z-index: -1;
+  border-radius: 100vmax;
+  background: radial-gradient(closest-side, rgba(var(--lueur, 37, 99, 235), .6), transparent 78%);
+  filter: blur(.5em);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .28s ease;
+}
+
+.bv-continuer:hover,
+.bv-continuer.survol {
+  background: linear-gradient(180deg, #3d63ff 0%, #2447ee 48%, #1730c9 100%);
+  filter: saturate(1.08) brightness(1.06);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .34) inset,
+    0 .45em 1.1em -.3em rgba(0, 0, 0, .7),
+    0 0 2.2em .1em rgba(var(--lueur, 37, 99, 235), 1);
+}
+
+.bv-continuer:hover .bv-halo,
+.bv-continuer.survol .bv-halo { opacity: .9; }
+
+.bv-continuer:hover .bv-continuer-fleche,
+.bv-continuer.survol .bv-continuer-fleche { transform: translateX(.3em); }
+
+.bv-continuer:active {
+  transform: scale(.972);
+  filter: brightness(.96);
+}
+
+.bv-continuer:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* clic : l'affiche s'efface en douceur avant de rejoindre l'espace */
+.bv-affiche.partante {
+  opacity: 0;
+  transform: scale(1.015);
+}
+
+.bv-continuer.part {
+  transform: scale(.96);
+  filter: brightness(1.3);
+  animation: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. Lecture d'écran (texte de l'affiche, invisible à l'œil)
+   -------------------------------------------------------------------------- */
+.bv-a11y {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   5. Repli : l'affiche n'a pas pu se charger
+   -------------------------------------------------------------------------- */
+.bv-repli { display: none; }
+
+.bv-affiche.sans-image .bv-repli {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .7em;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 8% 7% 26%;
+  text-align: center;
+  border-radius: inherit;
+  background:
+    radial-gradient(80% 60% at 50% 18%, rgba(var(--lueur, 37, 99, 235), .4), transparent 70%),
+    linear-gradient(180deg, #08123a 0%, #040b2e 100%);
+}
+
+.bv-affiche.sans-image picture { visibility: hidden; }
+
+.bv-repli-salut {
+  margin: 0;
+  font-size: clamp(9px, 3.2cqw, 22px);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #9fc0ff;
+}
+
+.bv-repli-titre {
+  margin: 0;
+  font-size: clamp(20px, 8cqw, 54px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  color: #fff;
+}
+
+.bv-repli-msg {
+  margin: 0;
+  max-width: 30em;
+  font-size: clamp(12px, 3.6cqw, 24px);
+  line-height: 1.5;
+  color: #cfdcff;
+}
+
+/* --------------------------------------------------------------------------
+   6. Animations
+   -------------------------------------------------------------------------- */
+@keyframes bv-entree {
+  from { opacity: 0; transform: translateY(10px) scale(.988); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes bv-respire {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, .22) inset,
+      0 .35em .9em -.35em rgba(0, 0, 0, .65),
+      0 0 1.6em -.2em rgba(var(--lueur, 37, 99, 235), .9);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, .32) inset,
+      0 .35em .9em -.35em rgba(0, 0, 0, .65),
+      0 0 2.4em .15em rgba(var(--lueur, 37, 99, 235), 1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Adaptations
+   -------------------------------------------------------------------------- */
+
+/* très petits écrans : le bouton garde une cible confortable */
+@media (max-width: 380px) {
+  .bv-continuer { font-size: clamp(12px, 4.3cqw, 20px); }
+}
+
+/* écrans larges : l'affiche reste haute, jamais étirée en largeur */
+@media (min-width: 900px) {
+  .bv-scene { padding-block: clamp(12px, 3vh, 40px); }
+}
+
+/* téléphone couché : l'affiche se réduit, le bouton reste dans l'image */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bv-affiche {
+    max-width: calc((100svh - 2 * var(--bv-gouttiere)) * var(--r, 0.5787));
+  }
+}
+
+/* mouvement réduit : on retire tout le décor animé */
+@media (prefers-reduced-motion: reduce) {
+  .bv-affiche,
+  .bv-continuer { animation: none; }
+  .bv-affiche,
+  .bv-continuer,
+  .bv-continuer-fleche,
+  .bv-halo { transition: none; }
+  .bv-affiche.partante { opacity: 1; transform: none; }
+}
+
+/* contraste renforcé */
+@media (prefers-contrast: more) {
+  .bv-continuer {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px #000;
+    background: #1230d8;
+  }
+}

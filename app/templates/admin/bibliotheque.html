@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Bibliothèque{% endblock %}
+{% block page_title %}Bibliothèque — gestion{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">Déposer des fiches, documents, vidéos et liens pour les élèves</p>
+{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  <a class="tab {{ 'is-active' if not statut }}" href="{{ url_for('bibliotheque.admin_index') }}">Toutes</a>
+  <a class="tab {{ 'is-active' if statut == 'publie' }}" href="{{ url_for('bibliotheque.admin_index', statut='publie') }}">Publiées</a>
+  <a class="tab {{ 'is-active' if statut == 'brouillon' }}" href="{{ url_for('bibliotheque.admin_index', statut='brouillon') }}">Brouillons</a>
+  <a class="tab" href="{{ url_for('bibliotheque.index') }}">Vue élève</a>
+</div>
+
+<div class="biblio-admin-grille">
+  {% if current_user.role != 'user' %}
+  <section class="card">
+    <h2 class="card-title">{{ icon('plus', 18) }} Nouvelle ressource</h2>
+    <form method="post" action="{{ url_for('bibliotheque.admin_creer') }}"
+          enctype="multipart/form-data" class="devoir-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field"><span>Titre</span>
+        <input type="text" name="title" required minlength="3" maxlength="190"
+               placeholder="Fiche : les composants de l'ordinateur">
+      </label>
+
+      <label class="field"><span>Description</span>
+        <textarea name="summary" rows="4" placeholder="À quoi sert cette ressource, pour quel chapitre…"></textarea>
+      </label>
+
+      <label class="field"><span>Type</span>
+        <select name="kind">
+          {% for cle, info in types.items() %}
+          <option value="{{ cle }}">{{ info.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field"><span>Fichier <small class="muted">(25 Mo maximum)</small></span>
+        <input type="file" name="fichier">
+        <small class="muted">PDF, document, image, vidéo, audio ou archive. Le type est
+          déduit automatiquement de l'extension. SVG et HTML sont refusés.</small>
+      </label>
+
+      <label class="field"><span>…ou adresse d'un lien externe</span>
+        <input type="url" name="url" placeholder="https://…" maxlength="500">
+        <small class="muted">Obligatoire pour le type « Lien externe ».</small>
+      </label>
+
+      <div class="biblio-duo">
+        <label class="field"><span>Matière</span>
+          <select name="subject_id">
+            <option value="">— Aucune —</option>
+            {% for m in matieres %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>Cours</span>
+          <select name="module_id">
+            <option value="">— Aucun —</option>
+            {% for module in modules %}<option value="{{ module.id }}">{{ module.title }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="biblio-duo">
+        <label class="field"><span>Niveau</span>
+          <input type="text" name="level" maxlength="32" placeholder="ex. 6ème — vide = tous">
+        </label>
+        <label class="field"><span>Étiquettes</span>
+          <input type="text" name="tags" maxlength="190" placeholder="ordinateur, matériel, révision">
+        </label>
+      </div>
+
+      <div class="devoir-actions">
+        <button class="btn btn-ghost" type="submit" name="publier" value="0">{{ icon('save', 16) }} Brouillon</button>
+        <button class="btn" type="submit" name="publier" value="1">{{ icon('send', 16) }} Publier</button>
+      </div>
+    </form>
+    <p class="text-sm muted" style="margin-top:10px">
+      <a class="link-tap" href="{{ url_for('bibliotheque.admin_export') }}">{{ icon('download', 14) }} Inventaire CSV</a>
+    </p>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2 class="card-title">{{ icon('book-open', 18) }} Ressources ({{ items|length }})</h2>
+    {% if not items %}
+      <p class="empty-state">{{ icon('book-open', 26) }} Aucune ressource dans cette vue.</p>
+    {% else %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>Ressource</th><th>Type</th><th>Matière</th><th>Niveau</th><th>Statut</th><th>Vues</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>
+              <strong>{{ item.title }}</strong><br>
+              <small class="muted">{{ item.file_name or item.url or '—' }}</small>
+            </td>
+            <td class="text-sm">{{ item.libelle_type }}</td>
+            <td class="text-sm">{{ item.subject.name if item.subject else '—' }}</td>
+            <td class="text-sm">{{ item.level or 'Tous' }}</td>
+            <td>
+              {% if item.est_publie %}<span class="badge badge-success">Publiée</span>
+              {% else %}<span class="badge badge-warning">Brouillon</span>{% endif %}
+            </td>
+            <td>{{ item.downloads or 0 }}</td>
+            <td>
+              <a class="btn btn-sm btn-ghost" href="{{ url_for('bibliotheque.admin_detail', item_id=item.id) }}">Ouvrir</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

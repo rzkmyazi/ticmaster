@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Ma progression{% endblock %}
+{% block page_title %}Ma progression{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Votre avancement dans le programme TIC, module par module</p>{% endblock %}
+
+{% block content %}
+<div class="stats-grid mb-2">
+  {{ stat(global_progress.percent ~ ' %', 'Progression globale', 'chart',
+          global_progress.done ~ ' / ' ~ global_progress.total ~ ' leçons') }}
+  {{ stat(global_progress.modules_total, 'Modules du programme', 'layers') }}
+  {{ stat(moyenne ~ ' %', 'Moyenne des évaluations', 'award') }}
+  {{ stat(tentatives|length, 'Évaluations récentes', 'clipboard', '10 dernières') }}
+</div>
+
+{# ==================== CE QUE JE DOIS REVOIR (build 1.028.0) ====================
+   Calculé exclusivement à partir des réponses réellement enregistrées de cet
+   élève (answers / attempts / lesson_progress). Aucune note n'est inventée ;
+   quand rien n'est mesuré, la carte le dit au lieu d'afficher un chiffre. #}
+<section class="card mb-2 diag-card" aria-labelledby="diag-titre">
+  <div class="card-head">
+    <h2 class="card-title" id="diag-titre">{{ icon('target') }} Ce que je dois revoir</h2>
+    {% if diag.mesures.moyenne is not none %}
+    <span class="diag-taux">
+      {{ diag.mesures.moyenne }} % en moyenne ·
+      {{ diag.mesures.reussies }} évaluation{{ accord(diag.mesures.reussies) }} réussie{{ accord(diag.mesures.reussies) }}
+      sur {{ diag.mesures.tentatives }}
+    </span>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    {# Build 1.041.7 — reprendre là où on s'est arrêté, sans repasser par
+       l'accueil ni par le catalogue. #}
+    {% if reprise %}
+    <div class="reprise-carte">
+      <span class="reprise-ic" aria-hidden="true">{{ icon('play', 20) }}</span>
+      <span class="reprise-txt">
+        <strong>{{ 'Reprendre' if reprise.reprise else 'Commencer' }} : {{ reprise.lecon.title }}</strong>
+        <span class="text-xs text-muted">{{ reprise.matiere }} · {{ reprise.module.title }}
+          {%- if reprise.percent %} · module à {{ reprise.percent }} %{% endif %}</span>
+      </span>
+      <a class="btn btn--sm" href="{{ url_for('learning.lesson', slug=reprise.module.slug, lesson_id=reprise.lecon.id) }}">
+        {{ 'Continuer' if reprise.reprise else 'Ouvrir la leçon' }}
+      </a>
+    </div>
+    {% endif %}
+    {% if diag.actions %}
+    <ul class="diag-actions">
+      {% for action in diag.actions %}
+      <li class="diag-action">
+        <span class="diag-action-ic">{{ icon('zap' if action.type == 'refaire' else ('book-open' if action.type == 'relire' else 'file'), 18) }}</span>
+        <span class="diag-action-txt">
+          <strong>{{ action.titre }}</strong>
+          <span class="text-xs text-muted">{{ action.detail }}</span>
+        </span>
+        {% if action.url %}
+        <a class="btn btn--ghost btn--sm" href="{{ action.url }}">{{ action.bouton }}</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-muted" style="margin:0">
+      {{ icon('check-circle', 15) }} Tout est à jour : aucune leçon en retard, aucun exercice échoué à reprendre.
+    </p>
+    {% endif %}
+
+    {% if diag.notions %}
+    <details class="diag-notions">
+      <summary>{{ diag.notions|length }} question{{ 's' if diag.notions|length > 1 }} à revoir, avec la correction</summary>
+      <ul class="diag-notions-liste">
+        {% for n in diag.notions %}
+        <li>
+          <strong>{{ n.question }}</strong>
+          <span class="text-xs text-muted">Ratée {{ n.ratees }} fois · {{ n.exercice }}</span>
+          {% if n.explication %}
+          <p class="diag-expl">{{ n.explication }}</p>
+          {% endif %}
+          <a class="text-sm" href="{{ url_for('learning.exercise_detail', exercise_id=n.exercice_id) }}">Refaire l'exercice →</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card mb-2">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('grid') }} Avancement par matière</h2>
+    <a class="text-sm" href="{{ url_for('learning.catalog') }}">Ouvrir le catalogue →</a>
+  </div>
+  <div class="card-body">
+    {% if par_matiere %}
+    <div class="subject-progress-grid">
+      {% for bloc in par_matiere %}
+      <a class="subject-progress" href="{{ url_for('learning.catalog', matiere=bloc.subject.slug) if bloc.subject else url_for('learning.catalog') }}">
+        <span class="subject-card-icon">{{ matiere_icone(bloc.subject, 20) }}</span>
+        <strong>{{ bloc.nom }}</strong>
+        <span class="text-xs text-muted">{{ bloc.done }}/{{ bloc.total }} leçons · {{ bloc.modules|length }} cours</span>
+        {{ progress(bloc.percent) }}
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-muted" style="margin:0">Aucun cours publié pour le moment.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% for bloc in par_matiere %}
+<section class="card mb-2">
+  <div class="card-head">
+    <h2 class="card-title">{{ matiere_icone(bloc.subject, 18) }} {{ bloc.nom }}</h2>
+    <span class="badge badge-neutral">{{ bloc.percent }} %</span>
+  </div>
+  <div class="card-body">
+    <div class="progress-list">
+      {% for ligne in bloc.modules %}
+      <div class="progress-row">
+        <div class="progress-row-head">
+          <a href="{{ url_for('learning.module_detail', slug=ligne.module.slug) }}">
+            <strong>{{ loop.index }}. {{ ligne.module.title }}</strong>
+          </a>
+          <span class="text-xs text-muted">
+            {{ ligne.progress.done }}/{{ ligne.progress.total }} leçons ·
+            {{ ligne.exercices_faits }}/{{ ligne.exercices }} exercices
+          </span>
+        </div>
+        {{ progress(ligne.progress.percent) }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('history') }} Dernières évaluations</h2>
+    <a class="text-sm" href="{{ url_for('learning.results') }}">Tous mes résultats →</a>
+  </div>
+  {% if tentatives %}
+  <div class="table-wrap">
+    <table class="data data--cards">
+      <thead><tr><th>Évaluation</th><th>Type</th><th>Date</th><th class="num">Score</th><th class="num">Note /20</th><th>Statut</th></tr></thead>
+      <tbody>
+        {% for t in tentatives %}
+        <tr>
+          <td data-label="Évaluation"><strong>{{ t.exercise.title if t.exercise else '—' }}</strong></td>
+          <td data-label="Type">{{ 'Examen' if t.exercise and t.exercise.kind == 'exam' else 'Exercice' }}</td>
+          <td class="text-xs text-muted" data-label="Date">{{ fmt_dt(t.started_at) }}</td>
+          <td class="num" data-label="Score">{{ t.score }}/{{ t.max_score }}</td>
+          <td class="num" data-label="Note /20">{{ (t.score * 20 / t.max_score)|round(1) if t.max_score else 0 }}</td>
+          <td data-label="Statut">{{ attempt_badge(t.status) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body">
+    <p class="text-sm text-muted" style="margin:0">
+      {{ icon('info', 15) }} Aucune évaluation pour l’instant : commencez par un exercice.
+    </p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

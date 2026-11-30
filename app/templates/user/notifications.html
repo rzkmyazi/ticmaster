@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">
+  {% if non_lues %}{{ non_lues }} non lue{{ 's' if non_lues > 1 else '' }}
+  {% else %}Tout est à jour{% endif %} · {{ total }} au total
+</p>
+{% endblock %}
+
+{% block content %}
+{% if veille_active is defined %}
+<div class="veille-bandeau{{ ' veille-bandeau--off' if not veille_active }}">
+  {{ icon('sparkles', 16) }}
+  <span>
+    {% if veille_active %}
+      <strong>Veille active</strong> — rappels d'échéance et de cours, un résumé par jour.
+    {% else %}
+      <strong>Veille désactivée</strong> — vous ne recevez plus de rappels automatiques.
+    {% endif %}
+  </span>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('notifications.reglages') }}">
+    {{ icon('sliders', 14) }} Régler
+  </a>
+  {% if current_user and current_user.role == 'super_admin' %}
+  <form method="post" action="{{ url_for('notifications.lancer_veille') }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline btn-sm" type="submit" title="Calculer les alertes de tous les élèves maintenant">
+      {{ icon('refresh', 14) }} Lancer pour tous
+    </button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="row-between mb-2" style="flex-wrap:wrap;gap:.6rem">
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('user.profile') }}">{{ icon('arrow-left') }} Mon profil</a>
+  <div class="row" style="gap:.45rem;flex-wrap:wrap">
+    {% if non_lues %}
+    <form method="post" action="{{ url_for('notifications.mark_all_and_back') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline btn-sm" type="submit">{{ icon('check-circle', 16) }} Tout marquer comme lu</button>
+    </form>
+    {% endif %}
+    {% if total > non_lues %}
+    <form method="post" action="{{ url_for('notifications.purge') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost btn-sm" type="submit" title="Supprimer les notifications déjà lues">
+        {{ icon('trash', 16) }} Vider les lues
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if tout_lu %}
+<div class="alert alert-success mb-2" role="status">
+  {{ icon('check-circle', 18) }}<div>Toutes vos notifications ont été marquées comme lues.</div>
+</div>
+{% endif %}
+
+{% if filtres %}
+<nav class="notif-filters" aria-label="Filtrer les notifications">
+  <a class="notif-chip{{ ' is-active' if not filtre }}" href="{{ url_for('notifications.index') }}">
+    {{ icon('bell', 15) }} Tout
+  </a>
+  {% for f in filtres %}
+  <a class="notif-chip{{ ' is-active' if filtre == f.kind }}"
+     href="{{ url_for('notifications.index', type=f.kind) }}">
+    {{ icon(f.icon, 15) }} {{ f.label }}
+    {% if f.unread %}<span class="notif-chip-count is-unread">{{ f.unread }}</span>
+    {% else %}<span class="notif-chip-count">{{ f.total }}</span>{% endif %}
+  </a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% if groupes %}
+<div class="stack">
+  {% for jour, lignes in groupes %}
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ icon('calendar', 17) }} {{ jour }}</h2>
+      <span class="text-xs text-muted">{{ lignes|length }} notification{{ 's' if lignes|length > 1 else '' }}</span>
+    </div>
+    <div class="card-body notif-history">
+      {% for n in lignes %}
+      <div class="notif-line{{ ' is-unread' if not n.is_read }}">
+        <a class="notif-row{{ ' is-read' if n.is_read }}{{ ' notif-row--veille' if n.dedupe_key and n.dedupe_key.startswith('veille:') }}" href="{{ n.url or url_for('notifications.index') }}"
+           data-notif-row="{{ n.id }}">
+          <span class="notif-ic notif-ic--{{ n.kind }}">{{ icon(n.icon or 'bell', 18) }}</span>
+          <span class="notif-txt">
+            <span class="notif-top">
+              <strong class="notif-title">{{ n.title_clean }}</strong>
+              {% if not n.is_read %}<span class="notif-dot" aria-label="Non lue"></span>{% endif %}
+            </span>
+            {% if n.body_clean %}<span class="notif-body">{{ n.body_clean }}</span>{% endif %}
+            <span class="notif-meta">
+              <span class="notif-kind">{{ (n.kind or 'system')|capitalize }}</span>
+              <span class="notif-sep" aria-hidden="true">·</span>
+              <time datetime="{{ n.created_at.isoformat() if n.created_at else '' }}">{{ fmt_dt(n.created_at) }}</time>
+              {% if n.actor %}<span class="notif-sep" aria-hidden="true">·</span>
+              <span>par {{ n.actor.full_name or n.actor.username }}</span>{% endif %}
+            </span>
+          </span>
+        </a>
+        <form method="post" action="{{ url_for('notifications.delete_one', notification_id=n.id) }}"
+              class="notif-del-form notif-del-form--row">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="notif-del" title="Supprimer cette notification"
+                  aria-label="Supprimer la notification « {{ n.title_clean }} »">
+            {{ icon('trash', 15) }}
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  {{ icon('bell', 26) }}
+  <h3>{{ 'Aucune notification de ce type' if filtre else 'Aucune notification' }}</h3>
+  {% if filtre %}
+  <p>Essayez un autre filtre ou revenez à la liste complète.</p>
+  <a class="btn btn-outline" href="{{ url_for('notifications.index') }}">{{ icon('bell', 16) }} Tout afficher</a>
+  {% else %}
+  <p>Les nouveaux messages, les battles, les annonces et vos notes apparaîtront ici,
+     et une bannière s'affichera directement sur la page où vous êtes.</p>
+  <a class="btn btn-outline" href="{{ url_for('user.dashboard') }}">{{ icon('home', 16) }} Retour à mon espace</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+  (function () {
+    // Ouvrir une notification du historique la marque comme lue.
+    document.querySelectorAll("[data-notif-row]").forEach(function (row) {
+      row.addEventListener("click", function () {
+        var id = row.getAttribute("data-notif-row");
+        fetch("/api/notifications/" + id + "/lue", {
+          method: "POST",
+          headers: { "X-CSRF-Token": (window.TIC && TIC.csrf()) || "", "Content-Type": "application/json" },
+          body: "{}",
+          keepalive: true
+        }).catch(function () {});
+      });
+    });
+  })();
+</script>
+{% endblock %}

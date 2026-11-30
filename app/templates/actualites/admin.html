@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, avatar, confirm_form %}
+
+{% block title %}Gestion des actualités · TIC MASTER{% endblock %}
+{% block page_title %}Gestion des actualités{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Modération, annonces officielles et statistiques de la communauté</p>{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/actualites.css') }}">
+{% endblock %}
+
+{% block content %}
+{% for categorie, message in get_flashed_messages(with_categories=true) %}
+<div class="act-notice act-notice--{{ 'warn' if categorie == 'error' else 'ok' }}">{{ message }}</div>
+{% endfor %}
+
+<div class="act-admin">
+
+  {# ---------- Bandeau de statistiques ---------- #}
+  <section class="act-admin-stats">
+    {% for cle, libelle, valeur, ico in [
+      ('publications', 'Publications', stats.publications, 'message'),
+      ('auteurs', 'Auteurs (7 j)', stats.auteurs_7_jours, 'users'),
+      ('reactions', 'Réactions', stats.reactions, 'heart'),
+      ('commentaires', 'Commentaires', stats.commentaires, 'edit'),
+      ('partages', 'Partages', stats.partages, 'forward'),
+      ('stories', 'Stories actives', stats.stories_vivantes, 'camera'),
+      ('signaux', 'Signalements ouverts', stats.signalements_ouverts, 'flag'),
+      ('masquees', 'Masquées', stats.masquees, 'eye-off')] %}
+    <div class="act-admin-stat{{ ' is-alert' if cle == 'signaux' and valeur }}">
+      <span class="act-admin-stat-ic">{{ icon(ico, 18) }}</span>
+      <b>{{ valeur }}</b>
+      <small>{{ libelle }}</small>
+    </div>
+    {% endfor %}
+  </section>
+
+  <div class="act-admin-grid">
+
+    {# ---------- Colonne principale : publications ---------- #}
+    <section class="act-admin-main">
+      <div class="act-admin-head">
+        <h2>{{ icon('message', 18) }} Publications <span class="act-admin-count">{{ posts|length }}</span></h2>
+        <form class="act-admin-search" method="get" action="{{ url_for('actualites.admin') }}">
+          <input type="search" name="q" value="{{ q }}" placeholder="Auteur ou contenu…" aria-label="Rechercher">
+          <input type="hidden" name="etat" value="{{ filtre }}">
+          <button type="submit" aria-label="Rechercher">{{ icon('search', 16) }}</button>
+        </form>
+      </div>
+
+      <nav class="act-admin-filters" aria-label="Filtrer les publications">
+        {% for cle, libelle in [('tous', 'Toutes'), ('signalees', 'Signalées'),
+                                ('masquees', 'Masquées'), ('epinglees', 'Épinglées'),
+                                ('supprimees', 'Supprimées')] %}
+        <a class="act-admin-filter{{ ' is-active' if filtre == cle }}"
+           href="{{ url_for('actualites.admin', etat=cle, q=q or None) }}">{{ libelle }}</a>
+        {% endfor %}
+      </nav>
+
+      <div class="act-admin-list">
+        {% for post in posts %}
+        <article class="act-admin-post{{ ' is-hidden' if post.hidden }}{{ ' is-deleted' if post.deleted }}">
+          <header>
+            {{ avatar(post.author, 'sm', false) }}
+            <div class="act-admin-who">
+              <strong>{{ post.author.display_name }}</strong>
+              <small>
+                {{ post.author.role_label }} · {{ post.created_at.strftime('%d/%m/%Y %H:%M') }}
+                {% if post.kind %} · {{ post_kinds.get(post.kind, post_kinds['general']).label }}{% endif %}
+              </small>
+            </div>
+            <div class="act-admin-tags">
+              {% if post.pinned %}<span class="act-chip act-chip--pin">{{ icon('pin', 12) }} Épinglée</span>{% endif %}
+              {% if post.hidden %}<span class="act-chip act-chip--warn">{{ icon('eye-off', 12) }} Masquée</span>{% endif %}
+              {% if post.deleted %}<span class="act-chip act-chip--danger">{{ icon('trash', 12) }} Supprimée</span>{% endif %}
+              {% set ouverts = post.reports|selectattr('status', 'equalto', 'ouvert')|list %}
+              {% if ouverts %}<span class="act-chip act-chip--danger">{{ icon('flag', 12) }} {{ ouverts|length }} signalement{{ 's' if ouverts|length > 1 else '' }}</span>{% endif %}
+            </div>
+          </header>
+
+          {% if post.body %}<p class="act-admin-body">{{ post.body|truncate(420, true, '…') }}</p>{% endif %}
+          {% if post.media %}
+          <div class="act-admin-media">
+            {% for m in post.media %}
+            <span class="act-admin-media-item">
+              {{ icon('image' if m.kind == 'image' else ('video' if m.kind == 'video' else ('link' if m.kind == 'link' else 'file')), 14) }}
+              {{ (m.name or m.url)|truncate(28, true, '…') }}
+            </span>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="act-admin-post-stats">
+            <span>{{ icon('heart', 13) }} {{ post.reactions|length }}</span>
+            <span>{{ icon('message', 13) }} {{ post.comments|length }}</span>
+            <span>{{ icon('forward', 13) }} {{ post.shares|length }}</span>
+            {% if post.moderated_reason %}<span class="act-admin-reason">Motif : {{ post.moderated_reason }}</span>{% endif %}
+          </div>
+
+          <div class="act-admin-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('actualites.index') }}#post-{{ post.id }}">
+              {{ icon('eye', 14) }} Voir
+            </a>
+
+            {% if post.author_id == current_user.id %}
+            <form method="post" action="{{ url_for('actualites.admin_epingler', post_id=post.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="etat" value="{{ filtre }}">
+              <button class="btn btn-ghost btn-sm" type="submit">
+                {{ icon('pin', 14) }} {{ 'Désépingler' if post.pinned else 'Épingler' }}
+              </button>
+            </form>
+
+            <form method="post" action="{{ url_for('actualites.admin_masquer', post_id=post.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="etat" value="{{ filtre }}">
+              <button class="btn btn-ghost btn-sm" type="submit">
+                {{ icon('eye-off', 14) }} {{ 'Rendre visible' if post.hidden else 'Masquer' }}
+              </button>
+            </form>
+
+            <form method="post" action="{{ url_for('actualites.admin_supprimer', post_id=post.id) }}"
+                  data-confirm="Supprimer définitivement cette publication du fil ?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="etat" value="{{ filtre }}">
+              <input type="hidden" name="reason" value="Modération">
+              <button class="btn btn-danger btn-sm" type="submit">{{ icon('trash', 14) }} Supprimer</button>
+            </form>
+
+            {% else %}
+            <span class="act-admin-locked">{{ icon('lock', 13) }} Contenu d'un autre membre — lecture seule</span>
+            {% endif %}
+
+            <form class="act-admin-block" method="post"
+                  action="{{ url_for('actualites.admin_bloquer', user_id=post.author_id) }}"
+                  data-confirm="Suspendre temporairement le droit de publier de {{ post.author.display_name }} ?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="hours" aria-label="Durée de la suspension">
+                <option value="1">1 h</option>
+                <option value="24" selected>24 h</option>
+                <option value="72">3 jours</option>
+                <option value="168">7 jours</option>
+                <option value="720">30 jours</option>
+              </select>
+              <input type="text" name="reason" maxlength="200" placeholder="Motif" aria-label="Motif">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ icon('ban', 14) }} Suspendre</button>
+            </form>
+          </div>
+        </article>
+        {% else %}
+        <div class="act-empty">
+          <span class="act-empty-ic">{{ icon('inbox', 30) }}</span>
+          <h3>Aucune publication ici</h3>
+          <p>Ce filtre ne contient rien pour le moment.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    {# ---------- Colonne de droite : annonces, signalements, suspensions ---------- #}
+    <aside class="act-admin-side">
+
+      <section class="act-side-card">
+        <h2>{{ icon('megaphone', 16) }} Publier une annonce officielle</h2>
+        <form method="post" action="{{ url_for('actualites.admin_annonce') }}" class="act-admin-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Titre
+            <input type="text" name="title" maxlength="120" placeholder="Ex. Reprise des cours lundi">
+          </label>
+          <label>Message
+            <textarea name="body" rows="4" maxlength="4000" required
+                      placeholder="Ce que la communauté doit savoir…"></textarea>
+          </label>
+          <label>Lien (facultatif)
+            <input type="url" name="link" maxlength="400" placeholder="https://…">
+          </label>
+          <button class="btn btn-primary btn-sm btn-block" type="submit">
+            {{ icon('megaphone', 15) }} Publier et notifier tout le monde
+          </button>
+          <p class="act-side-hint">L'annonce est épinglée en tête du fil et notifiée à chaque compte actif.</p>
+        </form>
+      </section>
+
+      <section class="act-side-card">
+        <h2>{{ icon('flag', 16) }} Signalements <span class="act-admin-count">{{ signalements|length }}</span></h2>
+        {% for s in signalements %}
+        <div class="act-report-item">
+          <strong>{% if s.post %}{{ (s.post.body or 'Publication sans texte')|truncate(60, true, '…') }}{% else %}Publication supprimée{% endif %}</strong>
+          <small>{{ raisons.get(s.reason, s.reason) }} · signalé par {{ s.reporter.display_name }}
+                 · {{ s.created_at.strftime('%d/%m %H:%M') }}</small>
+          {% if s.details %}<p>{{ s.details }}</p>{% endif %}
+          <div class="act-report-actions">
+            <form method="post" action="{{ url_for('actualites.admin_traiter', report_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ icon('check', 13) }} Traité</button>
+            </form>
+            {% if s.post and s.post.author_id == current_user.id %}
+            <form method="post" action="{{ url_for('actualites.admin_masquer', post_id=s.post_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="reason" value="{{ raisons.get(s.reason, s.reason) }}">
+              <button class="btn btn-ghost btn-sm" type="submit">{{ icon('eye-off', 13) }} Masquer</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <p class="act-side-empty">Aucun signalement en attente. 👍</p>
+        {% endfor %}
+      </section>
+
+      <section class="act-side-card">
+        <h2>{{ icon('ban', 16) }} Suspensions de publication</h2>
+        {% for b in blocages %}
+        <div class="act-block-item">
+          <strong>{{ b.user.display_name }}</strong>
+          <small>
+            {% if b.until %}Jusqu'au {{ b.until.strftime('%d/%m/%Y %H:%M') }}{% else %}Sans échéance{% endif %}
+            {% if b.reason %} · {{ b.reason }}{% endif %}
+          </small>
+          <form method="post" action="{{ url_for('actualites.admin_debloquer', block_id=b.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost btn-sm" type="submit">{{ icon('check-circle', 13) }} Rétablir</button>
+          </form>
+        </div>
+        {% else %}
+        <p class="act-side-empty">Aucune suspension active.</p>
+        {% endfor %}
+      </section>
+
+      <section class="act-side-card">
+        <h2>{{ icon('chart', 16) }} Activité</h2>
+        <ul class="act-admin-facts">
+          <li><b>{{ stats.publications_7_jours }}</b> publications ces 7 derniers jours</li>
+          <li><b>{{ stats.epinglees }}</b> publication{{ 's' if stats.epinglees > 1 else '' }} épinglée{{ 's' if stats.epinglees > 1 else '' }}</li>
+          <li><b>{{ stats.masquees }}</b> publication{{ 's' if stats.masquees > 1 else '' }} masquée{{ 's' if stats.masquees > 1 else '' }}</li>
+          <li><b>{{ stats.stories_vivantes }}</b> story{{ 's' if stats.stories_vivantes > 1 else '' }} active{{ 's' if stats.stories_vivantes > 1 else '' }}</li>
+        </ul>
+        <a class="act-side-link" href="{{ url_for('actualites.index') }}">Ouvrir le fil {{ icon('arrow-right', 14) }}</a>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

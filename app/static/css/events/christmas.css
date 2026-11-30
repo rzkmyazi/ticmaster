@@ -1,0 +1,42 @@
+/* ==========================================================================
+   🎄 CHRISTMAS MODE — effets (TIC MASTER · GLOBAL THEME EVENTS)
+   Neige qui tombe, lumières de guirlande, ambiance des fêtes.
+   ========================================================================== */
+
+/* Deux nappes de neige (fine et large) : profondeur et douceur. */
+html[data-event="christmas"] .evt-layer::before {
+  inset: -100% -20% -20%;
+  background-image:
+    radial-gradient(1.8px 1.8px at 24px 34px, rgba(255, 255, 255, .92) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 118px 96px, rgba(255, 255, 255, .78) 50%, transparent 51%),
+    radial-gradient(2.4px 2.4px at 64px 168px, rgba(255, 255, 255, .95) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 196px 56px, rgba(226, 232, 240, .8) 50%, transparent 51%);
+  background-size: 240px 240px, 300px 300px, 360px 360px, 300px 300px;
+  background-repeat: repeat;
+  animation: evt-neige 20s linear infinite;
+  will-change: transform;
+}
+@keyframes evt-neige {
+  from { transform: translate3d(0, -33%, 0); }
+  to { transform: translate3d(-2.5%, 33%, 0); }
+}
+
+/* Guirlande : halos chauds qui s'allument tour à tour. */
+html[data-event="christmas"] .evt-layer::after {
+  inset: 0;
+  background:
+    radial-gradient(10px 10px at 12% 6%, rgba(251, 191, 36, .5), transparent 70%),
+    radial-gradient(10px 10px at 38% 4%, rgba(244, 63, 94, .45), transparent 70%),
+    radial-gradient(10px 10px at 62% 6%, rgba(52, 211, 153, .45), transparent 70%),
+    radial-gradient(10px 10px at 86% 5%, rgba(251, 191, 36, .5), transparent 70%);
+  background-repeat: no-repeat;
+  animation: evt-guirlande 5.5s ease-in-out infinite;
+}
+@keyframes evt-guirlande {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+
+html[data-event="christmas"] .card { border-color: rgba(255, 255, 255, .20); }
+html[data-event="christmas"] .card:hover { box-shadow: var(--shadow), 0 0 26px -12px var(--glow); }
+html[data-event="christmas"] .btn-primary { box-shadow: 0 10px 28px -14px var(--glow); }

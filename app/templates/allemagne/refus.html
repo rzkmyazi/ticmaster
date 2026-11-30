@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/deutsch.css') }}">
+{% endblock %}
+
+{% block title %}Espace réservé · Deutsch{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %}
+
+{# Build 1.040.0 — page servie (403) quand un compte Deutsch demande un espace
+   qui ne fait pas partie de son programme. Aucune donnée n'est envoyée. #}
+{% block content %}
+<div class="de-shell">
+<section class="de-hero">
+  <div class="de-etat" style="border-style:solid;border-color:rgba(148,178,230,.4)">
+    <span class="de-etat-ic" aria-hidden="true">⛔</span>
+    <strong>{{ espace }}</strong>
+    <span style="max-width:46rem">{{ message }}</span>
+    <div class="de-hero-actions" style="justify-content:center">
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.espace') }}">Mon espace Deutsch</a>
+      <a class="de-btn" href="{{ url_for('social.battle_allemagne_home') }}">Battle Allemagne</a>
+    </div>
+  </div>
+</section>
+</div>
+{% endblock %}

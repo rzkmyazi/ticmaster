@@ -1,0 +1,138 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Mon espace Deutsch{% endblock %}
+{% block page_title %}Mon espace Deutsch{% endblock %}
+
+{# Build 1.040.0 — accueil personnalisé des étudiants Deutsch.
+   Rien n'est décoratif : chaque carte pointe vers une page réellement
+   ouverte au compte, et les chiffres viennent du serveur. #}
+{% block de_contenu %}
+<section class="de-hero">
+  <div class="de-hero-txt">
+    <span class="de-kicker">🇩🇪 Deutsch lernen</span>
+    <h2 class="de-hero-titre">Willkommen! 🇩🇪</h2>
+    <p class="de-hero-sous">
+      {% if deutsch %}
+      Bienvenue dans ton espace <strong>Deutsch {{ acces.principal }}</strong>.
+      {% else %}
+      Bienvenue dans ton espace d'allemand.
+      {% endif %}
+    </p>
+    {% if deutsch %}
+    <p class="de-hero-sous" style="opacity:.9">
+      Ton niveau : <strong>{{ acces.principal }}</strong>
+      {% if acces.niveaux|length > 1 %}
+      · accès supplémentaires :
+      {% for niveau in acces.niveaux if niveau != acces.principal %}<strong>{{ niveau }}</strong>{{ ', ' if not loop.last }}{% endfor %}
+      {% endif %}
+      {% if acces.lecons %}· chapitres offerts : <strong>{{ acces.lecons|length }}</strong>{% endif %}
+    </p>
+    {% endif %}
+    <div class="de-hero-actions">
+      {% if prochaine %}
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.lecon', cle=prochaine.lecon.cle) }}">
+        {{ icon('play', 15) }} Continuer : {{ prochaine.lecon.titre }}
+      </a>
+      {% else %}
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.mes_cours') }}">
+        {{ icon('book', 15) }} Voir mes cours
+      </a>
+      {% endif %}
+      <a class="de-btn" href="{{ url_for('social.battle_allemagne_home') }}">
+        {{ icon('zap', 15) }} Ma Battle allemande
+      </a>
+    </div>
+  </div>
+  <div class="de-hero-panneau">
+    <div class="de-jauge" style="--part:{{ etat.part_globale }}">
+      <span class="de-jauge-val">{{ etat.part_globale }}<small>%</small></span>
+      <span class="de-jauge-lab">progression</span>
+    </div>
+    <div class="de-hero-stats">
+      <div><strong>{{ etat.faites }}/{{ etat.total }}</strong><span>leçons</span></div>
+      <div><strong>{{ etat.fiche.xp or 0 }}</strong><span>XP</span></div>
+      <div><strong>{{ etat.fiche.serie_jours or 0 }}</strong><span>jours de série</span></div>
+      <div><strong>{{ etat.mots }}</strong><span>mots appris</span></div>
+    </div>
+  </div>
+</section>
+
+{% if deutsch %}
+<section class="de-section">
+  <h3 class="de-section-titre">Mon niveau et mes accès</h3>
+  <div class="de-cartes">
+    {% for niveau in etat.niveaux %}
+    <article class="de-carte{{ ' is-ouvert' if niveau.ouvert }}">
+      <header class="de-carte-tete">
+        <span class="de-drapeau" aria-hidden="true">🇩🇪</span>
+        <div>
+          <strong>{{ niveau.meta.nom }}</strong>
+          <small>{{ niveau.faites }}/{{ niveau.total }} leçons · {{ niveau.part }} %</small>
+        </div>
+      </header>
+      <div class="de-barre" style="--part:{{ niveau.part }}"><span></span></div>
+      <div class="de-carte-pied">
+        {% if niveau.prochaine %}
+        <a class="de-btn de-btn--sm de-btn--or"
+           href="{{ url_for('allemagne.lecon', cle=niveau.prochaine.lecon.cle) }}">Continuer</a>
+        {% else %}
+        <a class="de-btn de-btn--sm" href="{{ url_for('allemagne.mes_cours') }}">Voir les leçons</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="de-section">
+  <h3 class="de-section-titre">Apprendre</h3>
+  <div class="de-raccourcis">
+    <a class="de-raccourci" href="{{ url_for('allemagne.vocabulaire') }}">
+      <span aria-hidden="true">🧠</span><strong>Vocabulaire</strong><small>Flashcards de mes leçons</small>
+    </a>
+    <a class="de-raccourci" href="{{ url_for('allemagne.ecoute') }}">
+      <span aria-hidden="true">🎧</span><strong>Écoute</strong><small>Prononciations</small>
+    </a>
+    <a class="de-raccourci" href="{{ url_for('allemagne.exercices') }}">
+      <span aria-hidden="true">📝</span><strong>Exercices</strong><small>Corrigés par le serveur</small>
+    </a>
+    <a class="de-raccourci" href="{{ url_for('allemagne.progression') }}">
+      <span aria-hidden="true">📊</span><strong>Ma progression</strong><small>Résultats et récompenses</small>
+    </a>
+    <a class="de-raccourci" href="{{ url_for('social.battle_allemagne_home') }}">
+      <span aria-hidden="true">⚔️</span><strong>Battle Allemagne</strong><small>Défis de vocabulaire</small>
+    </a>
+  </div>
+</section>
+
+<section class="de-section">
+  <h3 class="de-section-titre">Mes récompenses</h3>
+  <div class="de-badges">
+    {% for badge in etat.badges %}
+    <span class="de-badge{{ ' is-obtenu' if badge.obtenu }}" title="{{ badge.condition }}">
+      <span aria-hidden="true">{{ badge.emoji }}</span> {{ badge.nom }}
+    </span>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="de-section">
+  <h3 class="de-section-titre">Le parcours complet</h3>
+  <div class="de-cartes">
+    {% for niveau in etat.niveaux %}
+    <article class="de-carte{{ ' is-ouvert' if niveau.ouvert }}">
+      <header class="de-carte-tete">
+        <span class="de-drapeau" aria-hidden="true">🇩🇪</span>
+        <div>
+          <strong>{{ niveau.meta.nom }}</strong>
+          <small>{{ niveau.faites }}/{{ niveau.total }} leçons · {{ niveau.part }} %</small>
+        </div>
+      </header>
+      <div class="de-barre" style="--part:{{ niveau.part }}"><span></span></div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

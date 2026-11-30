@@ -1,0 +1,74 @@
+{# ==========================================================================
+   V3.6 build 1.005.3 — macros d'un commentaire et de ses réponses.
+   --------------------------------------------------------------------------
+   Le serveur décide de l'arbre (`arbre_commentaires(post)`), le gabarit
+   l'affiche et n'ouvre que ce qui est prévu : deux commentaires de premier
+   niveau, deux réponses par commentaire, puis des lots chargés à la demande.
+   Les macros sont récursives : une réponse peut elle-même avoir des réponses,
+   sans aucune limite de profondeur.
+   ========================================================================== #}
+{% from "macros.html" import icon, avatar %}
+
+{% macro depuis(moment, reference) -%}
+  {%- set secondes = (reference - moment).total_seconds() -%}
+  {%- if secondes < 60 -%}à l'instant
+  {%- elif secondes < 3600 -%}il y a {{ (secondes // 60)|int }} min
+  {%- elif secondes < 86400 -%}il y a {{ (secondes // 3600)|int }} h
+  {%- elif secondes < 172800 -%}hier
+  {%- elif moment.year == reference.year -%}{{ moment.strftime('%d/%m') }}
+  {%- else -%}{{ moment.strftime('%d/%m/%Y') }}
+  {%- endif -%}
+{%- endmacro %}
+
+{# Le commentaire lui-même, puis ses premières réponses. #}
+{% macro commentaire(n, post, maintenant) -%}
+{%- set nom = n.auteur.display_name -%}
+<article class="act-cmt{{ ' act-cmt--reply' if n.profondeur else '' }}"
+         data-comment="{{ n.id }}" data-author="{{ n.auteur.id }}"
+         data-name="{{ nom }}" data-depth="{{ n.profondeur if n.profondeur < 6 else 6 }}"
+         style="--d: {{ n.profondeur }}">
+  <a class="act-cmt-ava" href="{{ url_for('user.member', username=n.auteur.username) }}"
+     tabindex="-1" aria-hidden="true">{{ avatar(n.auteur, 'sm', false) }}</a>
+  <div class="act-cmt-main">
+    <div class="act-cmt-bubble">
+      <a class="act-cmt-name" href="{{ url_for('user.member', username=n.auteur.username) }}">{{ nom }}</a>
+      {% if n.auteur.is_admin %}<span class="act-role act-role--staff">{{ n.auteur.role_label }}</span>{% endif %}
+      <p class="act-cmt-body">{{ n.corps }}</p>
+    </div>
+    <div class="act-cmt-foot">
+      <time datetime="{{ n.cree_le.isoformat() }}"
+            title="{{ n.cree_le.strftime('%d/%m/%Y à %H:%M') }}">{{ depuis(n.cree_le, maintenant) }}</time>
+      {% if n.modifie %}<span class="act-edited">modifié</span>{% endif %}
+      <button type="button" class="act-cmt-act" data-cmt-react="{{ n.id }}"
+              title="Réagir à ce commentaire">{% if n.ma_reaction %}{{ emoji_reaction(n.ma_reaction) }}{% else %}Réagir{% endif %}</button>
+      {% if n.reactions %}
+      <span class="act-cmt-reacts" data-cmt-reacts="{{ n.id }}">
+        {%- for r in n.reactions -%}
+          <span title="{{ r.count }} réaction{{ 's' if r.count > 1 else '' }}">{{ r.emoji }}</span>
+        {%- endfor -%}
+      </span>
+      {% endif %}
+      <button type="button" class="act-cmt-act" data-cmt-reply="{{ n.id }}"
+              data-cmt-name="{{ nom }}">Répondre</button>
+      {% if n.est_moi %}
+      <button type="button" class="act-cmt-act" data-cmt-edit="{{ n.id }}"
+              data-body="{{ n.corps }}" data-post="{{ post.id }}">Modifier</button>
+      <button type="button" class="act-cmt-act act-cmt-act--danger" data-cmt-del="{{ n.id }}">Supprimer</button>
+      {% endif %}
+    </div>
+
+    <div class="act-kids" data-kids="{{ n.id }}"{% if not n.enfants and not n.restants %} hidden{% endif %}>
+      {% for e in n.enfants %}{{ commentaire(e, post, maintenant) }}{% endfor %}
+      <div class="act-kids-more" data-kids-more="{{ n.id }}"></div>
+      {% if n.restants %}
+      <button type="button" class="act-thread-more" data-more-replies="{{ n.id }}"
+              data-offset="{{ n.enfants|length }}" data-total="{{ n.nb_reponses }}">
+        Voir {{ n.restants }} réponse{{ 's' if n.restants > 1 else '' }}
+      </button>
+      {% endif %}
+    </div>
+
+    <div class="act-reply-slot" data-reply-slot="{{ n.id }}"></div>
+  </div>
+</article>
+{%- endmacro %}

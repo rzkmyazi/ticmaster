@@ -1,0 +1,87 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Exercices d'allemand{% endblock %}
+{% block page_title %}Exercices{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ banque|length }} exercices · correction serveur immédiate.</p>{% endblock %}
+
+{% block de_contenu %}
+{# Build 1.040.0 — l'ordre des blocs suit les niveaux du parcours (B2 compris). #}
+{% set niveaux_ordre = etat.niveaux|map(attribute='meta.cle')|list %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Üben macht den <span class="de-or">Meister</span></h2>
+  <p class="de-hero-desc">Compléter, traduire, choisir la bonne réponse : chaque correction est faite
+    par le serveur, jamais par ton navigateur. Tu peux recommencer autant de fois que tu veux.</p>
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">📝</span>
+      Exercices&nbsp;: <strong>{{ banque|length }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">✅</span>
+      Réussis maintenant&nbsp;: <strong id="de-libre-score">0 / 0</strong></span>
+  </div>
+  <div class="de-hero-actions">
+    <label class="de-chip" style="cursor:pointer;gap:.5rem">
+      Niveau
+      <select id="de-filtre-niveau" class="de-saisie" style="width:auto;padding:.25rem .5rem">
+        <option value="">Tous</option>
+        {% for cle in niveaux_ordre %}<option value="{{ cle }}">{{ cle }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+</section>
+
+{% for cle in niveaux_ordre %}
+{% set exercices_niveau = banque|selectattr('niveau', 'equalto', cle)|list %}
+{% if exercices_niveau %}
+<section data-de-niveau-bloc="{{ cle }}">
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">{{ cle }} · {{ exercices_niveau|length }} exercices</h2>
+  </div>
+  <div class="de-grille de-grille--2">
+    {% for item in exercices_niveau %}
+    <div class="de-question" data-de-exercice="{{ item.id }}" data-libre data-type="{{ item.exercice.type }}">
+      <div class="de-question-tete">
+        <span class="de-question-num">{{ loop.index }}</span>
+        <div style="min-width:0">
+          <span class="de-question-txt">{{ item.exercice.question }}</span>
+          <span class="de-question-consigne">{{ item.lecon }}</span>
+        </div>
+      </div>
+
+      {% if item.exercice.type == 'qcm' %}
+      {% set exi = loop.index0 %}
+      <div class="de-choix">
+        {% for choix in item.exercice.choix %}
+        <label class="de-choix-item">
+          <input type="radio" name="l-{{ item.id|replace(':', '-') }}" value="{{ loop.index0 }}">
+          <span>{{ choix }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <input type="text" class="de-saisie" autocomplete="off" spellcheck="false"
+             aria-label="Ta réponse" placeholder="Ta réponse en allemand…">
+      {% endif %}
+
+      <div class="de-hero-actions" style="margin-top:.5rem">
+        <button type="button" class="de-btn de-btn--sm de-btn--or" data-de-verifier-libre>Vérifier</button>
+      </div>
+      <div class="de-verdict" data-de-verdict hidden></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">💡</span> Une erreur ? C'est normal</div>
+  <p class="de-texte-fr" style="margin:0">Un exercice raté ne fait pas reculer ta progression : le score
+    d'une leçon conserve toujours ton meilleur résultat. Relis l'explication de la leçon, puis reviens.</p>
+  <div class="de-hero-actions">
+    <a class="de-btn" href="{{ url_for('allemagne.mes_cours') }}">Revoir les leçons</a>
+    <a class="de-btn" href="{{ url_for('allemagne.vocabulaire') }}">Flashcards</a>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,1617 @@
+/* ==========================================================================
+   TIC MASTER — ALLER EN ALLEMAGNE 🇩🇪 (build 1.038.0)
+   --------------------------------------------------------------------------
+   Feuille dédiée. Elle ne redéfinit AUCUN composant du design system : toutes
+   ses règles sont préfixées `.de-` et consomment les jetons existants
+   (--surface, --line, --text, --radius-lg…), donc les trois peaux (sombre,
+   claire, crème/mandarine) et les univers visuels continuent de fonctionner
+   sans retouche.
+
+   Deux familles de couleurs seulement :
+     • le drapeau  — noir / rouge / or, utilisés en fines touches ;
+     • le « vert forêt » de la progression, lisible sur fond clair comme sombre.
+   ========================================================================== */
+
+:root {
+  --de-or: #f3c445;
+  --de-or-2: #ffe08a;
+  --de-rouge: #d93a4a;
+  --de-rouge-2: #ff6b7a;
+  --de-noir: #14100e;
+  --de-ok: #1f9d63;
+  --de-ok-2: #46d39a;
+  --de-attente: #d98324;
+  --de-trait: var(--line);
+  --de-fond: var(--surface);
+  --de-fond-2: var(--surface-2);
+  --de-texte: var(--text);
+  --de-texte-2: var(--text-2);
+}
+
+/* --------------------------------------------------------------------------
+   1. La carte d'accès, sur « Mon espace »
+   -------------------------------------------------------------------------- */
+.de-carte {
+  position: relative;
+  display: block;
+  padding: clamp(1.15rem, 2.4vw, 1.65rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(243, 196, 69, .18), transparent 58%),
+    radial-gradient(90% 130% at 0% 100%, rgba(217, 58, 74, .16), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform var(--med) var(--ease), box-shadow var(--med) var(--ease),
+              border-color var(--med) var(--ease);
+}
+.de-carte::before {                     /* bandeau drapeau vertical */
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: linear-gradient(180deg, var(--de-noir) 0 33.3%,
+                                      var(--de-rouge) 33.3% 66.6%,
+                                      var(--de-or) 66.6% 100%);
+}
+.de-carte::after {                      /* halo qui suit le survol */
+  content: "";
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(243, 196, 69, .22), transparent 68%);
+  opacity: 0;
+  transform: translate3d(14px, -10px, 0) scale(.9);
+  transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease);
+  pointer-events: none;
+  z-index: -1;
+}
+.de-carte:hover,
+.de-carte:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(243, 196, 69, .55);
+  box-shadow: 0 26px 54px -30px rgba(217, 58, 74, .55), var(--shadow);
+  color: var(--text);
+}
+.de-carte:hover::after { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+.de-carte:focus-visible { outline: 2px solid var(--de-or); outline-offset: 3px; }
+
+.de-carte-corps {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(.85rem, 2vw, 1.25rem);
+  align-items: center;
+}
+.de-carte-drapeau {
+  position: relative;
+  flex: 0 0 auto;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  line-height: 1;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(20, 16, 14, .12), rgba(20, 16, 14, .02));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 -3px 0 rgba(217, 58, 74, .28);
+}
+.de-carte-drapeau::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  border-radius: 0 0 17px 17px;
+  background: linear-gradient(90deg, var(--de-noir) 0 33.3%,
+                                      var(--de-rouge) 33.3% 66.6%,
+                                      var(--de-or) 66.6% 100%);
+}
+.de-carte-avion {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 15px;
+  height: 15px;
+  padding: 4px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  color: #1a1206;
+  background: linear-gradient(135deg, var(--de-or-2), var(--de-or));
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .5);
+  transition: transform var(--med) var(--ease);
+}
+.de-carte:hover .de-carte-avion { transform: translate3d(2px, -3px, 0) rotate(8deg); }
+
+.de-carte-texte { min-width: 0; }
+.de-carte-surtitre {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--de-texte-2);
+  margin-bottom: .25rem;
+}
+.de-carte-puce {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--de-rouge);
+  box-shadow: 0 0 0 3px rgba(217, 58, 74, .18);
+}
+.de-carte-titre {
+  margin: 0;
+  font-size: clamp(1.02rem, 1.5vw, 1.22rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .015em;
+  color: var(--text);
+}
+.de-carte-titre .de-drapeau-inline { font-weight: 400; }
+.de-carte-desc {
+  margin: .3rem 0 0;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--de-texte-2);
+  max-width: 62ch;
+}
+.de-carte-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .62rem 1rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: .82rem;
+  letter-spacing: .04em;
+  color: #1a1206;
+  background: linear-gradient(135deg, var(--de-or-2), var(--de-or) 60%, #e0a92c);
+  box-shadow: 0 10px 22px -14px rgba(217, 58, 74, .8);
+  white-space: nowrap;
+  transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease),
+              filter var(--fast) var(--ease);
+}
+.de-carte:hover .de-carte-action {
+  transform: translateX(2px);
+  box-shadow: 0 14px 28px -14px rgba(217, 58, 74, .9);
+  filter: saturate(1.06);
+}
+.de-carte-action .ic { width: 16px; height: 16px; }
+
+.de-carte-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .9rem;
+  margin-top: .7rem;
+  font-size: .74rem;
+  color: var(--de-texte-2);
+}
+.de-carte-meta span { display: inline-flex; align-items: center; gap: .3rem; }
+.de-carte-meta strong { color: var(--text); font-weight: 800; }
+
+/* --------------------------------------------------------------------------
+   2. Coquille commune aux pages du module
+   -------------------------------------------------------------------------- */
+.de-shell {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.4rem);
+  min-width: 0;
+}
+.de-shell > * { min-width: 0; }
+
+.de-hero {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  padding: clamp(1.15rem, 2.6vw, 2rem);
+  background:
+    radial-gradient(120% 160% at 88% -20%, rgba(243, 196, 69, .2), transparent 60%),
+    radial-gradient(100% 140% at 0% 110%, rgba(217, 58, 74, .15), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.de-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, var(--de-noir) 0 33.3%,
+                                      var(--de-rouge) 33.3% 66.6%,
+                                      var(--de-or) 66.6% 100%);
+}
+.de-hero-titre {
+  margin: .15rem 0 .35rem;
+  font-size: clamp(1.35rem, 3.1vw, 2.05rem);
+  line-height: 1.14;
+  letter-spacing: -.02em;
+}
+.de-hero-titre .de-or { color: var(--de-or); }
+.de-hero-desc {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--de-texte-2);
+  font-size: clamp(.9rem, 1.3vw, 1rem);
+}
+.de-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1rem;
+}
+
+/* pastilles de statistiques */
+.de-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+.de-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .4rem;
+  padding: .42rem .75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: .78rem;
+  color: var(--de-texte-2);
+  min-width: 0;
+}
+.de-chip strong {
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.de-chip .de-chip-ic { font-size: .95rem; line-height: 1; }
+
+/* --------------------------------------------------------------------------
+   3. Barre d'onglets du tableau de bord allemand
+   -------------------------------------------------------------------------- */
+.de-onglets {
+  display: flex;
+  gap: .35rem;
+  padding: .35rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.de-onglets::-webkit-scrollbar { height: 0; }
+.de-onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  flex: 0 0 auto;
+  padding: .48rem .8rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--de-texte-2);
+  white-space: nowrap;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.de-onglet:hover { background: var(--surface-2); color: var(--text); }
+.de-onglet.is-active {
+  color: #1a1206;
+  background: linear-gradient(135deg, var(--de-or-2), var(--de-or) 70%, #e0a92c);
+  box-shadow: 0 8px 18px -12px rgba(217, 58, 74, .9);
+}
+.de-onglet .ic { width: 15px; height: 15px; }
+
+/* --------------------------------------------------------------------------
+   4. Cartes génériques et grilles
+   -------------------------------------------------------------------------- */
+.de-grille {
+  display: grid;
+  gap: clamp(.7rem, 1.6vw, 1rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+}
+.de-grille--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+
+.de-bloc {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: clamp(.9rem, 1.8vw, 1.25rem);
+  min-width: 0;
+  box-shadow: var(--shadow-sm);
+}
+.de-bloc-titre {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0 0 .7rem;
+  font-size: .98rem;
+  font-weight: 800;
+}
+.de-bloc-titre .de-compte {
+  margin-left: auto;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--de-texte-2);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: .12rem .5rem;
+}
+
+/* cartes « possibilité » de la page d'accueil */
+.de-possibilite {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  transition: transform var(--med) var(--ease), border-color var(--med) var(--ease),
+              box-shadow var(--med) var(--ease);
+}
+.de-possibilite:hover {
+  transform: translateY(-2px);
+  border-color: rgba(243, 196, 69, .5);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+.de-possibilite-ic {
+  width: 42px; height: 42px;
+  display: grid; place-items: center;
+  border-radius: 13px;
+  font-size: 1.25rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.de-possibilite h3 { margin: 0; font-size: .95rem; }
+.de-possibilite p { margin: 0; font-size: .82rem; color: var(--de-texte-2); line-height: 1.5; }
+
+/* carte principale Au Pair */
+.de-aupair {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(217, 58, 74, .35);
+  padding: clamp(1.1rem, 2.4vw, 1.7rem);
+  background:
+    radial-gradient(120% 130% at 96% 0%, rgba(217, 58, 74, .14), transparent 58%),
+    var(--surface);
+  overflow: hidden;
+}
+.de-aupair-liste {
+  margin: .9rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: .45rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.de-aupair-liste li {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  font-size: .85rem;
+  color: var(--de-texte-2);
+  line-height: 1.45;
+}
+.de-aupair-liste li::before {
+  content: "✓";
+  flex: 0 0 auto;
+  width: 19px; height: 19px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: .7rem;
+  font-weight: 800;
+  color: #0d3b28;
+  background: var(--de-ok-2);
+  margin-top: .12rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Niveaux et leçons
+   -------------------------------------------------------------------------- */
+.de-niveau { min-width: 0; }
+.de-niveau-tete {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.de-niveau-sigle {
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 13px;
+  font-weight: 900;
+  font-size: .92rem;
+  letter-spacing: -.02em;
+  color: #1a1206;
+  background: linear-gradient(135deg, var(--de-or-2), var(--de-or));
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18);
+}
+.de-niveau-sigle--aup {
+  color: #fff;
+  background: linear-gradient(135deg, var(--de-rouge-2), var(--de-rouge));
+}
+.de-niveau-titre { min-width: 0; }
+.de-niveau-titre h3 { margin: 0; font-size: .96rem; }
+.de-niveau-titre p { margin: 0; font-size: .75rem; color: var(--de-texte-2); }
+.de-niveau-etat {
+  margin-left: auto;
+  font-size: .7rem;
+  font-weight: 800;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--de-texte-2);
+  white-space: nowrap;
+}
+.de-niveau-etat--ouvert { color: var(--de-ok); border-color: rgba(31, 157, 99, .45); background: rgba(31, 157, 99, .1); }
+.de-niveau-etat--verrou { color: var(--de-attente); border-color: rgba(217, 131, 36, .4); background: rgba(217, 131, 36, .1); }
+
+/* barre de progression */
+.de-barre {
+  position: relative;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin: .6rem 0 .15rem;
+}
+.de-barre > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--de-ok), var(--de-ok-2));
+  transition: width var(--slow) var(--ease);
+}
+.de-barre--or > span { background: linear-gradient(90deg, #d9a221, var(--de-or-2)); }
+.de-barre-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .72rem;
+  color: var(--de-texte-2);
+}
+
+/* liste de leçons */
+.de-lecons { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.de-lecon {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .65rem;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  color: var(--text);
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease),
+              transform var(--fast) var(--ease);
+}
+a.de-lecon:hover {
+  border-color: rgba(243, 196, 69, .55);
+  background: var(--surface);
+  transform: translateX(2px);
+  color: var(--text);
+}
+.de-lecon-num {
+  flex: 0 0 auto;
+  width: 27px; height: 27px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: .72rem;
+  font-weight: 800;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--de-texte-2);
+  font-variant-numeric: tabular-nums;
+}
+.de-lecon-corps { min-width: 0; }
+.de-lecon-titre {
+  display: block;
+  font-size: .855rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.de-lecon-meta { display: block; font-size: .7rem; color: var(--de-texte-2); }
+.de-lecon-fin { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 800; color: var(--de-texte-2); white-space: nowrap; }
+
+.de-lecon.is-faite { background: rgba(31, 157, 99, .09); border-color: rgba(31, 157, 99, .32); }
+.de-lecon.is-faite .de-lecon-num { background: var(--de-ok); border-color: var(--de-ok); color: #fff; }
+.de-lecon.is-verrou { opacity: .62; }
+.de-lecon.is-verrou .de-lecon-titre { color: var(--de-texte-2); }
+.de-lecon.is-courante { border-color: rgba(243, 196, 69, .7); background: rgba(243, 196, 69, .1); }
+.de-lecon.is-courante .de-lecon-num { background: var(--de-or); border-color: var(--de-or); color: #1a1206; }
+
+/* --------------------------------------------------------------------------
+   6. Boutons du module (aucun bouton décoratif)
+   -------------------------------------------------------------------------- */
+.de-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  padding: .6rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+  cursor: pointer;
+  text-align: center;
+  transition: transform var(--fast) var(--ease), background var(--fast) var(--ease),
+              border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease),
+              opacity var(--fast) var(--ease);
+}
+.de-btn:hover { transform: translateY(-1px); border-color: var(--line-strong); color: var(--text); }
+.de-btn:active { transform: translateY(0); }
+.de-btn:focus-visible { outline: 2px solid var(--de-or); outline-offset: 2px; }
+.de-btn[disabled], .de-btn[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+.de-btn .ic { width: 16px; height: 16px; }
+
+.de-btn--or {
+  border-color: transparent;
+  color: #1a1206;
+  background: linear-gradient(135deg, var(--de-or-2), var(--de-or) 65%, #e0a92c);
+  box-shadow: 0 12px 24px -16px rgba(217, 58, 74, .95);
+}
+.de-btn--or:hover { color: #1a1206; box-shadow: 0 16px 30px -16px rgba(217, 58, 74, .95); }
+.de-btn--rouge {
+  border-color: transparent;
+  color: #fff;
+  background: linear-gradient(135deg, var(--de-rouge-2), var(--de-rouge));
+}
+.de-btn--rouge:hover { color: #fff; }
+.de-btn--vert {
+  border-color: transparent;
+  color: #062b1c;
+  background: linear-gradient(135deg, var(--de-ok-2), var(--de-ok));
+}
+.de-btn--vert:hover { color: #062b1c; }
+.de-btn--fantome { background: transparent; }
+.de-btn--sm { padding: .38rem .68rem; font-size: .75rem; border-radius: 10px; }
+.de-btn--lg { padding: .78rem 1.3rem; font-size: .9rem; border-radius: 14px; }
+.de-btn--bloc { width: 100%; }
+
+/* --------------------------------------------------------------------------
+   7. Leçon, vocabulaire, flashcards
+   -------------------------------------------------------------------------- */
+.de-lecon-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .8rem;
+}
+.de-puce {
+  font-size: .7rem;
+  font-weight: 800;
+  padding: .16rem .55rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--de-texte-2);
+}
+.de-texte-de {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .005em;
+}
+.de-texte-fr { font-size: .86rem; color: var(--de-texte-2); }
+
+.de-mot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem .7rem;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.de-mot + .de-mot { margin-top: .4rem; }
+.de-mot-de { font-weight: 800; font-size: .9rem; }
+.de-mot-fr { font-size: .78rem; color: var(--de-texte-2); }
+.de-mot-pron { font-size: .72rem; color: var(--de-attente); font-style: italic; }
+
+.de-son {
+  flex: 0 0 auto;
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--de-or);
+  cursor: pointer;
+  transition: transform var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.de-son:hover { transform: scale(1.06); background: var(--surface-2); }
+.de-son.is-joue { background: rgba(243, 196, 69, .2); border-color: rgba(243, 196, 69, .6); }
+.de-son[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* flashcard */
+.de-flash-scene { perspective: 1100px; }
+.de-flash {
+  position: relative;
+  width: 100%;
+  min-height: 190px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(243, 196, 69, .14), transparent 60%),
+    var(--surface);
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform var(--med) var(--ease), border-color var(--med) var(--ease),
+              box-shadow var(--med) var(--ease);
+  transform-style: preserve-3d;
+}
+.de-flash:hover { border-color: rgba(243, 196, 69, .55); box-shadow: var(--shadow); }
+.de-flash.is-retournee { border-color: rgba(31, 157, 99, .5); }
+.de-flash-de {
+  font-size: clamp(1.35rem, 3.4vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -.01em;
+  margin: 0;
+}
+.de-flash-fr { font-size: 1rem; color: var(--de-texte-2); margin: .35rem 0 0; }
+.de-flash-pron { font-size: .8rem; color: var(--de-attente); font-style: italic; margin: .2rem 0 0; }
+.de-flash-aide { position: absolute; inset: auto 0 .7rem; font-size: .7rem; color: var(--de-texte-2); }
+
+.de-flash-outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-top: .7rem;
+}
+.de-flash-outils .de-btn { flex: 1 1 auto; }
+
+/* --------------------------------------------------------------------------
+   8. Quiz et exercices
+   -------------------------------------------------------------------------- */
+.de-quiz { display: grid; gap: .6rem; }
+.de-question {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: .85rem .95rem;
+  min-width: 0;
+}
+.de-question + .de-question { margin-top: .55rem; }
+.de-question-tete { display: flex; gap: .5rem; align-items: flex-start; margin-bottom: .55rem; }
+.de-question-num {
+  flex: 0 0 auto;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  font-size: .72rem;
+  font-weight: 800;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--de-texte-2);
+}
+.de-question-txt { font-size: .88rem; font-weight: 700; min-width: 0; }
+.de-question-consigne { display: block; font-size: .72rem; font-weight: 500; color: var(--de-texte-2); }
+
+.de-choix { display: grid; gap: .38rem; }
+.de-choix-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .65rem;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: .84rem;
+  cursor: pointer;
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.de-choix-item:hover { border-color: rgba(243, 196, 69, .6); }
+.de-choix-item input { accent-color: var(--de-or); margin: 0; flex: 0 0 auto; }
+.de-choix-item.is-juste { border-color: var(--de-ok); background: rgba(31, 157, 99, .12); }
+.de-choix-item.is-faux { border-color: var(--de-rouge); background: rgba(217, 58, 74, .1); }
+
+.de-saisie {
+  width: 100%;
+  padding: .55rem .7rem;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: .86rem;
+}
+.de-saisie:focus { outline: 2px solid var(--de-or); outline-offset: 1px; }
+.de-saisie.is-juste { border-color: var(--de-ok); }
+.de-saisie.is-faux { border-color: var(--de-rouge); }
+
+.de-verdict {
+  /* Bloc, pas flex : la correction est une phrase (icône + texte + réponse)
+     qui doit rester sur une ou deux lignes, pas s'empiler mot par mot. */
+  display: block;
+  margin-top: .5rem;
+  padding: .45rem .6rem;
+  border-radius: 10px;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+.de-verdict .de-chargement { margin-right: .4rem; }
+.de-verdict--juste { background: rgba(31, 157, 99, .12); color: var(--de-ok); }
+.de-verdict--faux { background: rgba(217, 58, 74, .1); color: var(--de-rouge-2); }
+[data-theme="light"] .de-verdict--faux { color: #b3202f; }
+[data-theme="light"] .de-verdict--juste { color: #157347; }
+.de-verdict strong { font-weight: 800; }
+
+/* --------------------------------------------------------------------------
+   9. Progression, badges, états
+   -------------------------------------------------------------------------- */
+.de-badges { display: flex; flex-wrap: wrap; gap: .45rem; }
+.de-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .4rem .7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--de-texte-2);
+}
+.de-badge.is-obtenu {
+  color: var(--text);
+  border-color: rgba(243, 196, 69, .55);
+  background: rgba(243, 196, 69, .12);
+}
+.de-badge .de-badge-emoji { font-size: .95rem; line-height: 1; }
+.de-badge small { display: block; font-weight: 500; font-size: .68rem; color: var(--de-texte-2); }
+
+.de-jauge { display: grid; gap: .5rem; }
+.de-jauge-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: center; }
+.de-jauge-nom { font-size: .82rem; font-weight: 700; }
+
+.de-etat {
+  display: grid;
+  place-items: center;
+  gap: .5rem;
+  text-align: center;
+  padding: 1.6rem 1rem;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
+  color: var(--de-texte-2);
+  font-size: .85rem;
+}
+.de-etat-ic { font-size: 1.8rem; line-height: 1; }
+.de-etat strong { color: var(--text); }
+
+.de-chargement {
+  display: inline-block;
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--de-or);
+  animation: de-tourne .7s linear infinite;
+  vertical-align: -2px;
+}
+@keyframes de-tourne { to { transform: rotate(360deg); } }
+
+/* bandeau de confirmation (rempli par deutsch.js) */
+.de-toast {
+  position: fixed;
+  z-index: 90;
+  inset: auto 0 1.1rem;
+  margin: 0 auto;
+  width: max-content;
+  max-width: min(92vw, 460px);
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .7rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(31, 157, 99, .5);
+  background: var(--surface-solid);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  font-size: .85rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity var(--med) var(--ease), transform var(--med) var(--ease);
+}
+.de-toast.is-visible { opacity: 1; transform: translateY(0); }
+.de-toast--erreur { border-color: rgba(217, 58, 74, .6); }
+
+/* --------------------------------------------------------------------------
+   10. Adaptation téléphone / tablette
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .de-carte-corps { grid-template-columns: auto minmax(0, 1fr); }
+  .de-carte-action { grid-column: 1 / -1; justify-content: center; width: 100%; margin-top: .8rem; }
+  .de-hero { padding: 1rem; }
+  /* seuls les vrais boutons d'action s'étirent, pas les « Vérifier » compacts */
+  .de-hero-actions .de-btn:not(.de-btn--sm) { flex: 1 1 auto; }
+  /* les 8 entrées de navigation restent toutes visibles, sur plusieurs lignes */
+  .de-onglets { flex-wrap: wrap; overflow: visible; border-radius: 16px; }
+  .de-onglet { flex: 1 1 auto; justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .de-carte { padding: 1rem .95rem 1rem 1.15rem; }
+  .de-carte-drapeau { width: 50px; height: 50px; font-size: 1.4rem; border-radius: 15px; }
+  .de-carte-titre { font-size: 1rem; }
+  .de-carte-desc { font-size: .82rem; }
+  .de-chips { gap: .35rem; }
+  .de-chip { padding: .35rem .6rem; font-size: .72rem; }
+  .de-chip strong { font-size: .86rem; }
+  .de-lecon { padding: .5rem .55rem; }
+  .de-lecon-meta { font-size: .66rem; }
+  .de-flash { min-height: 165px; padding: 1rem; }
+  .de-aupair-liste { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 360px) {
+  .de-carte-surtitre { letter-spacing: .08em; font-size: .62rem; }
+  /* le sous-titre demandé reste lisible en entier : aucun texte tronqué */
+  .de-carte-desc { font-size: .8rem; }
+  .de-onglet { padding: .44rem .62rem; font-size: .74rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .de-carte, .de-carte::after, .de-carte-avion, .de-carte-action,
+  .de-possibilite, .de-lecon, .de-flash, .de-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+  .de-carte:hover { transform: none; }
+}
+
+/* Peau crème / mandarine : l'or du drapeau devient plus chaud, rien d'autre. */
+[data-theme="light"] .de-carte,
+[data-theme="light"] .de-hero,
+[data-theme="light"] .de-aupair {
+  border-color: #e6d9c4;
+}
+
+/* --------------------------------------------------------------------------
+   11. Couleurs des liens du module
+   --------------------------------------------------------------------------
+   La peau crème écrit ses liens avec `[data-theme="light"]:not([data-event]) a`
+   (spécificité 0,3,1) : un simple `.de-btn { color: … }` ne peut pas gagner.
+   On reprend donc la main UNIQUEMENT sur les éléments du module, avec une
+   spécificité au moins égale et un fichier chargé après `app.css`.
+   Rien d'autre sur le site n'est concerné.
+   -------------------------------------------------------------------------- */
+[data-theme] a.de-carte, [data-theme] a.de-carte:hover,
+[data-theme] .de-possibilite, [data-theme] .de-possibilite:hover,
+[data-theme] a.de-lecon, [data-theme] a.de-lecon:hover { color: var(--text); }
+
+[data-theme] a.de-btn, [data-theme] button.de-btn { color: var(--text); }
+[data-theme] a.de-btn--or, [data-theme] a.de-btn--or:hover,
+[data-theme] button.de-btn--or,
+[data-theme] .de-carte-action,
+[data-theme] .de-onglet.is-active { color: #1a1206; }
+[data-theme] a.de-btn--rouge, [data-theme] a.de-btn--rouge:hover,
+[data-theme] button.de-btn--rouge { color: #fff; }
+[data-theme] a.de-btn--vert, [data-theme] a.de-btn--vert:hover,
+[data-theme] button.de-btn--vert { color: #062b1c; }
+[data-theme] a.de-onglet { color: var(--de-texte-2); }
+[data-theme] a.de-onglet:hover { color: var(--text); }
+[data-theme] a.de-chip { color: var(--de-texte-2); }
+
+/* ==========================================================================
+   Build 1.040.0 — ESPACE PERSONNALISÉ DE L'ÉTUDIANT DEUTSCH
+   --------------------------------------------------------------------------
+   Uniquement des classes neuves `.de-` : aucune règle existante n'est
+   réécrite, donc les autres pages d'allemand gardent exactement leur rendu.
+   ========================================================================== */
+
+.de-hero-txt { min-width: 0; }
+.de-kicker {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+  font-weight: 700; color: var(--de-texte-2);
+}
+.de-hero-sous { margin: .35rem 0 0; color: var(--de-texte-2); max-width: 46rem; }
+.de-hero-panneau {
+  margin-top: 1.1rem; display: grid; gap: 1rem;
+  grid-template-columns: minmax(140px, 190px) 1fr;
+  align-items: center;
+}
+.de-jauge-val { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 800; line-height: 1; }
+.de-jauge-val small { font-size: .5em; margin-left: .1em; }
+.de-jauge-lab {
+  display: block; margin-top: .1rem; font-size: .72rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--de-texte-2);
+}
+.de-hero-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: .5rem;
+}
+.de-hero-stats > div {
+  padding: .55rem .7rem; border: 1px solid var(--de-trait); border-radius: var(--radius-sm);
+  background: var(--de-fond-2); min-width: 0;
+}
+.de-hero-stats strong { display: block; font-size: 1.05rem; }
+.de-hero-stats span { font-size: .72rem; color: var(--de-texte-2); }
+
+.de-section { margin-top: 1.4rem; }
+.de-section-titre {
+  margin: 0 0 .7rem; font-size: .78rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--de-texte-2); font-weight: 700;
+}
+.de-cartes {
+  display: grid; gap: .85rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+.de-cartes .de-carte { padding: 1rem 1.1rem 1rem 1.2rem; }
+.de-carte-tete { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+.de-carte-tete strong { display: block; font-size: .98rem; }
+.de-carte-tete small { color: var(--de-texte-2); font-size: .76rem; }
+.de-drapeau { font-size: 1.5rem; line-height: 1; flex: none; }
+.de-carte-pied { margin-top: .8rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+.de-carte.is-ouvert { border-color: rgba(243, 196, 69, .55); }
+
+.de-raccourcis {
+  display: grid; gap: .7rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+}
+.de-raccourci {
+  display: flex; flex-direction: column; gap: .2rem;
+  padding: .85rem .95rem; border-radius: var(--radius); text-decoration: none;
+  border: 1px solid var(--de-trait); background: var(--de-fond); color: var(--de-texte);
+  transition: transform var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.de-raccourci:hover, .de-raccourci:focus-visible {
+  transform: translateY(-2px); border-color: rgba(243, 196, 69, .6);
+}
+.de-raccourci:focus-visible { outline: 2px solid var(--de-or); outline-offset: 2px; }
+.de-raccourci > span { font-size: 1.25rem; }
+.de-raccourci strong { font-size: .92rem; }
+.de-raccourci small { color: var(--de-texte-2); font-size: .76rem; }
+
+.de-badges { display: flex; flex-wrap: wrap; gap: .45rem; }
+.de-badge.is-obtenu { border-color: rgba(31, 157, 99, .55); }
+
+.de-barre { position: relative; height: 8px; margin-top: .65rem; border-radius: 999px;
+  background: var(--de-fond-2); overflow: hidden; }
+.de-barre > span {
+  position: absolute; inset: 0 auto 0 0; width: calc(var(--part, 0) * 1%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--de-noir), var(--de-rouge), var(--de-or));
+}
+
+@media (max-width: 620px) {
+  .de-hero-panneau { grid-template-columns: 1fr; }
+  .de-jauge { text-align: center; }
+}
+
+/* ==========================================================================
+   Build 1.041.0 — LA MARQUE DE L'ESPACE DEUTSCH
+   --------------------------------------------------------------------------
+   Décision du fondateur : un étudiant Deutsch relève de
+   « Deutsch by Aupairworld MADA », pas de « TIC MASTER Aupairworld MADA ».
+   La barre latérale et le pied de page portent donc cette marque, avec le
+   drapeau allemand. Les autres rôles gardent la marque historique intacte.
+   ========================================================================== */
+.sb-logo--de {
+  letter-spacing: .015em;
+  /* le drapeau reste dans la police système : Pacifico ne le dessine pas */
+}
+.sb-logo-drapeau {
+  font-family: var(--cr-texte, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: .78em; letter-spacing: 0; vertical-align: middle;
+}
+.sb-by--de {
+  letter-spacing: .02em; font-size: .76rem; font-weight: 800;
+  text-transform: none;
+}
+.foot .foot-marque-de { font-weight: 700; letter-spacing: .01em; }
+
+/* ==========================================================================
+   Build 1.041.2 — LE COURS ÉCRIT (programme A1 complet)
+   --------------------------------------------------------------------------
+   Chaque leçon du programme officiel porte un vrai cours : parties titrées,
+   paragraphes, tableaux de grammaire, exemples traduits et points de
+   vigilance. Le style reste celui de l'espace Deutsch : crème, or, rouge.
+   ========================================================================== */
+.de-cours-resume {
+  margin: 0 0 1rem;
+  padding: .7rem .9rem;
+  border-left: 3px solid var(--de-or, #c9a227);
+  border-radius: 0 var(--de-r, 12px) var(--de-r, 12px) 0;
+  background: rgba(201, 162, 39, .08);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+.de-cours-partie {
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px dashed rgba(31, 26, 22, .16);
+}
+.de-cours-partie:first-of-type { border-top: 0; padding-top: 0; }
+.de-cours-titre {
+  margin: 0 0 .6rem;
+  font-size: 1rem;
+  font-weight: 850;
+  letter-spacing: .01em;
+  color: var(--de-noir, #1f1a16);
+}
+.de-cours-p {
+  margin: 0 0 .7rem;
+  font-size: .9rem;
+  line-height: 1.72;
+}
+.de-cours-p strong { font-weight: 800; }
+.de-tab-enveloppe {
+  overflow-x: auto;
+  margin: .2rem 0 .9rem;
+  border: 1px solid rgba(31, 26, 22, .12);
+  border-radius: 12px;
+}
+.de-tab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .84rem;
+  min-width: 320px;
+}
+.de-tab th,
+.de-tab td {
+  padding: .5rem .7rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(31, 26, 22, .1);
+  vertical-align: top;
+}
+.de-tab th {
+  background: rgba(201, 162, 39, .14);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.de-tab tbody tr:last-child td { border-bottom: 0; }
+.de-exemples {
+  list-style: none;
+  margin: .2rem 0 .9rem;
+  padding: 0;
+  display: grid;
+  gap: .45rem;
+}
+.de-exemples li {
+  display: grid;
+  gap: .1rem;
+  padding: .5rem .75rem;
+  border-radius: 10px;
+  background: rgba(37, 99, 235, .06);
+  border-left: 3px solid rgba(37, 99, 235, .45);
+}
+.de-ex-de { font-weight: 750; font-size: .9rem; }
+.de-ex-fr { font-size: .84rem; opacity: .85; }
+.de-ex-note { font-size: .78rem; opacity: .7; font-style: italic; }
+.de-puces {
+  margin: .2rem 0 .9rem 1.1rem;
+  padding: 0;
+  font-size: .87rem;
+  line-height: 1.65;
+}
+.de-puces li { margin-bottom: .35rem; }
+.de-puces li::marker { color: var(--de-rouge, #b3261e); }
+
+@media (max-width: 620px) {
+  .de-cours-titre { font-size: .95rem; }
+  .de-cours-p { font-size: .87rem; }
+  .de-tab { font-size: .8rem; }
+}
+
+/* ==========================================================================
+   VISA & DÉMARCHES — build 1.041.4
+   Composants nouveaux, tous construits sur les variables du thème existant :
+   compteurs, accordéons, pièces à cocher, calendrier, lettre, sources.
+   Pas de masquage horizontal : les grilles passent à une colonne d'elles-mêmes.
+   ========================================================================== */
+
+/* ---- Chiffres clés ---- */
+.de-compteur { display: flex; flex-direction: column; gap: .2rem; }
+.de-compteur-valeur {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.4vw, 1.95rem);
+  font-weight: 850;
+  letter-spacing: -.02em;
+  line-height: 1.05;
+  background: linear-gradient(135deg, var(--de-rouge), #d98324 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.de-compteur-libelle { margin: 0; font-size: .8rem; font-weight: 800; line-height: 1.3; }
+.de-source {
+  margin: .55rem 0 0;
+  padding-top: .45rem;
+  border-top: 1px dashed var(--line);
+  font-size: .7rem;
+  color: var(--de-texte-2);
+  line-height: 1.45;
+}
+
+/* ---- Accordéons de démarches ---- */
+.de-accordeons { display: grid; gap: .6rem; }
+.de-accordeon { padding: 0; overflow: hidden; }
+.de-accordeon-tete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .7rem;
+  padding: .85rem 1rem;
+  cursor: pointer;
+  list-style: none;
+  min-width: 0;
+}
+.de-accordeon-tete::-webkit-details-marker { display: none; }
+.de-accordeon-tete:hover { background: var(--surface-2); }
+.de-accordeon-tete:focus-visible { outline: 2px solid var(--de-or); outline-offset: -2px; }
+.de-accordeon-num {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: rgba(217, 58, 74, .1);
+  color: var(--de-rouge);
+  font-size: .78rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.de-accordeon-titres { display: grid; gap: .1rem; min-width: 0; }
+.de-accordeon-titre { font-size: .9rem; font-weight: 800; line-height: 1.3; }
+.de-accordeon-resume { font-size: .78rem; color: var(--de-texte-2); line-height: 1.4; }
+.de-accordeon-fleche {
+  font-size: .8rem;
+  color: var(--de-texte-2);
+  transition: transform var(--fast, .18s) var(--ease, ease);
+}
+.de-accordeon[open] .de-accordeon-fleche { transform: rotate(180deg); }
+.de-accordeon[open] .de-accordeon-tete { border-bottom: 1px solid var(--line); }
+.de-accordeon-corps { padding: .9rem 1rem 1rem; display: grid; gap: .6rem; }
+.de-accordeon-corps > .de-texte-fr:first-child { margin: 0; }
+.de-puces--num { list-style: decimal; }
+
+/* ---- Encart « attention » ---- */
+.de-attention {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .55rem;
+  align-items: start;
+  padding: .7rem .85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 131, 36, .38);
+  background: rgba(217, 131, 36, .08);
+  font-size: .82rem;
+}
+.de-attention-ic { font-size: .95rem; line-height: 1.5; }
+
+/* ---- Dossier : pièces à cocher ---- */
+.de-dossier { border-color: rgba(243, 196, 69, .45); }
+.de-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.de-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .6rem;
+  align-items: start;
+  padding: .55rem .6rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--fast, .18s) var(--ease, ease),
+              border-color var(--fast, .18s) var(--ease, ease);
+}
+.de-check:hover { background: var(--surface-2); border-color: var(--line); }
+.de-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.de-check-case {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: .1rem;
+  border-radius: 6px;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  transition: background var(--fast, .18s) var(--ease, ease),
+              border-color var(--fast, .18s) var(--ease, ease);
+}
+.de-check-case::after {
+  content: "✓";
+  font-size: .75rem;
+  font-weight: 900;
+  color: #1a1206;
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity var(--fast, .18s) var(--ease, ease),
+              transform var(--fast, .18s) var(--ease, ease);
+}
+.de-check input:checked + .de-check-case {
+  background: linear-gradient(135deg, var(--de-or-2), var(--de-or));
+  border-color: var(--de-or);
+}
+.de-check input:checked + .de-check-case::after { opacity: 1; transform: scale(1); }
+.de-check input:focus-visible + .de-check-case { outline: 2px solid var(--de-rouge); outline-offset: 2px; }
+.de-check-texte { font-size: .85rem; line-height: 1.4; min-width: 0; }
+.de-check-texte strong { font-weight: 750; }
+.de-check-detail { font-size: .76rem; color: var(--de-texte-2); }
+.de-check input:checked ~ .de-check-texte strong {
+  text-decoration: line-through;
+  text-decoration-color: rgba(217, 58, 74, .55);
+  text-decoration-thickness: 1.5px;
+}
+
+/* ---- Calendrier ---- */
+.de-form-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .55rem;
+  margin-bottom: .9rem;
+}
+.de-etiquette { font-size: .78rem; font-weight: 750; color: var(--de-texte-2); }
+.de-form-ligne .de-saisie {
+  max-width: 15rem;
+  min-width: 0;
+  flex: 1 1 9rem;
+  /* Un <select> ne suit pas la hauteur de ligne du champ date : on la fixe,
+     sinon il s'étire sur toute la hauteur du bloc sur mobile. */
+  height: 2.6rem;
+  align-self: center;
+}
+.de-form-ligne input[type="date"].de-saisie { height: 2.6rem; }
+.de-calendrier-etat {
+  padding: .7rem .85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(37, 99, 235, .28);
+  background: rgba(37, 99, 235, .07);
+  font-size: .84rem;
+  line-height: 1.5;
+  margin-bottom: .8rem;
+}
+.de-calendrier-texte { display: grid; gap: .3rem; }
+.de-jalon {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .6rem;
+  align-items: start;
+  padding: .45rem .55rem;
+  border-radius: 9px;
+  font-size: .83rem;
+  border-left: 3px solid var(--line-strong);
+  background: var(--surface-2);
+}
+.de-jalon strong { display: block; font-weight: 750; }
+.de-jalon-quand { font-size: .74rem; color: var(--de-texte-2); }
+.de-jalon-puce {
+  width: .55rem;
+  height: .55rem;
+  margin-top: .38rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.de-jalon--statique[data-etat="maintenant"] { border-left-color: var(--de-or); background: rgba(243, 196, 69, .1); }
+.de-jalon--statique[data-etat="maintenant"] .de-jalon-puce { background: var(--de-or); }
+.de-jalon--statique[data-etat="bientot"] { border-left-color: rgba(243, 196, 69, .6); }
+.de-jalon--statique[data-etat="retard"] { border-left-color: var(--de-rouge); background: rgba(217, 58, 74, .08); }
+.de-jalon--statique[data-etat="retard"] .de-jalon-puce { background: var(--de-rouge); }
+.de-jalon--statique[data-etat="a_venir"] { opacity: .72; }
+
+/* ---- Lettre de motivation ---- */
+.de-deux-colonnes {
+  display: grid;
+  gap: .8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.de-lettre {
+  padding: .85rem .95rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.de-lettre-ligne { margin: 0 0 .35rem; font-size: .82rem; line-height: 1.5; }
+.de-lettre-ligne:last-child { margin-bottom: 0; }
+.de-lettre-trou {
+  color: var(--de-rouge);
+  font-weight: 750;
+}
+
+/* ---- Sources ---- */
+.de-sources a { text-decoration: underline; text-underline-offset: 2px; }
+.de-sources a:hover { color: var(--de-rouge); }
+.de-sources li { margin-bottom: .6rem; }
+
+@media (max-width: 620px) {
+  .de-accordeon-tete { padding: .75rem .8rem; gap: .55rem; }
+  .de-accordeon-num { width: 1.7rem; height: 1.7rem; font-size: .72rem; }
+  .de-accordeon-titre { font-size: .85rem; }
+  .de-accordeon-corps { padding: .8rem .8rem .9rem; }
+  .de-compteur-valeur { font-size: 1.4rem; }
+  .de-form-ligne { flex-direction: column; align-items: stretch; }
+  /* En colonne, `flex-basis: 9rem` devient une HAUTEUR de 9rem (144 px) :
+     le champ date et la liste s'étiraient sur tout le bloc. On repasse en
+     hauteur automatique et on garde une hauteur de champ normale. */
+  .de-form-ligne .de-saisie {
+    max-width: none;
+    flex: 0 0 auto;
+    width: 100%;
+    height: 2.75rem;
+  }
+  .de-etiquette { margin-left: 0 !important; }
+}
+
+/* ==========================================================================
+   ASSISTANTE « Aupair » — build 1.041.5
+   Un chat sobre, lisible, qui se pose au-dessus de la barre mobile (z-index 46,
+   la barre est à 45) sans jamais masquer un bouton de la page.
+   ========================================================================== */
+
+.de-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---- La page complète ---------------------------------------------- */
+.de-chat { padding: 0; overflow: hidden; }
+.de-chat-tete {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .8rem 1rem; border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, rgba(243,196,69,.12), transparent 70%);
+}
+.de-chat-avatar {
+  display: grid; place-items: center;
+  width: 2.1rem; height: 2.1rem; flex: 0 0 auto;
+  border-radius: 50%; background: rgba(243,196,69,.22);
+  font-size: 1.1rem; line-height: 1;
+}
+.de-chat-tete strong { display: block; font-size: .9rem; }
+.de-chat-statut { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; color: var(--de-texte-2); }
+.de-chat-point {
+  width: .45rem; height: .45rem; border-radius: 50%;
+  background: var(--de-ok, #2e9e5b); box-shadow: 0 0 0 3px rgba(46,158,91,.16);
+}
+.de-chat-fil {
+  display: grid; gap: .7rem; align-content: start;
+  padding: 1rem; max-height: 26rem; overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.de-msg { display: flex; gap: .5rem; align-items: flex-end; max-width: 100%; }
+.de-msg--moi { justify-content: flex-end; }
+.de-msg-avatar {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: rgba(243,196,69,.22); font-size: .9rem;
+}
+.de-msg-bulle {
+  min-width: 0; max-width: min(100%, 46rem);
+  padding: .62rem .8rem; border-radius: 14px;
+  font-size: .85rem; line-height: 1.55;
+  background: var(--surface-2); border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.de-msg-bulle p { margin: 0 0 .5rem; }
+.de-msg-bulle p:last-child { margin-bottom: 0; }
+.de-msg-bulle strong { font-weight: 800; }
+.de-msg--moi .de-msg-bulle {
+  background: linear-gradient(135deg, var(--de-or-2), var(--de-or));
+  color: #1a1206; border-color: transparent; font-weight: 650;
+}
+.de-msg--sans .de-msg-bulle { border-color: rgba(217,131,36,.45); background: rgba(217,131,36,.09); }
+.de-msg-source {
+  margin: .55rem 0 0; padding-top: .45rem; border-top: 1px dashed var(--line);
+  font-size: .7rem; color: var(--de-texte-2); line-height: 1.45;
+}
+.de-chat-suggestions { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 1rem .6rem; }
+.de-puce-suggestion {
+  padding: .38rem .7rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--de-texte-2); font: inherit; font-size: .76rem; font-weight: 650;
+  text-align: left; transition: background var(--fast,.18s) var(--ease,ease),
+                                color var(--fast,.18s) var(--ease,ease),
+                                border-color var(--fast,.18s) var(--ease,ease);
+}
+.de-puce-suggestion:hover { background: rgba(243,196,69,.16); color: var(--text); border-color: rgba(243,196,69,.55); }
+.de-puce-suggestion:focus-visible { outline: 2px solid var(--de-or); outline-offset: 2px; }
+.de-chat-form {
+  display: flex; gap: .45rem; align-items: center;
+  padding: .7rem 1rem; border-top: 1px solid var(--line); background: var(--surface);
+}
+.de-chat-input { flex: 1 1 auto; min-width: 0; }
+.de-chat-envoyer { flex: 0 0 auto; padding-inline: .9rem; }
+.de-chat-note { margin: 0; padding: 0 1rem .9rem; font-size: .73rem; color: var(--de-texte-2); line-height: 1.5; }
+.de-grille--questions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.de-question-carte {
+  display: flex; align-items: flex-start; gap: .45rem;
+  text-align: left; cursor: pointer; font: inherit;
+  font-size: .82rem; line-height: 1.45; color: var(--text); font-weight: 650;
+  transition: border-color var(--fast,.18s) var(--ease,ease),
+              box-shadow var(--fast,.18s) var(--ease,ease);
+}
+.de-question-carte:hover { border-color: rgba(243,196,69,.55); box-shadow: var(--shadow-sm); }
+
+/* ---- Le widget flottant -------------------------------------------- */
+.de-assistante { position: fixed; right: 1rem; bottom: 1rem; z-index: 46; }
+.de-assistante-bouton {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .6rem .9rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(243,196,69,.55);
+  background: linear-gradient(135deg, var(--de-or-2), var(--de-or) 75%, #e0a92c);
+  color: #1a1206; font: inherit; font-size: .82rem; font-weight: 850;
+  box-shadow: 0 14px 30px -16px rgba(217,58,74,.85);
+  transition: transform var(--fast,.18s) var(--ease,ease);
+}
+.de-assistante-bouton:hover { transform: translateY(-2px); }
+.de-assistante-bouton:focus-visible { outline: 2px solid var(--de-rouge); outline-offset: 3px; }
+.de-assistante-ic { font-size: 1rem; line-height: 1; }
+.de-assistante-panneau {
+  /* `position: fixed` (et non absolute) : la largeur en pourcentage se
+     résout alors sur la fenêtre elle-même. On évite l'unité de fenêtre
+     entière, qui compte la barre de défilement et déborde de quelques px. */
+  position: fixed; right: 1rem; bottom: 4.4rem;
+  width: calc(100% - 2rem); max-width: 23rem;
+  display: flex; flex-direction: column;
+  border-radius: var(--radius-lg); border: 1px solid var(--line);
+  background: var(--surface); box-shadow: 0 30px 60px -30px rgba(2,8,23,.65);
+  overflow: hidden;
+}
+.de-assistante-tete {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .65rem .8rem; border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, rgba(243,196,69,.14), transparent 70%);
+}
+.de-assistante-titres { min-width: 0; }
+.de-assistante-titres strong { display: block; font-size: .84rem; }
+.de-assistante-titres span { font-size: .7rem; color: var(--de-texte-2); }
+.de-assistante-fermer {
+  margin-left: auto; border: 0; background: transparent; cursor: pointer;
+  color: var(--de-texte-2); font-size: .95rem; padding: .2rem .4rem; border-radius: 8px;
+}
+.de-assistante-fermer:hover { background: var(--surface-2); color: var(--text); }
+.de-assistante-fil {
+  display: grid; gap: .5rem; align-content: start;
+  padding: .7rem; max-height: min(22rem, 52vh); overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.de-assistante-fil .de-msg-bulle { font-size: .8rem; border-radius: 12px; }
+.de-assistante-suggestions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.de-assistante-suggestions .de-puce-suggestion { font-size: .72rem; padding: .3rem .6rem; }
+.de-assistante-form {
+  display: flex; gap: .4rem; align-items: center;
+  padding: .55rem .7rem; border-top: 1px solid var(--line);
+}
+.de-assistante-form .de-saisie { flex: 1 1 auto; min-width: 0; height: 2.3rem; font-size: .82rem; }
+.de-assistante-note { margin: 0; padding: 0 .7rem .6rem; font-size: .7rem; color: var(--de-texte-2); }
+
+@media (max-width: 620px) {
+  /* Sur téléphone, le widget se pose AU-DESSUS de la barre d'onglets
+     (hauteur 78 px + zone de sécurité), jamais devant. */
+  .de-assistante { right: .7rem; bottom: calc(78px + env(safe-area-inset-bottom) + .6rem); }
+  .de-assistante-libelle { display: none; }
+  .de-assistante-bouton { padding: .7rem; border-radius: 50%; }
+  .de-assistante-panneau {
+    right: .7rem; width: calc(100% - 1.4rem);
+    bottom: calc(78px + env(safe-area-inset-bottom) + 4.1rem);
+  }
+  .de-chat-fil { max-height: 60vh; padding: .75rem; }
+  .de-chat-suggestions { padding: 0 .75rem .5rem; }
+  .de-chat-form { padding: .6rem .75rem; }
+  .de-chat-note { padding: 0 .75rem .8rem; }
+}
+
+/* ==========================================================================
+   Build 1.042.4 — « Mon cap départ » : la route vers l'Allemagne en un écran.
+   Le bloc remplace la lecture de six écrans pour trouver le calendrier.
+   Aucune couleur nouvelle : on réutilise les jetons du module allemand.
+   ========================================================================== */
+.de-cap {
+  background: linear-gradient(150deg, rgba(243,196,69,.13), rgba(255,255,255,.02));
+  border: 1px solid rgba(243,196,69,.45);
+  border-radius: 16px;
+  padding: 1rem 1.05rem 1.1rem;
+}
+.de-cap--alerte { border-color: rgba(220,38,38,.5);
+  background: linear-gradient(150deg, rgba(220,38,38,.10), rgba(255,255,255,.02)); }
+.de-cap-tete { display: flex; align-items: flex-start; justify-content: space-between;
+  gap: .8rem; flex-wrap: wrap; }
+.de-cap-compte { margin: .1rem 0 .1rem; font-size: 1.5rem; line-height: 1.15; }
+.de-cap-compte strong { font-size: 2rem; color: var(--de-or, #f3c445); }
+.de-cap-compte--vide { font-size: 1rem; color: var(--muted, #6b7280); }
+.de-cap-detail { display: block; font-size: .78rem; color: var(--muted, #6b7280); margin-top: .15rem; }
+.de-cap-jauge { min-width: 86px; text-align: center; border-radius: 12px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(148,178,230,.3); padding: .45rem .5rem; }
+.de-cap-jauge-valeur { display: block; font-weight: 800; font-size: 1.15rem; }
+.de-cap-jauge-libelle { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted, #6b7280); }
+
+.de-cap-alerte { margin: .7rem 0 0; font-size: .84rem; padding: .5rem .6rem;
+  border-radius: 10px; background: rgba(220,38,38,.13); border: 1px solid rgba(220,38,38,.35); }
+
+.de-cap-action { margin-top: .85rem; padding-top: .8rem; border-top: 1px dashed rgba(148,178,230,.3);
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.de-cap-action-titre { margin: 0 0 .2rem; font-weight: 700; font-size: .95rem; }
+.de-cap-action-detail { margin: 0; font-size: .82rem; color: var(--muted, #6b7280); max-width: 46ch; }
+
+.de-cap-allemand { margin: .8rem 0 0; font-size: .82rem; padding: .55rem .65rem;
+  border-radius: 10px; background: rgba(21,128,61,.10); border: 1px solid rgba(21,128,61,.3); }
+.de-cap-allemand--insuffisant { background: rgba(220,38,38,.10); border-color: rgba(220,38,38,.32); }
+.de-cap-allemand--juste { background: rgba(217,119,6,.12); border-color: rgba(217,119,6,.35); }
+.de-cap-allemand--inconnu { background: rgba(148,178,230,.10); border-color: rgba(148,178,230,.3); }
+.de-cap-rythme { display: block; margin-top: .2rem; font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #6b7280); }
+
+.de-cap-form { display: flex; align-items: flex-end; gap: .5rem; flex-wrap: wrap; margin-top: .9rem; }
+.de-cap-scenarios { margin: .55rem 0 0; font-size: .76rem; color: var(--muted, #6b7280); }
+.de-cap-scenario { background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
+  color: var(--de-rouge, #b3261e); text-decoration: underline; }
+.de-cap-scenario:hover, .de-cap-scenario:focus-visible { color: var(--de-or, #f3c445); }
+.de-cap-memo { margin: .5rem 0 0; font-size: .76rem; color: #15803d; }
+
+@media (max-width: 620px) {
+  .de-cap { padding: .8rem .75rem .9rem; border-radius: 13px; }
+  .de-cap-compte strong { font-size: 1.7rem; }
+  .de-cap-form { flex-direction: column; align-items: stretch; }
+  .de-cap-form .de-saisie { width: 100%; }
+  .de-cap-action { flex-direction: column; align-items: stretch; }
+  .de-cap-action .de-btn { width: 100%; text-align: center; }
+}
+
+/* Le rappel du dossier d'inscription dans « Mon cap départ ». */
+.de-cap-dossier { margin: .55rem 0 0; font-size: .78rem; padding: .5rem .6rem;
+  border-radius: 10px; background: rgba(148,178,230,.10);
+  border: 1px solid rgba(148,178,230,.3); }
+.de-cap-dossier a { color: var(--de-or, #f3c445); text-decoration: underline; white-space: nowrap; }
+.de-cap-dossier--en_attente { background: rgba(217,119,6,.10); border-color: rgba(217,119,6,.32); }
+.de-cap-dossier--approuvee { background: rgba(21,128,61,.10); border-color: rgba(21,128,61,.32); }
+.de-cap-dossier--refusee { background: rgba(220,38,38,.10); border-color: rgba(220,38,38,.32); }
+
+/* Le suivi du dossier de visa, visible en haut de la liste des pièces. */
+.de-dossier-suivi { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap;
+  padding: .55rem .65rem; border-radius: 11px; margin-bottom: .7rem;
+  background: rgba(148,178,230,.10); border: 1px solid rgba(148,178,230,.28); }
+.de-dossier-suivi-titre { font-weight: 700; font-size: .82rem; }
+.de-dossier-suivi-compte { font-size: .78rem; color: var(--muted, #6b7280); }
+.de-dossier-suivi-barre { flex: 1 1 120px; height: 7px; border-radius: 4px; min-width: 90px;
+  background: rgba(148,178,230,.25); overflow: hidden; }
+.de-dossier-suivi-barre span { display: block; height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, #f3c445, #15803d); transition: width .25s ease; }
+.de-dossier-suivi-reset { background: none; border: 0; padding: 0; font: inherit;
+  font-size: .72rem; color: var(--de-rouge, #b3261e); text-decoration: underline; cursor: pointer; }
+
+/* Le cap, en haut de l'accueil de l'espace : visible sans ouvrir les démarches. */
+.de-cap-bandeau { display: flex; align-items: center; justify-content: space-between;
+  gap: .8rem; flex-wrap: wrap; border-color: rgba(243,196,69,.5); }
+.de-cap-bandeau-tete { display: flex; align-items: flex-start; gap: .6rem; }
+
+/* La pastille du nombre de pièces prêtes, dans la navigation allemande. */
+.de-onglet-pastille { display: inline-block; min-width: 1.15rem; padding: 0 .28rem;
+  margin-left: .2rem; border-radius: 999px; font-size: .64rem; font-weight: 800;
+  text-align: center; line-height: 1.15rem; background: #15803d; color: #fff; }
+.de-onglet-pastille[hidden] { display: none; }

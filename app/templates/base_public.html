@@ -1,0 +1,142 @@
+{% from "macros.html" import icon, avatar, logo, brand_link, role_badge, status_badge, progress, stat, empty, pagination, alert, confirm_form, toggle_theme %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="light"{% if page_photo %} data-page="connexion"{% endif %}{% if evenement_cle %} data-event="{{ evenement_cle }}"{% endif %}{% if evenement_apercu %} data-apercu="1"{% endif %}{% if evenement_visuel and evenement_visuel.options and evenement_visuel.options.motion is sameas false %} data-evt-motion="off"{% endif %}{% if evenement_style %} style="{{ evenement_style }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TIC MASTER">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fdf8ec">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}{{ site_name }} — Apprendre les TIC{% endblock %}</title>
+<meta name="description" content="{% block description %}TIC MASTER, la plateforme d'apprentissage des Technologies de l'Information et de la Communication : cours interactifs, exercices pratiques et évaluations.{% endblock %}">
+{# V3.4 — référencement : canonical, Open Graph, Twitter Card #}
+<link rel="canonical" href="{{ request.url_root.rstrip('/') }}{{ request.path }}">
+<meta property="og:site_name" content="TIC MASTER">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{% block og_description %}{{ self.description() }}{% endblock %}">
+<meta property="og:url" content="{{ request.url_root.rstrip('/') }}{{ request.path }}">
+<meta property="og:image" content="{{ url_for('static', filename='img/og-cover.png', _external=True) }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TIC MASTER">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ self.title() }}">
+<meta name="twitter:description" content="{{ self.description() }}">
+<meta name="twitter:image" content="{{ url_for('static', filename='img/og-cover.png', _external=True) }}">
+<link rel="icon" href="{{ url_for('public.favicon') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ url_for('public.manifest') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+{# V3.6 build 1.005.7 — bannière d'accueil (une feuille dédiée, ~2 Ko) #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/hero.css') }}">
+{# V3.6 build 1.025.0 — page de connexion « photographie » #}
+{% if page_photo %}<link rel="stylesheet" href="{{ url_for('static', filename='css/login-photo.css') }}">{% endif %}
+{% if evenement_cle %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/events/frame.css') }}" id="tic-event-frame">
+{% if evenement_effets %}<link rel="stylesheet" href="{{ evenement_effets }}" id="tic-event-effects">{% endif %}
+{% endif %}
+{% if evenement_cle and not evenement_apercu %}
+<meta name="tic-event" content="{{ evenement_cle }}">
+<meta name="tic-event-version" content="{{ evenement_version }}">
+{% if evenement_visuel %}<meta name="tic-event-name" content="{{ evenement_visuel.name }}">{% endif %}
+{% endif %}
+<script nonce="{{ csp_nonce }}">
+  /* V3.4 — thème dès le premier pixel.
+     Build 1.041.7 — ordre : choix enregistré, puis profil, puis préférence du
+     téléphone, et seulement alors le clair par défaut (la peau créative est un
+     papier crème). Un visiteur non connecté suit donc son appareil. */
+  (function () {
+    try {
+      var t = localStorage.getItem('tic-theme');
+      if (t !== 'light' && t !== 'dark') {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          t = 'dark';
+        } else {
+          t = 'light';
+        }
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+{% block head_extra %}{% endblock %}
+</head>
+<body class="public-shell{% block body_class %}{% endblock %}">
+{% include "_sprite.html" %}
+{% if evenement_cle %}<div class="evt-layer" aria-hidden="true" data-evt-layer="{{ evenement_cle }}"></div>{% endif %}
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+{% if not page_photo %}<header class="public-header">
+  <div class="brand">
+    {{ logo(40) }}
+    <div class="brand-text">
+      <a class="brand-name" href="{{ url_for('public.index') }}">TIC<span>MASTER</span></a>
+    </div>
+  </div>
+
+
+  <nav class="public-nav" aria-label="Navigation publique">
+    {# Build 1.042.0 — sur téléphone, les entrées de navigation passent dans
+       ce menu déroulant : sans cela, l'arrivée de « Aller en Allemagne »
+       faisait sortir le bouton de connexion de l'écran à 390 px. #}
+    <details class="pub-nav-menu">
+    <summary aria-label="Ouvrir le menu">{{ icon('menu', 18) }}</summary>
+    <div class="pub-nav-menu-liste">
+      <a href="{{ url_for('public.index') }}">Accueil</a>
+      <a href="{{ url_for('public.discover') }}">Découvrir</a>
+      <a href="{{ url_for('public.about') }}">À propos</a>
+      <a href="{{ url_for('public.inscription_allemagne') }}">Créer mon compte 🇩🇪</a>
+      <span class="pub-nav-menu-theme">{{ toggle_theme() }}</span>
+    </div>
+    </details>
+
+    <a class="pub-nav-secondaire" href="{{ url_for('public.index') }}"{% if request.endpoint == 'public.index' %} aria-current="page"{% endif %}>Accueil</a>
+    <a class="pub-nav-secondaire" href="{{ url_for('public.discover') }}"{% if request.endpoint == 'public.discover' %} aria-current="page"{% endif %}>Découvrir</a>
+    <a class="pub-nav-secondaire" href="{{ url_for('public.about') }}"{% if request.endpoint == 'public.about' %} aria-current="page"{% endif %}>À propos</a>
+    {# Build 1.042.0 — l'entrée « Aller en Allemagne » : c'est ici que se trouve
+       le bouton « Créer mon compte » pour les candidats au départ. #}
+    <a href="{{ url_for('public.inscription_allemagne') }}"
+       {% if request.endpoint == 'public.inscription_allemagne' %} aria-current="page"{% endif %}>
+      <span class="pub-nav-long">Aller en Allemagne 🇩🇪</span><span class="pub-nav-court" role="img" aria-label="Aller en Allemagne">🇩🇪</span></a>
+    <span class="row pub-nav-actions" style="gap:.35rem; margin-left:.3rem">
+      <span class="pub-nav-theme">{{ toggle_theme() }}</span>
+      {% if current_user %}
+        <a class="btn btn--primary btn--sm" href="{{ url_for('admin.dashboard') if current_user.is_admin else url_for('user.dashboard') }}">{{ icon('grid', 15) }} Mon espace</a>
+      {% elif request.endpoint not in ('public.index', 'auth.login', 'auth.forgot_password') %}
+        <a class="btn btn--primary btn--sm" href="{{ url_for('auth.login') }}">{{ icon('lock', 15) }} Se connecter</a>
+      {% endif %}
+      {# Pas de bouton « Créer mon compte » dans la barre : l'entrée
+         « Aller en Allemagne » juste à gauche y mène déjà, et deux boutons
+         identiques faisaient déborder la barre sur téléphone. Le bouton
+         existe là où il est utile : le panneau de connexion et la page. #}
+    </span>
+  </nav>
+</header>{% endif %}
+
+{# Bannière d'accueil : pleine largeur, juste sous la barre de navigation. #}
+{% block hero %}{% endblock %}
+
+<main class="public-main" id="contenu">
+  <div class="public-wrap">{% include "partials/event_banner.html" %}</div>
+  {% block content %}{% endblock %}
+</main>
+
+{% if not page_photo %}<footer class="public-footer">
+  <span>© {{ year }} {{ site_name }} — Tous droits réservés.</span>
+  <span class="row" style="gap:1rem">
+    <a href="{{ url_for('public.about') }}">À propos &amp; contact</a>
+    <a href="{{ url_for('auth.login') }}">Connexion</a>
+  </span>
+</footer>{% endif %}
+
+<div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/evenements.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

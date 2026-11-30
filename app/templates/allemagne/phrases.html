@@ -1,0 +1,60 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Bibliothèque de phrases · Deutsch{% endblock %}
+{% block page_title %}Bibliothèque de phrases{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ phrases|length }} phrases prêtes à l'emploi · {{ etat.favoris|length }} en favori.</p>{% endblock %}
+
+{% block de_contenu %}
+{% set masquer = current_user.get_pref('deutsch_masquer_fr', False) %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Sätze für <span class="de-or">jeden Tag</span></h2>
+  <p class="de-hero-desc">Les phrases qui servent vraiment : se présenter, parler de soi, répondre à une
+    famille d'accueil. Écoute, répète, puis mets en favori celles que tu veux réviser.</p>
+  <div class="de-hero-actions">
+    <label class="de-chip" style="cursor:pointer">
+      <input type="checkbox" id="de-filtre-favoris" style="accent-color:var(--de-or)">
+      Afficher seulement mes favoris
+    </label>
+    <a class="de-btn de-btn--sm" href="{{ url_for('allemagne.parametres') }}">Réglages de lecture</a>
+  </div>
+</section>
+
+<section>
+  <div class="de-grille de-grille--2">
+    {% for phrase in phrases %}
+    <article class="de-bloc" data-de-phrase="{{ phrase.cle }}" style="min-width:0">
+      <div class="de-lecon-entete" style="margin-bottom:.5rem">
+        <span class="de-puce">{{ phrase.theme }}</span>
+      </div>
+      <p class="de-texte-de" style="margin:0 0 .3rem">{{ phrase.de }}</p>
+      <p class="de-texte-fr" id="fr-{{ phrase.cle }}" style="margin:0 0 .2rem"
+         {% if masquer %}hidden{% endif %}>{{ phrase.fr }}</p>
+      <p class="de-mot-pron" style="margin:0 0 .7rem">≈ {{ phrase.pron }}</p>
+      <div class="de-flash-outils" style="margin-top:0">
+        <button type="button" class="de-btn de-btn--sm" data-dit="{{ phrase.de }}"
+                aria-label="Écouter la phrase en allemand">{{ icon('play', 14) }} Écouter</button>
+        {% if masquer %}
+        <button type="button" class="de-btn de-btn--sm" data-de-voir-fr="fr-{{ phrase.cle }}">Traduction</button>
+        {% endif %}
+        <button type="button" class="de-btn de-btn--sm de-btn--fantome"
+                data-de-favori="{{ phrase.cle }}"
+                aria-pressed="{{ 'true' if phrase.cle in etat.favoris else 'false' }}"
+                title="{{ 'Retirer des favoris' if phrase.cle in etat.favoris else 'Ajouter aux favoris' }}">
+          <span data-de-coeur aria-hidden="true">{{ '❤️' if phrase.cle in etat.favoris else '🤍' }}</span>
+          <span>Favori</span>
+        </button>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="de-etat" id="de-favoris-vide" hidden style="margin-top:.8rem">
+    <span class="de-etat-ic" aria-hidden="true">🤍</span>
+    <strong>Aucun favori pour l'instant</strong>
+    <span>Clique sur ❤️ sur une phrase pour la garder ici. Tes favoris sont privés et enregistrés.</span>
+  </div>
+</section>
+
+{% endblock %}

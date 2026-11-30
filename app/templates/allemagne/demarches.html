@@ -1,0 +1,530 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Visa & démarches · Aller en Allemagne{% endblock %}
+{% block page_title %}Visa & démarches 🇩🇪{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Du premier cours d'allemand au premier jour en Allemagne : le dossier, les délais et les chiffres officiels.</p>{% endblock %}
+
+{% block de_contenu %}
+
+{% if cap.retards %}
+{# Une alerte de retard passe AVANT l'en-tête : c'est la première chose à lire. #}
+{# ===================== MON CAP DÉPART (build 1.042.4) ===================== #}
+{# Le fondateur a demandé toutes les améliorations de cette zone. Le calendrier
+   était six écrans plus bas (5 110 px) : il monte ici, avec le compte à
+   rebours, l'état réel de l'allemand et UNE action à faire maintenant.
+   Aucune donnée inventée : tout vient de `allemagne_cap` et `allemagne_demarches`. #}
+<section id="cap" style="scroll-margin-top:calc(var(--topbar-h, 56px) + 14px)">
+  <div class="de-cap{{ ' de-cap--alerte' if cap.retards else '' }}">
+    <div class="de-cap-tete">
+      <div>
+        <p class="de-kicker" style="margin:0">Mon cap départ</p>
+        {% if cap.defini %}
+          <p class="de-cap-compte">
+            <strong>{{ cap.semaines }}</strong> semaines
+            <span class="de-cap-detail">soit {{ cap.jours }} jours — départ le {{ cap.depart_txt }}</span>
+          </p>
+        {% else %}
+          <p class="de-cap-compte de-cap-compte--vide">Aucune date enregistrée</p>
+          <span class="de-cap-detail">Le calendrier ci-dessous prend le scénario d'un an.</span>
+        {% endif %}
+      </div>
+      <div class="de-cap-jauge" role="img"
+           aria-label="Allemand : {{ cap.allemand.part or 0 }} % du parcours terminé">
+        <span class="de-cap-jauge-valeur">{{ cap.allemand.part or 0 }} %</span>
+        <span class="de-cap-jauge-libelle">allemand</span>
+      </div>
+    </div>
+
+    {% if cap.retards %}
+    <p class="de-cap-alerte" role="status">
+      <span aria-hidden="true">⚠️</span>
+      {% if cap.retards|length == 1 %}Cette étape ne tient plus{% else %}Ces {{ cap.retards|length }} étapes ne tiennent plus{% endif %} dans ce délai :
+      <strong>{{ cap.retards[0].libelle }}</strong>{% if cap.retards|length > 1 %} et {{ cap.retards|length - 1 }} autre{{ 's' if cap.retards|length > 2 }}{% endif %}.
+    </p>
+    {% endif %}
+
+    <div class="de-cap-action">
+      <div>
+        <p class="de-kicker" style="margin:0 0 .15rem">À faire maintenant</p>
+        <p class="de-cap-action-titre">{{ cap.action.titre }}</p>
+        <p class="de-cap-action-detail">{{ cap.action.detail }}</p>
+      </div>
+      <a class="de-btn de-btn--or" href="{{ url_for(cap.action.lien) }}{% if cap.action.ancre %}#{{ cap.action.ancre }}{% endif %}">
+        {{ cap.action.bouton }} →
+      </a>
+    </div>
+
+    {% if cap.allemand.phrase %}
+    <p class="de-cap-allemand de-cap-allemand--{{ cap.allemand.verdict }}">
+      <span aria-hidden="true">🗣️</span> {{ cap.allemand.phrase }}
+      {% if cap.allemand.rythme %}
+        <span class="de-cap-rythme">rythme mesuré : {{ cap.allemand.rythme }} leçons par semaine</span>
+      {% endif %}
+    </p>
+    {% endif %}
+
+    {# Le lien avec le dossier d'inscription. #}
+    {% if statut_demande %}
+    <p class="de-cap-dossier de-cap-dossier--{{ statut_demande }}">
+      <span aria-hidden="true">🗂️</span>
+      {% if statut_demande == 'en_attente' %}
+        Ton dossier <strong>{{ reference_demande }}</strong> est <strong>en cours de validation</strong>
+        par l'administration. Rien à refaire de ton côté.
+      {% elif statut_demande == 'approuvee' %}
+        Ton dossier <strong>{{ reference_demande }}</strong> est <strong>accepté</strong> :
+        ton compte existe, tu peux te connecter avec ton pseudo.
+      {% elif statut_demande == 'refusee' %}
+        Ton dossier <strong>{{ reference_demande }}</strong> n'a pas été accepté —
+        le motif est dans le suivi.
+      {% else %}
+        Ton dossier <strong>{{ reference_demande }}</strong> est annulé.
+      {% endif %}
+      <a href="{{ url_for('public.inscription_suivi') }}">Voir le suivi →</a>
+    </p>
+    {% else %}
+    <p class="de-cap-dossier">
+      <span aria-hidden="true">🗂️</span>
+      Pas encore de dossier d'inscription au nom de {{ g.user.email or 'ton compte' }}.
+      <a href="{{ url_for('public.inscription_allemagne') }}">Déposer ma demande →</a>
+    </p>
+    {% endif %}
+
+    {# Le cap se choisit et se retient : plus besoin de re-taper la date. #}
+    <form method="post" action="{{ url_for('allemagne.demarches_page') }}#cap" class="de-cap-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="de-etiquette" for="de-depart">Ma date de départ</label>
+      <input class="de-saisie" type="date" id="de-depart" name="depart"
+             min="{{ aujourd_hui_txt }}" value="{{ depart_defaut }}">
+      <label class="de-etiquette" for="de-rdv">Rendez-vous déjà obtenu</label>
+      <select class="de-saisie" id="de-rdv" name="rdv">
+        <option value=""{{ ' selected' if not rdv_enregistre }}>Pas encore de rendez-vous</option>
+        <option value="12"{{ ' selected' if rdv_enregistre == 12 }}>Dans 12 semaines</option>
+        <option value="26"{{ ' selected' if rdv_enregistre == 26 }}>Dans 6 mois</option>
+        <option value="52"{{ ' selected' if rdv_enregistre == 52 }}>Dans 12 mois</option>
+      </select>
+      <button type="submit" class="de-btn">{{ icon('check', 15) }} Enregistrer mon cap</button>
+    </form>
+    <p class="de-cap-scenarios">
+      Pas d'idée de date ? Ces quatre scénarios sont calculés sur le calendrier vérifié :
+      {% for sc in scenarios %}
+        <button type="button" class="de-cap-scenario" data-cap-semaines="{{ sc.semaines }}"
+                data-cap-date="{{ sc.date_iso }}" title="{{ sc.note }}">{{ sc.libelle }}</button>{% if not loop.last %} · {% endif %}
+      {% endfor %}
+    </p>
+    {% if cap.enregistre %}
+    <p class="de-cap-memo"><span aria-hidden="true">✅</span> Cap enregistré sur ton compte —
+      il te suit dans tout l'espace, et tu n'as plus à le retaper.</p>
+    {% endif %}
+  </div>
+</section>
+
+{# ===================== EN-TÊTE ===================== #}
+<section class="de-hero">
+  <div class="de-carte-surtitre" style="color:var(--de-rouge)">
+    <span class="de-carte-puce" aria-hidden="true"></span> Dossier vérifié le {{ maj_affichee }}
+  </div>
+  <h2 class="de-hero-titre">Ton visa, <span class="de-or">sans mauvaise surprise</span></h2>
+  <p class="de-hero-desc">Un départ au-pair depuis Madagascar ne se décide pas en un mois : le rendez-vous à
+    l'ambassade est le vrai goulot d'étranglement. Ici, chaque chiffre vient d'une source officielle, avec sa
+    date de vérification — pour que ton projet tienne debout dès le premier jour.</p>
+
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🎂</span> de 18 à <strong>26 ans</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🗓️</span> séjour de <strong>6 à 12 mois</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🗣️</span> allemand <strong>A1 minimum</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">💶</span> visa <strong>75 €</strong> en espèces</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">⏳</span> traitement <strong>8 à 12 semaines</strong></span>
+  </div>
+
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--or de-btn--lg" href="#dossier">{{ icon('check', 17) }} Voir le dossier complet</a>
+    <a class="de-btn de-btn--lg" href="#calendrier">{{ icon('activity', 17) }} Calculer mon calendrier</a>
+  </div>
+</section>
+
+{% else %}
+{# ===================== EN-TÊTE ===================== #}
+<section class="de-hero">
+  <div class="de-carte-surtitre" style="color:var(--de-rouge)">
+    <span class="de-carte-puce" aria-hidden="true"></span> Dossier vérifié le {{ maj_affichee }}
+  </div>
+  <h2 class="de-hero-titre">Ton visa, <span class="de-or">sans mauvaise surprise</span></h2>
+  <p class="de-hero-desc">Un départ au-pair depuis Madagascar ne se décide pas en un mois : le rendez-vous à
+    l'ambassade est le vrai goulot d'étranglement. Ici, chaque chiffre vient d'une source officielle, avec sa
+    date de vérification — pour que ton projet tienne debout dès le premier jour.</p>
+
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🎂</span> de 18 à <strong>26 ans</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🗓️</span> séjour de <strong>6 à 12 mois</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🗣️</span> allemand <strong>A1 minimum</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">💶</span> visa <strong>75 €</strong> en espèces</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">⏳</span> traitement <strong>8 à 12 semaines</strong></span>
+  </div>
+
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--or de-btn--lg" href="#dossier">{{ icon('check', 17) }} Voir le dossier complet</a>
+    <a class="de-btn de-btn--lg" href="#calendrier">{{ icon('activity', 17) }} Calculer mon calendrier</a>
+  </div>
+</section>
+
+{# ===================== MON CAP DÉPART (build 1.042.4) ===================== #}
+{# Le fondateur a demandé toutes les améliorations de cette zone. Le calendrier
+   était six écrans plus bas (5 110 px) : il monte ici, avec le compte à
+   rebours, l'état réel de l'allemand et UNE action à faire maintenant.
+   Aucune donnée inventée : tout vient de `allemagne_cap` et `allemagne_demarches`. #}
+<section id="cap" style="scroll-margin-top:calc(var(--topbar-h, 56px) + 14px)">
+  <div class="de-cap{{ ' de-cap--alerte' if cap.retards else '' }}">
+    <div class="de-cap-tete">
+      <div>
+        <p class="de-kicker" style="margin:0">Mon cap départ</p>
+        {% if cap.defini %}
+          <p class="de-cap-compte">
+            <strong>{{ cap.semaines }}</strong> semaines
+            <span class="de-cap-detail">soit {{ cap.jours }} jours — départ le {{ cap.depart_txt }}</span>
+          </p>
+        {% else %}
+          <p class="de-cap-compte de-cap-compte--vide">Aucune date enregistrée</p>
+          <span class="de-cap-detail">Le calendrier ci-dessous prend le scénario d'un an.</span>
+        {% endif %}
+      </div>
+      <div class="de-cap-jauge" role="img"
+           aria-label="Allemand : {{ cap.allemand.part or 0 }} % du parcours terminé">
+        <span class="de-cap-jauge-valeur">{{ cap.allemand.part or 0 }} %</span>
+        <span class="de-cap-jauge-libelle">allemand</span>
+      </div>
+    </div>
+
+    {% if cap.retards %}
+    <p class="de-cap-alerte" role="status">
+      <span aria-hidden="true">⚠️</span>
+      {% if cap.retards|length == 1 %}Cette étape ne tient plus{% else %}Ces {{ cap.retards|length }} étapes ne tiennent plus{% endif %} dans ce délai :
+      <strong>{{ cap.retards[0].libelle }}</strong>{% if cap.retards|length > 1 %} et {{ cap.retards|length - 1 }} autre{{ 's' if cap.retards|length > 2 }}{% endif %}.
+    </p>
+    {% endif %}
+
+    <div class="de-cap-action">
+      <div>
+        <p class="de-kicker" style="margin:0 0 .15rem">À faire maintenant</p>
+        <p class="de-cap-action-titre">{{ cap.action.titre }}</p>
+        <p class="de-cap-action-detail">{{ cap.action.detail }}</p>
+      </div>
+      <a class="de-btn de-btn--or" href="{{ url_for(cap.action.lien) }}{% if cap.action.ancre %}#{{ cap.action.ancre }}{% endif %}">
+        {{ cap.action.bouton }} →
+      </a>
+    </div>
+
+    {% if cap.allemand.phrase %}
+    <p class="de-cap-allemand de-cap-allemand--{{ cap.allemand.verdict }}">
+      <span aria-hidden="true">🗣️</span> {{ cap.allemand.phrase }}
+      {% if cap.allemand.rythme %}
+        <span class="de-cap-rythme">rythme mesuré : {{ cap.allemand.rythme }} leçons par semaine</span>
+      {% endif %}
+    </p>
+    {% endif %}
+
+    {# Le lien avec le dossier d'inscription. #}
+    {% if statut_demande %}
+    <p class="de-cap-dossier de-cap-dossier--{{ statut_demande }}">
+      <span aria-hidden="true">🗂️</span>
+      {% if statut_demande == 'en_attente' %}
+        Ton dossier <strong>{{ reference_demande }}</strong> est <strong>en cours de validation</strong>
+        par l'administration. Rien à refaire de ton côté.
+      {% elif statut_demande == 'approuvee' %}
+        Ton dossier <strong>{{ reference_demande }}</strong> est <strong>accepté</strong> :
+        ton compte existe, tu peux te connecter avec ton pseudo.
+      {% elif statut_demande == 'refusee' %}
+        Ton dossier <strong>{{ reference_demande }}</strong> n'a pas été accepté —
+        le motif est dans le suivi.
+      {% else %}
+        Ton dossier <strong>{{ reference_demande }}</strong> est annulé.
+      {% endif %}
+      <a href="{{ url_for('public.inscription_suivi') }}">Voir le suivi →</a>
+    </p>
+    {% else %}
+    <p class="de-cap-dossier">
+      <span aria-hidden="true">🗂️</span>
+      Pas encore de dossier d'inscription au nom de {{ g.user.email or 'ton compte' }}.
+      <a href="{{ url_for('public.inscription_allemagne') }}">Déposer ma demande →</a>
+    </p>
+    {% endif %}
+
+    {# Le cap se choisit et se retient : plus besoin de re-taper la date. #}
+    <form method="post" action="{{ url_for('allemagne.demarches_page') }}#cap" class="de-cap-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="de-etiquette" for="de-depart">Ma date de départ</label>
+      <input class="de-saisie" type="date" id="de-depart" name="depart"
+             min="{{ aujourd_hui_txt }}" value="{{ depart_defaut }}">
+      <label class="de-etiquette" for="de-rdv">Rendez-vous déjà obtenu</label>
+      <select class="de-saisie" id="de-rdv" name="rdv">
+        <option value=""{{ ' selected' if not rdv_enregistre }}>Pas encore de rendez-vous</option>
+        <option value="12"{{ ' selected' if rdv_enregistre == 12 }}>Dans 12 semaines</option>
+        <option value="26"{{ ' selected' if rdv_enregistre == 26 }}>Dans 6 mois</option>
+        <option value="52"{{ ' selected' if rdv_enregistre == 52 }}>Dans 12 mois</option>
+      </select>
+      <button type="submit" class="de-btn">{{ icon('check', 15) }} Enregistrer mon cap</button>
+    </form>
+    <p class="de-cap-scenarios">
+      Pas d'idée de date ? Ces quatre scénarios sont calculés sur le calendrier vérifié :
+      {% for sc in scenarios %}
+        <button type="button" class="de-cap-scenario" data-cap-semaines="{{ sc.semaines }}"
+                data-cap-date="{{ sc.date_iso }}" title="{{ sc.note }}">{{ sc.libelle }}</button>{% if not loop.last %} · {% endif %}
+      {% endfor %}
+    </p>
+    {% if cap.enregistre %}
+    <p class="de-cap-memo"><span aria-hidden="true">✅</span> Cap enregistré sur ton compte —
+      il te suit dans tout l'espace, et tu n'as plus à le retaper.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# ===================== LE CALENDRIER (remonté) ===================== #}
+<section id="calendrier" style="scroll-margin-top:1rem">
+  <div class="de-bloc">
+    <div class="de-bloc-titre"><span aria-hidden="true">📅</span> Quel départ est encore possible ?</div>
+    <p class="de-texte-fr" style="margin:-.2rem 0 .9rem">
+      Entrez une date de départ souhaitée : on vous dit où en est le projet et quelle démarche attaquer maintenant.
+    </p>
+
+    <div class="de-form-ligne">
+      <label class="de-etiquette" for="de-depart">Départ souhaité</label>
+      <input class="de-saisie" type="date" id="de-depart" min="{{ aujourd_hui_txt }}" value="{{ depart_defaut }}">
+      <label class="de-etiquette" for="de-rdv" style="margin-left:.4rem">Rendez-vous déjà obtenu</label>
+      <select class="de-saisie" id="de-rdv">
+        <option value="">Pas encore de rendez-vous</option>
+        <option value="12">Dans 12 semaines</option>
+        <option value="26">Dans 6 mois</option>
+        <option value="52">Dans 12 mois</option>
+      </select>
+    </div>
+
+    <div class="de-calendrier-etat" id="de-calendrier-etat" role="status" aria-live="polite">
+      {{ calendrier_message }}
+    </div>
+
+    <div class="de-calendrier-texte" id="de-calendrier-texte">
+      {% for j in etapes_calendrier %}
+      <div class="de-jalon de-jalon--statique" data-etat="{{ j.etat }}">
+        <span class="de-jalon-puce" aria-hidden="true"></span>
+        <div>
+          <strong>{{ j.libelle }}</strong>
+          <span class="de-jalon-quand">
+            {%- if j.etat == 'retard' -%}
+              à rattraper · la fenêtre recommandée est passée
+            {%- elif j.reste_min <= 0 -%}
+              commencée · il reste {{ j.reste }} semaines pour la finir
+            {%- else -%}
+              à commencer dans {{ j.reste_min }} semaines · {{ j.reste }} semaines de marge
+            {%- endif -%}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p class="de-texte-fr" style="margin:.7rem 0 0;font-size:.76rem">
+      Estimation indicative : elle additionne les durées vérifiées ci-dessus. Le rendez-vous dépend de la file
+      d'attente réelle de l'ambassade — vérifiez la page officielle avant de fixer une date avec une famille.
+    </p>
+  </div>
+</section>
+
+{# ===================== CHIFFRES ===================== #}
+<section>
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Les chiffres qui comptent</h2>
+    <span class="text-sm">vérifiés le {{ maj_affichee }}</span>
+  </div>
+  <div class="de-grille">
+    {% for c in chiffres %}
+    <article class="de-bloc de-compteur" style="min-width:0">
+      <p class="de-compteur-valeur">{{ c.valeur }}</p>
+      <p class="de-compteur-libelle">{{ c.libelle }}</p>
+      <p class="de-texte-fr" style="margin:0;font-size:.78rem">{{ c.detail }}</p>
+      <p class="de-source">{{ c.source }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ===================== DÉMARCHES ===================== #}
+<section id="demarches" style="scroll-margin-top:1rem">
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Les 8 étapes d'un départ au-pair</h2>
+    <span class="text-sm">{{ demarches|length }} démarches</span>
+  </div>
+
+  <div class="de-accordeons">
+    {% for d in demarches %}
+    <details class="de-bloc de-accordeon" {% if loop.first %}open{% endif %}>
+      <summary class="de-accordeon-tete">
+        <span class="de-accordeon-num">{{ '%02d'|format(loop.index) }}</span>
+        <span class="de-accordeon-titres">
+          <span class="de-accordeon-titre">{{ d.titre }}</span>
+          <span class="de-accordeon-resume">{{ d.resume }}</span>
+        </span>
+        <span class="de-accordeon-fleche" aria-hidden="true">▾</span>
+      </summary>
+      <div class="de-accordeon-corps">
+        <p class="de-texte-fr">{{ d.pourquoi }}</p>
+        <ol class="de-puces de-puces--num">
+          {% for e in d.etapes %}<li>{{ e }}</li>{% endfor %}
+        </ol>
+        <div class="de-attention">
+          <span class="de-attention-ic" aria-hidden="true">⚠️</span>
+          <ul class="de-puces" style="margin:0 0 0 1.1rem">
+            {% for a in d.a_savoir %}<li>{{ a }}</li>{% endfor %}
+          </ul>
+        </div>
+        <p class="de-source">Source : {{ d.sources|join(' · ') }}</p>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+{# ===================== LE DOSSIER, PIÈCE PAR PIÈCE ===================== #}
+<section id="dossier" style="scroll-margin-top:1rem">
+  <div class="de-bloc de-dossier">
+    <div class="de-bloc-titre">
+      <span aria-hidden="true">🗂️</span> Le dossier de visa, pièce par pièce
+      <span class="de-compte">{{ pieces|length }} pièces</span>
+    </div>
+    <p class="de-texte-fr" style="margin:-.2rem 0 .9rem">
+      À cocher au fur et à mesure. Tout est remis en original, dans cet ordre, sans agrafe.
+      Tout document qui n'est ni allemand, ni anglais, ni français doit être traduit en allemand.
+    </p>
+
+    {# Build 1.042.4 : la progression du dossier était calculée mais jamais
+       montrée. Elle s'affiche maintenant, et reste juste après une réouverture
+       de l'onglet (les cases sont mémorisées par le navigateur). #}
+    <div class="de-dossier-suivi" role="status" aria-live="polite">
+      <span class="de-dossier-suivi-titre">Mon dossier de visa</span>
+      <span class="de-dossier-suivi-compte" id="de-check-compte">0 / {{ pieces|length }} pièces prêtes</span>
+      <div class="de-dossier-suivi-barre" aria-hidden="true"><span id="de-check-barre-fill" style="width:0%"></span></div>
+      <button type="button" class="de-dossier-suivi-reset" data-de-check-reset>
+        Remettre à zéro
+      </button>
+    </div>
+    <ul class="de-checklist" data-de-checklist="dossier-visa">
+      {% for p in pieces %}
+      <li>
+        <label class="de-check">
+          <input type="checkbox" value="{{ p.cle }}">
+          <span class="de-check-case" aria-hidden="true"></span>
+          <span class="de-check-texte"><strong>{{ p.nom }}</strong><br>
+            <span class="de-check-detail">{{ p.detail }}</span></span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="row-between" style="margin-top:.8rem">
+      <span class="text-sm" id="de-check-compte">0 / {{ pieces|length }} pièces prêtes</span>
+      <button type="button" class="de-btn de-btn--sm de-btn--fantome" data-de-check-reset>
+        Réinitialiser la liste
+      </button>
+    </div>
+  </div>
+</section>
+
+{# ===================== CALENDRIER ===================== #}
+{# ===================== RÉTROPLANNING ===================== #}
+<section>
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Le rétroplanning, du plus lointain au plus proche</h2>
+  </div>
+  <div class="de-grille">
+    {% for p in plan %}
+    <article class="de-bloc" style="min-width:0">
+      <p class="de-kicker" style="margin:0 0 .2rem">{{ p.quand }}</p>
+      <h3 style="margin:0 0 .3rem;font-size:.9rem">{{ p.titre }}</h3>
+      <p class="de-texte-fr" style="margin:0;font-size:.82rem">{{ p.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ===================== LETTRES ===================== #}
+<section>
+  <div class="de-bloc">
+    <div class="de-bloc-titre"><span aria-hidden="true">✉️</span> Lettre de motivation : trame à personnaliser</div>
+    <p class="de-texte-fr" style="margin:-.2rem 0 .9rem">
+      L'ambassade demande une lettre en allemand, français ou anglais. Cette trame se remplit avec vos mots :
+      elle n'est pas à recopier telle quelle.
+    </p>
+    <div class="de-deux-colonnes">
+      <div class="de-lettre">
+        <p class="de-kicker" style="margin:0 0 .4rem">Deutsch</p>
+        {% for ligne in lettre_de %}<p class="de-lettre-ligne{{ ' de-lettre-trou' if '{' in ligne }}">{{ ligne }}</p>{% endfor %}
+      </div>
+      <div class="de-lettre">
+        <p class="de-kicker" style="margin:0 0 .4rem">Français</p>
+        {% for ligne in lettre_fr %}<p class="de-lettre-ligne{{ ' de-lettre-trou' if '{' in ligne }}">{{ ligne }}</p>{% endfor %}
+      </div>
+    </div>
+    <p class="de-source">Trame rédigée pour Aupairworld MADA — adaptez à votre situation, ne copiez pas un texte trouvé en ligne.</p>
+  </div>
+</section>
+
+{# ===================== QUESTIONS D'ENTRETIEN ===================== #}
+<section>
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Les questions posées à l'entretien</h2>
+    <a class="text-sm" href="{{ url_for('allemagne.lecon', cle='aup-07') }}">Réviser les modules →</a>
+  </div>
+  <div class="de-accordeons">
+    {% for q in questions %}
+    <details class="de-bloc de-accordeon">
+      <summary class="de-accordeon-tete">
+        <span class="de-accordeon-num">?</span>
+        <span class="de-accordeon-titres">
+          <span class="de-accordeon-titre">{{ q.question }}</span>
+        </span>
+        <span class="de-accordeon-fleche" aria-hidden="true">▾</span>
+      </summary>
+      <div class="de-accordeon-corps">
+        <p class="de-texte-fr">{{ q.aide }}</p>
+        <p class="de-ex-de" style="margin:0">{{ q.exemple }}</p>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+{# ===================== SOURCES ===================== #}
+<section>
+  <div class="de-bloc de-sources">
+    <div class="de-bloc-titre"><span aria-hidden="true">🔗</span> Sources officielles</div>
+    <p class="de-texte-fr" style="margin:-.2rem 0 .9rem">
+      Chiffres et règles ci-dessus ont été relus le {{ maj_affichee }}. Ces pages officielles restent la référence :
+      une règle peut changer, un délai aussi.
+    </p>
+    <ul class="de-puces" style="margin-left:1.1rem">
+      {% for s in sources %}
+      <li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer"><strong>{{ s.nom }}</strong></a><br>
+        <span class="de-texte-fr" style="font-size:.8rem">{{ s.detail }}</span></li>
+      {% endfor %}
+    </ul>
+    <p class="de-source" style="margin-top:.9rem">
+      Aupairworld MADA accompagne les démarches mais ne les remplace pas : c'est vous qui déposez le dossier,
+      et c'est l'ambassade qui décide.
+    </p>
+  </div>
+</section>
+
+{# ===================== POURSUIVRE ===================== #}
+<section class="de-bloc" style="border-color:rgba(243,196,69,.55)">
+  <div class="de-bloc-titre"><span aria-hidden="true">🇩🇪</span> Et pendant l'attente, ton allemand avance</div>
+  <p class="de-texte-fr" style="margin:0 0 .9rem">
+    L'entretien de visa se fait en allemand. Chaque module terminé te rapproche du niveau A1 demandé — et du
+    jour où tu pourras répondre sans traduire dans ta tête.
+  </p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--or" href="{{ url_for('allemagne.dashboard') }}">{{ icon('play', 16) }} Continuer mon parcours</a>
+    <a class="de-btn" href="{{ url_for('allemagne.aupair') }}">Le parcours Au Pair</a>
+    <a class="de-btn de-btn--fantome" href="{{ url_for('allemagne.phrases') }}">Phrases d'entretien</a>
+  </div>
+</section>
+
+{% endblock %}

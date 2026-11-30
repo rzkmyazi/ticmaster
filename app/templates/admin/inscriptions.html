@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Demandes d'inscription — Allemagne{% endblock %}
+{% block page_title %}Demandes d'inscription 🇩🇪{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">
+  {{ stats.en_attente }} en attente · {{ stats.approuvees }} approuvée{{ accord(stats.approuvees) }}
+  · {{ stats.refusees }} refusée{{ accord(stats.refusees) }}
+  — chaque approbation crée le compte, rien d'autre ne le fait.
+</p>
+{% endblock %}
+
+{% block content %}
+<div class="alert alert-info mb-2">
+  {{ icon('shield') }}
+  <div>
+    <strong>Aucun compte n'existe avant votre clic.</strong>
+    <span style="display:block">
+      Le visiteur dépose un dossier ; vous seuls le transformez en compte élève
+      Deutsch. Un refus porte un motif écrit : la personne a le droit de le lire.
+      Chaque décision est inscrite au journal d'audit avec votre nom.
+    </span>
+  </div>
+</div>
+
+<div class="stats-grid mb-2">
+  <div class="stat">
+    <span class="stat-label">En attente</span>
+    <div class="stat-value">{{ stats.en_attente }}</div>
+    <div class="stat-foot">à lire et trancher</div>
+    {{ icon('hourglass', 'stat-icon') }}
+  </div>
+  <div class="stat stat--green">
+    <span class="stat-label">Approuvées</span>
+    <div class="stat-value">{{ stats.approuvees }}</div>
+    <div class="stat-foot">compte{{ accord(stats.approuvees) }} Deutsch créé{{ accord(stats.approuvees) }}</div>
+    {{ icon('check-circle', 'stat-icon') }}
+  </div>
+  <div class="stat">
+    <span class="stat-label">Refusées</span>
+    <div class="stat-value">{{ stats.refusees }}</div>
+    <div class="stat-foot">avec motif écrit</div>
+    {{ icon('x', 'stat-icon') }}
+  </div>
+  <div class="stat">
+    <span class="stat-label">Total déposé</span>
+    <div class="stat-value">{{ stats.total }}</div>
+    <div class="stat-foot">depuis l'ouverture du formulaire</div>
+    {{ icon('inbox', 'stat-icon') }}
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-head" style="flex-wrap:wrap;gap:.5rem">
+    <h2 class="card-title">{{ icon('filter') }} Filtrer</h2>
+    <div class="row" style="gap:.35rem;flex-wrap:wrap">
+      {% for cle, texte in [('en_attente', 'En attente'), ('approuvee', 'Approuvées'),
+                            ('refusee', 'Refusées'), ('toutes', 'Toutes')] %}
+        <a class="btn btn--sm {{ 'btn--primary' if statut == cle else 'btn--ghost' }}"
+           href="{{ url_for('admin.inscriptions_allemagne', statut=cle) }}">{{ texte }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if demandes %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Référence</th><th>Personne</th><th>Projet</th><th>Niveau</th>
+          <th>Départ</th><th>Déposé</th><th>Statut</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in demandes %}
+        <tr>
+          <td><code>{{ d.reference }}</code></td>
+          <td>
+            <strong>{{ d.nom_affichage }}</strong>
+            {% if d.pseudo %}<span class="text-xs" style="color:var(--muted,#6b7280)">· {{ d.pseudo }}</span>
+            {% elif d.statut == 'en_attente' %}<span class="badge badge--warn" style="font-size:.65rem">identité à compléter</span>{% endif %}
+            <div class="text-xs text-muted">{{ d.ville }}{% if d.pays %}, {{ d.pays }}{% endif %}
+              · {{ d.age }} ans</div>
+          </td>
+          <td class="text-sm">{{ libelle_choix('objectif', d.objectif) if libelle_choix else d.objectif }}</td>
+          <td><span class="badge">{{ (d.niveau_allemand or '—')|upper }}</span></td>
+          <td class="text-sm">{{ d.date_depart or '—' }}</td>
+          <td class="text-xs">{{ d.cree_le.strftime('%d/%m %H:%M') if d.cree_le else '—' }}</td>
+          <td>
+            {% if d.statut == 'en_attente' %}<span class="badge badge--warn">En attente</span>
+            {% elif d.statut == 'approuvee' %}<span class="badge badge--ok">Approuvée</span>
+            {% elif d.statut == 'refusee' %}<span class="badge badge--danger">Refusée</span>
+            {% else %}<span class="badge">{{ d.statut_label }}</span>{% endif %}
+          </td>
+          <td>
+            <a class="btn btn--ghost btn--sm"
+               href="{{ url_for('admin.inscription_detail', demande_id=d.id) }}">
+              {{ icon('eye', 14) }} Lire</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">
+    {{ icon('inbox') }}
+    {% if statut == 'en_attente' %}
+      Aucune demande en attente. Les dossiers déposés depuis
+      <code>/inscription</code> apparaîtront ici.
+    {% else %}
+      Aucune demande dans ce filtre.
+    {% endif %}
+  </p>
+  {% endif %}
+</section>
+{% endblock %}

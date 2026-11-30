@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Restaurer une sauvegarde{% endblock %}
+{% block page_title %}Restaurer une sauvegarde{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Remplacer le contenu de la base par un fichier <span class="mono">.json.gz</span></p>{% endblock %}
+
+{% block content %}
+<div class="alert alert-danger mb-2" role="alert">
+  {{ icon('alert-triangle') }}
+  <div>
+    <strong>Opération irréversible sans la copie de secours.</strong>
+    <span style="display:block">
+      Le contenu actuel de la base (comptes, cours, notes, messages, publications,
+      emploi du temps) sera <strong>remplacé</strong> par celui de la sauvegarde.
+      Une copie automatique de l'état actuel est prise <strong>juste avant</strong> :
+      elle reste téléchargeable ci-dessous.
+    </span>
+  </div>
+</div>
+
+{% if erreur %}
+<div class="alert alert-danger mb-2" role="alert">
+  {{ icon('ban') }}<div><strong>Restauration annulée.</strong> {{ erreur }}</div>
+</div>
+{% endif %}
+
+<div class="grid grid-2" style="align-items:start">
+  <section class="card">
+    <div class="card-head"><h2 class="card-title">{{ icon('shield') }} Confirmation</h2></div>
+    <div class="card-body">
+      <form method="post" action="{{ url_for('admin.backup_restore') }}" enctype="multipart/form-data" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="field">
+          <span class="field-label">Fichier de sauvegarde <span class="mono">.json.gz</span></span>
+          <input class="input" type="file" name="sauvegarde" accept=".gz,.json.gz,application/gzip" required>
+          <span class="field-hint">Sauvegarde complète téléchargée depuis « Sauvegardes ». Taille maximale : {{ max_mo }} Mo.</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Votre mot de passe</span>
+          <input class="input" type="password" name="password" autocomplete="current-password" required>
+          <span class="field-hint">Ressaisi à l'instant : une session laissée ouverte ne suffit pas.</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Recopiez <span class="mono">{{ phrase }}</span></span>
+          <input class="input mono" type="text" name="confirmation" placeholder="{{ phrase }}"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        </label>
+
+        <button class="btn btn-danger" type="submit">
+          {{ icon('database') }} Remplacer le contenu de la base
+        </button>
+        <a class="btn btn-outline" href="{{ url_for('admin.backups') }}">{{ icon('arrow-left') }} Annuler</a>
+      </form>
+    </div>
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('database') }} Contenu actuel</h2></div>
+      <div class="card-body">
+        <p class="text-sm"><strong>{{ total_actuel }}</strong> lignes dans <strong>{{ actuel|length }}</strong> tables.</p>
+        <ul class="text-sm" style="margin:.4rem 0 0 1.1rem;color:var(--text-soft);line-height:1.8">
+          <li><strong>{{ actuel.users or 0 }}</strong> compte{{ accord(actuel.users or 0) }}</li>
+          <li><strong>{{ actuel.modules or 0 }}</strong> cours · <strong>{{ actuel.lessons or 0 }}</strong> leçons · <strong>{{ actuel.exercises or 0 }}</strong> exercices</li>
+          <li><strong>{{ actuel.schedule_slots or 0 }}</strong> créneau{{ accord(actuel.schedule_slots or 0) }} d'emploi du temps</li>
+          <li><strong>{{ actuel.posts or 0 }}</strong> publication{{ accord(actuel.posts or 0) }} · <strong>{{ actuel.messages or 0 }}</strong> message{{ accord(actuel.messages or 0) }}</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('clock') }} Copies sur le disque</h2></div>
+      <div class="card-body">
+        {% if sauvegardes %}
+        <ul class="text-sm" style="margin-left:1.1rem;line-height:1.9">
+          {% for f in sauvegardes %}
+          <li>
+            <a class="mono" href="{{ url_for('admin.backup_restore_file', nom=f.nom) }}">{{ f.nom }}</a>
+            <span class="text-xs text-muted">— {{ human_size(f.octets) }}, {{ f.quand }} UTC</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-sm text-muted">Aucune copie locale pour l'instant. Elle apparaîtra ici après la première restauration.</p>
+        {% endif %}
+        <p class="text-xs text-muted mt-2">
+          Sur un hébergeur sans disque persistant (Render), ces copies sont effacées au
+          redéploiement : gardez toujours un exemplaire téléchargé sur votre ordinateur.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('info') }} Ce qui est vérifié avant d'écrire</h2></div>
+      <div class="card-body">
+        <ol class="text-sm" style="margin-left:1.1rem;color:var(--text-soft);line-height:1.8">
+          <li>Archive gzip valide et JSON lisible ;</li>
+          <li>format de sauvegarde reconnu par cette version ;</li>
+          <li>aucune table inconnue ;</li>
+          <li>au moins un compte (sinon on se retrouverait enfermé dehors) ;</li>
+          <li>copie de l'état actuel prise automatiquement ;</li>
+          <li>retour arrière automatique si la restauration échoue ;</li>
+          <li>identifiants PostgreSQL recalés après restauration ;</li>
+          <li>opération inscrite au journal d'audit et sessions fermées.</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

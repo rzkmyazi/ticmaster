@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+
+{% block title %}Niveaux des élèves{% endblock %}
+{% block page_title %}Niveaux des élèves{% endblock %}
+{% block page_subtitle %}<p class="page-sub">De la 6ème à la Terminale — le niveau décide des cours visibles</p>{% endblock %}
+
+{% block content %}
+<div class="card mb-2">
+  <div class="card-body text-sm" style="display:flex;gap:.55rem;align-items:flex-start">
+    <span style="color:var(--accent)">{{ icon('award', 18) }}</span>
+    <span>
+      <strong>Chaque élève a un niveau, et chaque cours aussi.</strong>
+      Un élève ne voit et n'ouvre que les cours <strong>de son niveau</strong>, plus ceux ouverts à
+      <strong>tous les niveaux</strong>. C'est vous (super administrateur ou administrateur) qui
+      renseignez ce niveau, ici ou sur la fiche de l'élève.
+    </span>
+  </div>
+</div>
+
+<div class="stats-grid mb-2">
+  <div class="stat"><span class="stat-label">Élèves</span><div class="stat-value">{{ total_eleves }}</div>
+    <div class="stat-foot">comptes élèves</div>{{ icon('users', 'stat-icon') }}</div>
+  <div class="stat {{ 'stat--red' if sans_niveau else 'stat--green' }}">
+    <span class="stat-label">Sans niveau</span><div class="stat-value">{{ sans_niveau }}</div>
+    <div class="stat-foot">{% if sans_niveau %}à renseigner{% else %}tous renseignés{% endif %}</div>
+    {{ icon('alert-triangle' if sans_niveau else 'check-circle', 'stat-icon') }}</div>
+  <div class="stat"><span class="stat-label">Cours tous niveaux</span>
+    <div class="stat-value">{{ cours_ouverts_a_tous }}</div>
+    <div class="stat-foot">visibles par chacun</div>{{ icon('book', 'stat-icon') }}</div>
+</div>
+
+<section class="card mb-2">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('layers') }} Répartition par niveau</h2>
+  </div>
+  <div class="card-body">
+    <div class="level-chips">
+      <a class="level-chip {{ 'is-active' if not niveau_filtre and not q }}"
+         href="{{ url_for('admin.levels') }}">
+        <strong>Tous</strong><span>{{ total_eleves }} élève{{ accord(total_eleves) }}</span>
+      </a>
+      {% for niveau in niveaux %}
+      <a class="level-chip {{ 'is-active' if niveau_filtre == niveau }}"
+         href="{{ url_for('admin.levels', niveau=niveau) }}">
+        <strong>{{ niveau }}</strong>
+        <span>{{ repartition.get(niveau, 0) }} élève{{ accord(repartition.get(niveau, 0)) }} · {{ cours_par_niveau.get(niveau, 0) }} cours</span>
+      </a>
+      {% endfor %}
+      <a class="level-chip level-chip--warn {{ 'is-active' if niveau_filtre == 'sans' }}"
+         href="{{ url_for('admin.levels', niveau='sans') }}">
+        <strong>Sans niveau</strong><span>{{ sans_niveau }} à renseigner</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('users') }} Élèves
+      <span class="text-xs text-muted">({{ eleves|length }})</span></h2>
+    <form method="get" class="row" style="gap:.4rem">
+      {% if niveau_filtre %}<input type="hidden" name="niveau" value="{{ niveau_filtre }}">{% endif %}
+      <div class="quick-search">
+        {{ icon('search') }}
+        <label class="sr-only" for="q">Rechercher</label>
+        <input id="q" type="search" name="q" value="{{ q }}" placeholder="Un élève…">
+      </div>
+      <button class="btn btn-sm btn-outline" type="submit">Chercher</button>
+    </form>
+  </div>
+  <div class="card-body">
+    {% if eleves %}
+    <form method="post" action="{{ url_for('admin.levels_assign') }}" id="form-niveaux">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="retour_niveau" value="{{ niveau_filtre }}">
+
+      <div class="level-assign-bar">
+        <label class="row text-sm" style="gap:.4rem;align-items:center">
+          <input type="checkbox" data-check-all>
+          <span>Tout sélectionner</span>
+        </label>
+        <div class="row" style="gap:.4rem;flex-wrap:wrap">
+          <label class="sr-only" for="level">Niveau à affecter</label>
+          <select id="level" name="level" required>
+            <option value="">— Choisir un niveau —</option>
+            {% for niveau in niveaux %}
+            <option value="{{ niveau }}">{{ niveau }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-primary btn-sm" type="submit">
+            {{ icon('check') }} Affecter le niveau
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data data--cards">
+          <thead><tr><th></th><th>Élève</th><th>Niveau actuel</th><th class="col-opt">Classe</th><th></th></tr></thead>
+          <tbody>
+            {% for eleve in eleves %}
+            <tr>
+              <td data-label="Choisir">
+                <input type="checkbox" name="user_ids" value="{{ eleve.id }}"
+                       aria-label="Sélectionner {{ eleve.display_name }}">
+              </td>
+              <td data-label="Élève">
+                <div class="cell-user">
+                  {{ avatar(eleve, 'xs', eleve.is_online()) }}
+                  <div>
+                    <strong>{{ eleve.full_name or eleve.username }}</strong>
+                    <small class="text-muted">@{{ eleve.username }}</small>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Niveau actuel">
+                {% set cle = normalize_level(eleve.study_level) %}
+                {% if cle %}
+                <span class="badge badge-brand">{{ cle }}</span>
+                {% if eleve.study_level != cle %}<span class="text-xs text-muted">({{ eleve.study_level }})</span>{% endif %}
+                {% elif eleve.study_level %}
+                <span class="badge badge-warning">{{ eleve.study_level }}</span>
+                <span class="text-xs text-muted">ancien niveau</span>
+                {% else %}
+                <span class="badge badge-warning">Sans niveau</span>
+                {% endif %}
+              </td>
+              <td class="text-xs text-muted col-opt" data-label="Classe">{{ eleve.class_label or '—' }}</td>
+              <td class="row-actions">
+                <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.user_detail', user_id=eleve.id) }}">Fiche</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="level-assign-bar level-assign-bar--bas">
+        <span class="text-xs text-muted">Cochez un ou plusieurs élèves, choisissez le niveau, validez.</span>
+        <div class="row" style="gap:.4rem;flex-wrap:wrap">
+          <label class="sr-only" for="level-bas">Niveau à affecter</label>
+          <select id="level-bas" data-mirror="level" aria-label="Niveau à affecter (bas de page)">
+            <option value="">— Choisir un niveau —</option>
+            {% for niveau in niveaux %}
+            <option value="{{ niveau }}">{{ niveau }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-primary btn-sm" type="submit">{{ icon('check') }} Affecter</button>
+        </div>
+      </div>
+    </form>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">{{ icon('users') }}</div>
+      <h3>Aucun élève dans cette vue</h3>
+      <p>{% if niveau_filtre == 'sans' %}Tous les élèves ont un niveau : parfait.{% else %}Changez de filtre ou créez un compte élève.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,224 @@
+/* ==========================================================================
+   TIC MASTER — ÉVÉNEMENTS VISUELS · couche commune (V3.6 build 1.005.4)
+   Aupairworld MADA
+
+   Ce fichier n'est chargé QUE lorsqu'un univers visuel est actif. Il contient
+   le bandeau événementiel, l'image de fond téléversée et les quelques
+   corrections que les palettes seules ne suffisent pas à couvrir.
+   ========================================================================== */
+
+/* ---------- 1. Image de fond (commune ou propre à un thème) ---------- */
+/* `body::after` passe SOUS l'ambiance (`body::before`) : la photo reste
+   discrète, les dégradés du thème gardent la main. */
+html[data-event] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--evt-bg, none);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: var(--evt-bg-opacity, .26);
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+
+/* ---------- 2. Couche décorative (étoiles, neige, néons…) ---------- */
+.evt-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.evt-layer::before,
+.evt-layer::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+}
+
+/* ---------- 3. Bandeau événementiel ---------- */
+.event-banner {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0 0 1rem;
+  padding: .55rem .9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--grad-soft), var(--surface);
+  box-shadow: 0 12px 30px -22px var(--glow);
+  font-size: .82rem;
+  line-height: 1.35;
+  position: relative;
+  overflow: hidden;
+  animation: evt-banner-in .45s var(--ease) both;
+}
+@keyframes evt-banner-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.event-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--grad);
+  box-shadow: 0 0 14px var(--glow);
+}
+.event-banner-emoji {
+  font-size: 1.05rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px var(--glow));
+}
+.event-banner-text { min-width: 0; }
+.event-banner-title {
+  display: block;
+  font-weight: 750;
+  letter-spacing: .02em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.event-banner-sub {
+  display: block;
+  color: var(--text-2);
+  font-size: .76rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.event-banner-link {
+  margin-left: auto;
+  flex: none;
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.event-banner-link:hover { color: var(--accent-2); }
+
+@media (max-width: 640px) {
+  .event-banner { padding: .5rem .7rem; gap: .5rem; margin-bottom: .8rem; }
+  .event-banner-title { font-size: .78rem; }
+  .event-banner-sub { display: none; }
+  .event-banner-link { font-size: .7rem; }
+}
+
+/* Conteneur du bandeau sur les pages publiques (accueil, connexion, à-propos). */
+.public-wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3.4vw, 2rem) clamp(1rem, 4vw, 3rem) 0;
+}
+.public-wrap .event-banner { margin-bottom: 0; }
+
+/* ---------- 4. Corrections transverses ---------- */
+/* La préférence clair/sombre ne doit jamais contredire l'univers actif :
+   ces règles ont une spécificité supérieure à `[data-theme="light"] …`. */
+html[data-event] .btn-primary { color: var(--on-accent, #04101f); }
+html[data-event] .brand-by { color: var(--brand-by, var(--accent)); text-shadow: 0 0 16px var(--glow); }
+html[data-event] .brand-name span { color: var(--accent); }
+html[data-event] .badge--active { color: #6ee7b7; background: rgba(52, 211, 153, .12); border-color: rgba(52, 211, 153, .3); }
+html[data-event] .badge--suspended { color: #fcd34d; background: rgba(251, 191, 36, .12); border-color: rgba(251, 191, 36, .3); }
+html[data-event] .badge--disabled { color: #fca5a5; background: rgba(248, 113, 113, .12); border-color: rgba(248, 113, 113, .3); }
+html[data-event] .btn-danger { color: #fca5a5; }
+html[data-event] .btn-success { color: #6ee7b7; }
+html[data-event] .btn-warning { color: #fcd34d; }
+html[data-event] .alert-danger { color: #fecaca; }
+html[data-event] .alert-success { color: #bbf7d0; }
+html[data-event] .alert-info { color: #bae6fd; }
+html[data-event] .alert-warning { color: #fde68a; }
+
+/* Le bandeau ne doit pas apparaître à l'impression (bulletins, listes). */
+@media print {
+  .event-banner, .evt-layer, html[data-event] body::after { display: none !important; }
+}
+
+/* Le fondateur peut couper les animations d'un thème depuis son interface. */
+html[data-evt-motion="off"] .evt-layer::before,
+html[data-evt-motion="off"] .evt-layer::after,
+html[data-evt-motion="off"] .topbar::after,
+html[data-evt-motion="off"] .brand-name span,
+html[data-evt-motion="off"] .btn-primary::after { animation: none !important; }
+
+/* ---------- 5. Respect de « réduire les animations » ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .event-banner { animation: none; }
+  html[data-event] .evt-layer::before,
+  html[data-event] .evt-layer::after,
+  html[data-event] .topbar::after,
+  html[data-event] .card::before { animation: none !important; }
+}
+
+/* ==========================================================================
+   8 bis. SURFACES HISTORIQUES ENCORE PEINTES EN DUR
+   Quelques blocs de `app.css` (page de connexion, panneau d'accueil public,
+   dialogues) portent des dégradés « bleu nuit » antérieurs aux jetons. Ils
+   restaient visibles sous un univers actif : on les rebranche sur les jetons
+   du thème, uniquement quand un événement est en cours (design d'origine
+   strictement préservé autrement).
+   ========================================================================== */
+html[data-event] .auth-wrap--center,
+html[data-event] .auth-visual {
+  background: var(--ambient);
+}
+html[data-event] .auth-visual::after {
+  opacity: .35;
+}
+html[data-event] .auth-hero-text,
+html[data-event] .auth-point,
+html[data-event] .auth-quote {
+  color: var(--text-2);
+}
+html[data-event] .auth-point .ic,
+html[data-event] .auth-quote {
+  color: var(--accent);
+}
+html[data-event] .auth-quote {
+  border-left-color: var(--accent);
+}
+html[data-event] .orb {
+  background: radial-gradient(circle at 35% 30%, var(--accent-soft), transparent 70%);
+  border-color: var(--line-strong);
+  box-shadow: inset 0 0 70px var(--accent-soft), 0 30px 80px -30px var(--glow);
+}
+html[data-event] .orb::before,
+html[data-event] .orb::after {
+  border-color: var(--line-strong);
+}
+html[data-event] .login-card {
+  background: linear-gradient(150deg, var(--surface-solid), var(--bg));
+  box-shadow: var(--shadow-lg);
+}
+html[data-event] .login-card::before {
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+}
+html[data-event] .login-card-glow {
+  background: radial-gradient(60% 60% at 50% 0%, var(--glow), transparent 70%);
+}
+html[data-event] .login-card input[type="text"]:focus,
+html[data-event] .login-card input[type="password"]:focus {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+html[data-event] .confirm-dialog,
+html[data-event] .cmdk-dialog {
+  background: linear-gradient(150deg, var(--surface-solid), var(--bg));
+  box-shadow: var(--shadow-lg);
+}
+html[data-event] .cmdk-dialog {
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--line-strong) inset;
+}
+html[data-event] .msg.is-mine .bubble {
+  background: linear-gradient(135deg, var(--accent-soft), transparent 85%);
+  border-color: var(--line-strong);
+}
+html[data-event] .bulletin-head {
+  background: linear-gradient(135deg, var(--accent-soft), transparent 65%);
+}

@@ -1,0 +1,20 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Leçon verrouillée · Deutsch{% endblock %}
+{% block page_title %}Leçon encore verrouillée{% endblock %}
+
+{% block de_contenu %}
+<section class="de-hero">
+  <div class="de-etat" style="border-style:solid;border-color:rgba(217,131,36,.45)">
+    <span class="de-etat-ic" aria-hidden="true">🔒</span>
+    <strong>{{ contenu.titre }}</strong>
+    <span>Cette leçon s'ouvre quand tu as terminé la précédente. La progression est calculée
+      par le serveur : elle ne peut pas être contournée depuis la page.</span>
+    <div class="de-hero-actions" style="justify-content:center">
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.mes_cours') }}">Voir mes cours</a>
+      <a class="de-btn" href="{{ url_for('allemagne.progression') }}">Ma progression</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

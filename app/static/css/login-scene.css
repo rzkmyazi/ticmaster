@@ -1,0 +1,405 @@
+/* =====================================================================
+   29. Connexion — scène pleine image (build 1.024.0)
+   ---------------------------------------------------------------------
+   L'affiche fournie est l'arrière-plan officiel de /auth/connexion.
+   Les contrôles sont de VRAIS éléments HTML posés en pourcentage de
+   l'image : ils tombent exactement sur les pastilles dessinées (qui sont
+   recouvertes, jamais dupliquées). Aucune image n'est déformée :
+   le cadre conserve strictement le rapport de l'affiche.
+
+   Principe de dimensionnement
+   ---------------------------
+   --r        rapport largeur/hauteur de l'affiche affichée
+   --h        hauteur du cadre = clamp(100vh, 100vw/--r, --cap)
+              → couvre l'écran, mais ne dépasse jamais --cap, valeur qui
+                garantit que la carte dessinée tient entièrement en hauteur
+   --card-c   position verticale du centre de la carte (fraction de l'image)
+              → sert à recadrer proprement quand le cadre est plus grand
+                que la fenêtre (grand écran large, tablette…)
+   ===================================================================== */
+
+.login-page { overflow: hidden; }
+.login-page .public-header,
+.login-page .public-footer { display: none; }
+.login-page .public-main { padding: 0; }
+.login-page .public-wrap { display: none; }
+html:has(.login-page) { overflow: hidden; }
+
+/* ---------- 29.1 Le décor ---------- */
+.login-scene {
+  --r: 1.29032;      /* affiche PC 3840 × 2976 */
+  --cap: 149vh;      /* 0,96 / 0,6425 : la carte reste visible en entier */
+  --card-c: .522;    /* centre vertical de la carte dans l'image */
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background:
+    radial-gradient(120% 100% at 16% 6%, rgba(41, 121, 255, .55) 0%, transparent 58%),
+    radial-gradient(90% 80% at 84% 94%, rgba(10, 74, 145, .6) 0%, transparent 62%),
+    linear-gradient(165deg, #04122f 0%, #0a2b62 46%, #051a38 100%);
+}
+
+.login-frame {
+  --h: clamp(100vh, calc(100vw / var(--r)), var(--cap));
+  --fw: calc(var(--h) * var(--r));
+  position: absolute; right: 0;
+  top: clamp(calc(100vh - var(--h)), calc(50vh - var(--card-c) * var(--h)), 0px);
+  width: var(--fw);
+  height: var(--h);
+}
+
+.login-scene-img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  user-select: none; -webkit-user-drag: none;
+}
+
+/* ---------- 29.2 Calques de champs (en % de l'image) ---------- */
+.login-fields { position: absolute; inset: 0; }
+
+.lf { position: absolute; display: grid; align-items: center; }
+
+/* affiche PC : la carte occupe x 2492→3808, les pastilles 2561→3729 */
+.lf-id    { left: 66.693%; top: 44.892%; width: 30.417%; height: 5.645%; }
+.lf-pw    { left: 66.693%; top: 52.554%; width: 30.417%; height: 5.645%; }
+.lf-opt   { left: 66.693%; top: 58.800%; width: 30.417%; height: 6.400%; }
+.lf-go    { left: 67.550%; top: 65.250%; width: 29.250%; height: 7.250%; }
+.lf-note  { left: 66.693%; top: 75.000%; width: 30.417%; height: 5.600%;
+            display: grid; justify-items: center; align-content: center; }
+
+/* ---------- 29.3 Pastilles de saisie ---------- */
+.lf-box {
+  --ic: clamp(15px, calc(var(--h) * .0155), 27px);
+  position: relative; display: flex; align-items: center;
+  width: 100%; height: 100%; min-height: 44px;
+  filter: drop-shadow(0 6px 14px rgba(11, 44, 138, .16));
+}
+
+.lf-ic {
+  position: absolute; left: calc(var(--ic) * .78); z-index: 2;
+  display: grid; place-items: center; width: var(--ic); height: var(--ic);
+  color: #1a3fb0; pointer-events: none;
+}
+.lf-ic svg { width: 100%; height: 100%; }
+
+.lf-box input[type="text"],
+.lf-box input[type="password"],
+.lf-box input[type="email"] {
+  width: 100%; height: 100%; min-height: 44px;
+  margin: 0; padding: 0 calc(var(--ic, 18px) * 2.9) 0 calc(var(--ic, 18px) * 2.5);
+  font-size: clamp(13px, calc(var(--h) * .0150), 24px);
+  font-weight: 550; color: #0b2c8a;
+  background: #ffffff; border: 1.5px solid rgba(37, 99, 235, .22);
+  border-radius: 999px; box-shadow: inset 0 1px 2px rgba(11, 44, 138, .07);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.lf-box input::placeholder { color: #7d8db3; font-weight: 500; opacity: 1; }
+.lf-box input:hover { border-color: rgba(37, 99, 235, .38); }
+.lf-box input:focus {
+  outline: none; border-color: #22b8f0; background: #fff;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .5), 0 0 0 5px rgba(11, 44, 138, .18),
+              inset 0 1px 2px rgba(11, 44, 138, .06);
+}
+.lf-box input:focus-visible { outline: none; }
+.lf-box input[aria-invalid="true"] { border-color: #e05a6a; box-shadow: 0 0 0 3px rgba(224, 90, 106, .18); }
+
+/* bouton œil */
+.lf-eye {
+  position: absolute; right: calc(var(--ic, 18px) * .55); z-index: 2;
+  display: grid; place-items: center;
+  width: calc(var(--ic, 18px) * 1.9); height: calc(var(--ic, 18px) * 1.9);
+  padding: 0; border: 0; border-radius: 50%; background: transparent;
+  color: #1a3fb0; cursor: pointer; transition: background .15s ease, color .15s ease;
+}
+.lf-eye:hover { background: rgba(37, 99, 235, .1); }
+.lf-eye:focus-visible { outline: 2px solid #0b2c8a; outline-offset: 1px; }
+.lf-eye svg { width: var(--ic, 18px); height: var(--ic, 18px); }
+
+/* ---------- 29.4 Ligne des options ---------- */
+.lf-opt .login-options {
+  margin: 0; width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: .6em;
+  flex-wrap: nowrap;                 /* jamais deux lignes : la place est mesurée */
+  font-size: clamp(11px, calc(var(--h) * .0135), 20px);
+}
+.login-page .login-scene .lf-opt .remember,
+.lf-opt .remember {
+  min-height: 40px; gap: .5em; width: auto; flex: none;
+  font-size: inherit; color: #14307e; font-weight: 600; white-space: nowrap;
+}
+.lf-opt .remember-box {
+  width: 1.35em; height: 1.35em; border-radius: .42em;
+  border: 1.5px solid rgba(37, 99, 235, .5); background: #fff; color: transparent;
+}
+.lf-opt .remember input:checked + .remember-box {
+  background: linear-gradient(150deg, #2f6dff, #1a3fe0); border-color: transparent; color: #fff;
+}
+.lf-opt .remember input:focus-visible + .remember-box { box-shadow: 0 0 0 3px rgba(34, 211, 238, .4); }
+.login-page .login-scene .lf-opt .login-help,
+.lf-opt .login-help {
+  color: #1a4fd0; font-size: inherit; font-weight: 700; text-decoration: none;
+  white-space: nowrap; padding: .35em .1em; border-radius: 6px;
+}
+.lf-opt .login-help:hover { text-decoration: underline; }
+.lf-opt .login-help:focus-visible { outline: 2px solid #0b2c8a; outline-offset: 2px; }
+
+/* ---------- 29.5 Bouton « Se connecter » ---------- */
+.login-page .login-scene .lf-go .login-submit,
+.public-shell .login-scene .lf-go .login-submit,
+.public-shell .login-card--affiche .lf-go .login-submit,
+.public-shell .lf-go .login-submit,
+.lf-go .login-submit {
+  width: 100%; height: 100%; min-height: 46px; margin: 0;
+  display: flex; align-items: center; justify-content: center; gap: .55em;
+  font-size: clamp(13px, calc(var(--h) * .0140), 22px);
+  font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: #fff; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, #3a78ff 0%, #1a3fe0 55%, #1230c4 100%);
+  box-shadow:
+    0 0 0 2px rgba(34, 211, 238, .55),
+    0 0 22px rgba(34, 211, 238, .45),
+    0 16px 34px -12px rgba(20, 60, 220, .85),
+    inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  overflow: hidden;
+}
+.login-page .login-scene .lf-go .login-submit:hover,
+.lf-go .login-submit:hover {
+  transform: translateY(-1px); filter: saturate(1.1) brightness(1.04);
+  box-shadow:
+    0 0 0 2px rgba(94, 234, 255, .8),
+    0 0 34px rgba(34, 211, 238, .6),
+    0 20px 42px -12px rgba(20, 60, 220, .9),
+    inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.lf-go .login-submit:active { transform: translateY(1px) scale(.995); }
+.lf-go .login-submit:focus-visible { outline: 3px solid #0b2c8a; outline-offset: 3px; }
+.lf-go .login-submit[disabled] { cursor: progress; filter: saturate(.85) brightness(.96); }
+.lf-go .login-submit .login-submit-ic { display: grid; place-items: center; transition: transform .16s ease; }
+.lf-go .login-submit .login-submit-ic svg { width: 1.06em; height: 1.06em; }
+.lf-go .login-submit:hover .login-submit-ic { transform: translateX(3px); }
+.lf-go .login-submit.is-loading .login-submit-ic { visibility: hidden; }
+/* le bouton reste OPAQUE pendant l'envoi : sinon le dessin de l'affiche
+   réapparaîtrait au travers (opacité .6 héritée de la règle générale .btn) */
+.login-page .login-scene .lf-go .login-submit.is-loading,
+.lf-go .login-submit.is-loading { opacity: 1; }
+.lf-go .login-submit.is-loading .btn-label { opacity: 1; }
+/* l'indicateur tourne DEVANT le libellé, pas par-dessus :
+   celui de la feuille générale est centré et brouillerait le texte */
+.lf-go .login-submit.is-loading::after { display: none; }
+.lf-go .login-submit.is-loading .btn-label::before {
+  content: ""; display: inline-block; vertical-align: -.13em;
+  width: 1em; height: 1em; margin-right: .55em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+.lf-go .login-submit .btn-label { white-space: nowrap; }
+.lf-go .login-submit.is-loading { letter-spacing: .02em; text-transform: none; }
+
+/* éclat qui balaie le bouton, très discret */
+.lf-go .login-submit::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, .34) 50%, transparent 75%);
+  transform: translateX(-120%); animation: lf-sheen 5s ease-in-out infinite;
+}
+@keyframes lf-sheen { 0%, 64% { transform: translateX(-120%) } 88%, 100% { transform: translateX(120%) } }
+
+/* ---------- 29.6 Mention « Votre espace, votre réussite » ---------- */
+.lf-note {
+  color: #12338f; font-size: clamp(11px, calc(var(--h) * .0120), 22px);
+  font-weight: 700; letter-spacing: .01em; text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+}
+.lf-note span {
+  display: inline-flex; align-items: center; gap: .5em; width: fit-content;
+  padding: .5em 1.05em; border-radius: 999px;
+  background: rgba(255, 255, 255, .55);
+  border: 1.5px solid rgba(37, 99, 235, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+.lf-note svg { width: 1.25em; height: 1.25em; color: #1a4fd0; flex: none; }
+
+/* ---------- 29.7 Messages (erreur de connexion, information) ---------- */
+.login-alert {
+  position: fixed; z-index: 3000;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: 50%; transform: translateX(-50%);
+  width: min(92vw, 460px);
+  display: flex; gap: .55rem; align-items: flex-start;
+  padding: .7rem .9rem; border-radius: 14px;
+  font-size: .86rem; line-height: 1.45;
+  color: #fff; background: rgba(17, 24, 48, .86);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: 0 18px 40px -18px rgba(2, 8, 26, .9);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: lf-slide .32s cubic-bezier(.2, .8, .3, 1) both;
+}
+.login-alert .ic { flex: none; margin-top: .12rem; }
+.login-alert strong { display: block; font-weight: 800; }
+.login-alert small { display: block; opacity: .82; margin-top: .15rem; font-size: .95em; }
+.login-alert--error { border-color: rgba(248, 113, 113, .55); }
+.login-alert--error .ic { color: #fca5a5; }
+.login-alert--ok { border-color: rgba(52, 211, 153, .5); }
+.login-alert--ok .ic { color: #6ee7b7; }
+@keyframes lf-slide { from { opacity: 0; transform: translate(-50%, -10px) } to { opacity: 1; transform: translate(-50%, 0) } }
+
+/* ---------- 29.8 Retour accueil + accessibilité ---------- */
+.login-back {
+  position: fixed; z-index: 20;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .5rem .85rem; border-radius: 999px;
+  font-size: .78rem; font-weight: 700; color: #eaf4ff; text-decoration: none;
+  background: rgba(6, 20, 48, .5); border: 1px solid rgba(180, 220, 255, .32);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background .18s ease, border-color .18s ease;
+}
+.login-back:hover { background: rgba(12, 40, 92, .72); border-color: rgba(180, 220, 255, .6); }
+.login-back:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+.login-back .ic { width: 15px; height: 15px; }
+
+.login-scene .skip-link { z-index: 25; }
+
+/* apparition douce des contrôles */
+.lf { animation: lf-in .5s cubic-bezier(.2, .8, .3, 1) backwards; transition: opacity .3s ease; }
+.lf-id { animation-delay: .06s; }
+.lf-pw { animation-delay: .12s; }
+.lf-opt { animation-delay: .18s; }
+.lf-go { animation-delay: .24s; }
+.lf-note { animation-delay: .3s; }
+@keyframes lf-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+
+/* ---------- 29.9 Affiche portrait (téléphone et tablette verticale) ---------- */
+@media (max-width: 860px) and (orientation: portrait), (max-width: 560px) {
+  .login-scene {
+    --r: .48568;    /* affiche Android 1865 × 3840 */
+    --cap: 196vh;   /* 0,96 / 0,4885 */
+    --card-c: .692; /* la carte est basse dans l'affiche portrait */
+  }
+  .login-frame { right: auto; left: 50%; transform: translateX(-50%); }
+
+  /* la carte : x 168→1800, pastilles 196→1772 */
+  .lf-id   { left: 10.509%; top: 60.938%; width: 84.450%; height: 4.948%; }
+  .lf-pw   { left: 10.509%; top: 67.188%; width: 84.450%; height: 4.948%; }
+  .lf-opt  { left: 10.509%; top: 71.900%; width: 84.450%; height: 4.600%; }
+  .lf-go   { left: 10.509%; top: 76.170%; width: 84.450%; height: 5.600%; }
+  .lf-note { left: 10.509%; top: 82.400%; width: 84.450%; height: 5.400%; }
+
+  .login-back { font-size: .72rem; padding: .42rem .7rem; }
+}
+
+/* très petits écrans : on garde des cibles tactiles franches */
+@media (max-width: 380px) {
+  .lf-go .login-submit { letter-spacing: .03em; }
+  .lf-opt .login-options { gap: .3em; }
+}
+
+/* ---------- 29.10 Mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lf, .login-alert { animation: none; }
+  .lf-go .login-submit::before { animation: none; opacity: 0; }
+  .lf-go .login-submit:hover, .lf-go .login-submit:active { transform: none; }
+}
+
+/* ---------- 29.11 Repli si les images ne se chargent pas ---------- */
+.login-scene--repli .login-frame { background: linear-gradient(160deg, #0b2f6b, #061a3d); }
+
+/* =====================================================================
+   30. La carte-affiche de la page d'accueil (build 1.024.0)
+   ---------------------------------------------------------------------
+   Même principe que la scène, réduit à la carte : le panneau dessiné
+   (sceau, « Connexion », pastilles, bouton) est l'image `carte.webp`,
+   découpée dans l'affiche du propriétaire ; les champs réels se posent
+   en pourcentage de cette image.
+
+   Dimensions de référence dans la découpe (878 × 1274) :
+     pastille 1  y 744→912   (38,15 % → 46,78 %)   x 69→1237 (7,86 % → 140,9 ‰)
+     pastille 2  y 972→1140  (76,3 ‰ … )           idem
+     options     y 1206→1263
+     bouton      y 1356→1565 → ramené à la découpe : 70,92 % → 81,85 %
+     mention     y 1679→1820
+   ===================================================================== */
+.home-login { display: grid; justify-items: center; gap: .85rem; width: 100%; }
+
+.public-shell .login-card.login-card--affiche {
+  position: relative;
+  width: min(100%, 440px);
+  max-width: 440px;
+  aspect-ratio: 878 / 1274;      /* rapport EXACT de la découpe : aucune déformation */
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  box-shadow: 0 30px 64px -30px rgba(9, 32, 96, .62);
+  overflow: hidden;
+  container-type: inline-size;   /* les tailles de texte suivent la largeur de la carte */
+  animation: fade-up .5s var(--ease) both;
+}
+.public-shell .login-card--affiche::before,
+.public-shell .login-card--affiche .login-card-glow { display: none; }
+
+.public-shell .login-card--affiche > picture {
+  position: absolute; inset: 0; display: block; z-index: 0;
+  width: 100%; height: 100%;
+}
+.login-card--affiche .affiche-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+  user-select: none; -webkit-user-drag: none;
+}
+.login-card--affiche .login-form { position: absolute; inset: 0; }
+
+/* --- les cinq calques, en % de la carte --- */
+.login-card--affiche .lf { position: absolute; display: grid; align-items: center; }
+.login-card--affiche .lf-id   { left: 4.95%; top: 38.25%; width: 90.10%; height: 10.20%; }
+.login-card--affiche .lf-pw   { left: 4.95%; top: 49.15%; width: 90.10%; height: 10.20%; }
+.login-card--affiche .lf-opt  { left: 5.20%; top: 60.60%; width: 89.60%; height: 4.80%; }
+.login-card--affiche .lf-go   { left: 6.00%; top: 70.40%; width: 89.50%; height: 12.40%; }
+.login-card--affiche .lf-note { left: 5.20%; top: 85.20%; width: 89.60%; height: 6.50%;
+                                display: grid; justify-items: center; align-content: center; }
+
+/* --- tailles : unités de conteneur (cqw = 1 % de la largeur de la carte) --- */
+.login-card--affiche .lf-box { --ic: clamp(14px, 3.9cqw, 26px); }
+.login-card--affiche .lf-box input[type="text"],
+.login-card--affiche .lf-box input[type="password"],
+.login-card--affiche .lf-box input[type="email"] {
+  font-size: clamp(12px, 3.9cqw, 19px);
+}
+.login-card--affiche .lf-opt .login-options { font-size: clamp(10px, 2.95cqw, 15px); }
+.login-card--affiche .lf-go .login-submit { font-size: clamp(12px, 4.25cqw, 21px); }
+.login-card--affiche .lf-note { font-size: clamp(10px, 3.15cqw, 15px); }
+.login-card--affiche .lf-opt .remember { min-height: 34px; }
+
+/* --- bandeau d'erreur, sous la carte (jamais sur l'affiche) --- */
+.affiche-alert {
+  position: relative; width: min(100%, 440px);
+  display: flex; gap: .5rem; align-items: flex-start;
+  padding: .6rem .75rem; border-radius: 13px;
+  font-size: .8rem; line-height: 1.4; color: #fff;
+  background: rgba(17, 24, 48, .9); border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 16px 34px -20px rgba(2, 8, 26, .8);
+}
+.affiche-alert .ic { flex: none; margin-top: .12rem; }
+.affiche-alert strong { display: block; font-weight: 800; }
+.affiche-alert small { display: block; margin-top: .12rem; opacity: .82; font-size: .95em; }
+.affiche-alert--error { border-color: rgba(248, 113, 113, .5); }
+.affiche-alert--error .ic { color: #fca5a5; }
+.affiche-alert--ok { border-color: rgba(52, 211, 153, .45); }
+.affiche-alert--ok .ic { color: #6ee7b7; }
+
+/* --- le mot de bienvenue, sous la carte --- */
+.login-welcome-aff {
+  margin: .9rem 0 0; text-align: center;
+  font-size: clamp(1rem, 2.2vw, 1.22rem); font-weight: 700; line-height: 1.3;
+  letter-spacing: -.02em; color: var(--text);
+}
+.login-welcome-aff .login-brand { white-space: nowrap; }
+.login-welcome-aff .login-by { font-weight: 800; color: var(--accent); text-decoration: none; }
+.login-welcome-aff .login-by:hover { text-decoration: underline; }
+.login-sub-aff { margin: .15rem 0 0; text-align: center; font-size: .86rem; color: var(--text-2); }
+
+.home-login .login-first, .home-login .login-note { width: min(100%, 440px); }
+
+@media (max-width: 720px) {
+  .public-shell .login-card.login-card--affiche { width: 100%; border-radius: 18px; }
+  .home-login { gap: .7rem; }
+}

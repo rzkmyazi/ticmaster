@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+
+{% block title %}Paramètres{% endblock %}
+{% block page_title %}Paramètres{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Configuration de la plateforme</p>{% endblock %}
+
+{% block content %}
+<div class="settings-tabs">
+  <input type="radio" name="onglet" id="tab-general" class="tab-radio" {{ 'checked' if onglet not in ['maintenance', 'capture'] }}>
+  <input type="radio" name="onglet" id="tab-capture" class="tab-radio" {{ 'checked' if onglet == 'capture' }}>
+  <input type="radio" name="onglet" id="tab-maintenance" class="tab-radio" {{ 'checked' if onglet == 'maintenance' }}>
+
+  <div class="tab-bar" role="tablist">
+    <label class="tab-btn" for="tab-general" role="tab">{{ icon('settings', 16) }} Général</label>
+    <label class="tab-btn" for="tab-capture" role="tab">
+      {{ icon('shield', 16) }} Capture d'écran
+      {% if values.capture_admin or values.capture_user %}<span class="tab-dot" aria-label="protection active"></span>{% endif %}
+    </label>
+    <label class="tab-btn" for="tab-maintenance" role="tab">
+      {{ icon('megaphone', 16) }} Mise à jour du site
+      {% if values.maintenance_mode %}<span class="tab-dot" aria-label="active"></span>{% endif %}
+    </label>
+  </div>
+
+  <div class="tab-panels">
+    <!-- ================= ONGLET GÉNÉRAL ================= -->
+    <div class="tab-panel panel-general">
+      <div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start">
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">{{ icon('settings') }} Plateforme</h2></div>
+          <div class="card-body">
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="section" value="general">
+              <div class="field">
+                <label for="site_tagline">Sous-titre de la plateforme</label>
+                <input id="site_tagline" type="text" name="site_tagline" value="{{ values.site_tagline }}" maxlength="200">
+              </div>
+              <div class="field">
+                <label for="support_email">E-mail de support</label>
+                <input id="support_email" type="email" name="support_email" value="{{ values.support_email }}" maxlength="190" placeholder="support@exemple.mg">
+                <span class="hint">Affiché aux utilisateurs dans les pages d'aide et de contact.</span>
+              </div>
+              <div class="field">
+                <label for="welcome_message">Message d'accueil (tableau de bord)</label>
+                <textarea id="welcome_message" name="welcome_message" rows="3" maxlength="1000">{{ values.welcome_message }}</textarea>
+              </div>
+              <div class="field">
+                <label for="retention_days">Conservation des données</label>
+                <div class="row" style="gap:.5rem;align-items:center">
+                  <input id="retention_days" type="number" name="retention_days" min="0" max="36500"
+                         value="{{ values.retention_days }}" style="max-width:140px" aria-describedby="retention-hint">
+                  <span class="text-sm text-muted">jours</span>
+                  <span class="badge badge-success">{{ icon('shield', 14) }} Illimité par défaut</span>
+                </div>
+                <span class="hint" id="retention-hint">
+                  <strong>0 = conservation illimitée</strong> : aucune donnée n'est jamais supprimée automatiquement.
+                  Une valeur positive n'est qu'une durée indicative de votre politique de conservation (RGPD).
+                </span>
+              </div>
+              <button class="btn btn-primary" type="submit">{{ icon('save') }} Enregistrer</button>
+            </form>
+
+            <hr class="sep" style="margin:1.2rem 0">
+
+            <h3 class="card-title" style="font-size:.98rem">{{ icon('key', 17) }} Sessions et appareils</h3>
+            <p class="text-xs text-muted mb-1">
+              Chaque personne possède sa propre session : plusieurs comptes (et plusieurs appareils)
+              fonctionnent en même temps sans jamais se déconnecter mutuellement.
+            </p>
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="section" value="general">
+              <div class="field">
+                <label for="max_devices">Appareils simultanés par compte</label>
+                <div class="row" style="gap:.5rem;align-items:center">
+                  <select id="max_devices" name="max_devices" style="max-width:280px">
+                    <option value="0" {{ 'selected' if values.max_devices == 0 }}>Illimité (recommandé)</option>
+                    <option value="1" {{ 'selected' if values.max_devices == 1 }}>1 appareil à la fois</option>
+                    <option value="2" {{ 'selected' if values.max_devices == 2 }}>2 appareils</option>
+                    <option value="3" {{ 'selected' if values.max_devices == 3 }}>3 appareils</option>
+                    <option value="5" {{ 'selected' if values.max_devices == 5 }}>5 appareils</option>
+                    <option value="10" {{ 'selected' if values.max_devices == 10 }}>10 appareils</option>
+                  </select>
+                  <span class="badge badge-info">{{ values.max_devices_label }}</span>
+                </div>
+                <span class="hint">
+                  Au-delà de la limite, seuls les appareils les plus anciens du compte concerné sont
+                  fermés — jamais ceux des autres personnes. <strong>Illimité</strong> convient à une
+                  classe où l'élève peut passer du téléphone à l'ordinateur.
+                </span>
+              </div>
+              <button class="btn btn-outline btn-sm" type="submit">{{ icon('save', 15) }} Appliquer la règle</button>
+            </form>
+
+            <hr class="sep" style="margin:1.2rem 0">
+
+            <div class="grid-2" style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+              <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="section" value="general">
+                <div class="field">
+                  <label for="session_hours">Durée d'une connexion</label>
+                  <select id="session_hours" name="session_hours">
+                    {% for heures in [1, 2, 4, 8, 12, 24, 72, 168, 720] %}
+                    <option value="{{ heures }}" {{ 'selected' if values.session_hours == heures }}>
+                      {{ heures ~ ' h' if heures < 24 else (heures // 24) ~ ' jour' ~ accord(heures // 24) }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                  <span class="hint">
+                    Au-delà, la session <strong>expire</strong> d'elle-même : le cookie ne vaut plus rien
+                    et l'appareil doit se reconnecter. Actuellement : <strong>{{ values.session_hours_label }}</strong>.
+                    « Se souvenir de moi » reste plafonné à 30 jours.
+                  </span>
+                </div>
+                <button class="btn btn-outline btn-sm" type="submit">{{ icon('save', 15) }} Appliquer la durée</button>
+              </form>
+
+              <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="section" value="general">
+                <div class="field">
+                  <label for="session_retention_days">Conservation des sessions fermées</label>
+                  <select id="session_retention_days" name="session_retention_days">
+                    {% for jours in [0, 7, 14, 30, 60, 90, 180, 365] %}
+                    <option value="{{ jours }}" {{ 'selected' if values.session_retention_days == jours }}>
+                      {{ 'Illimitée' if jours == 0 else jours ~ ' jour' ~ accord(jours) }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                  <span class="hint">
+                    Les sessions <strong>révoquées</strong> ou <strong>expirées</strong> au-delà de cette durée
+                    sont supprimées de la base (nettoyage automatique, une fois par heure).
+                    Les sessions en cours ne sont jamais touchées. Actuellement :
+                    <strong>{{ values.session_retention_label }}</strong>.
+                  </span>
+                </div>
+                <button class="btn btn-outline btn-sm" type="submit">{{ icon('save', 15) }} Appliquer la rétention</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <aside class="stack">
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">{{ icon('info') }} Configuration système</h2></div>
+            <div class="card-body text-sm">
+              <div class="row-between"><span class="text-muted">Environnement</span><strong>{{ config.ENV_NAME }}</strong></div>
+              <div class="row-between mt-1"><span class="text-muted">Base de données</span><strong>{{ 'PostgreSQL' if 'postgres' in config.SQLALCHEMY_DATABASE_URI else 'SQLite' }}</strong></div>
+              <div class="row-between mt-1"><span class="text-muted">Durée de session</span><strong>{{ config.AUTH_SESSION_HOURS }} h</strong></div>
+              <div class="row-between mt-1"><span class="text-muted">Tentatives avant verrouillage</span><strong>{{ config.LOGIN_MAX_ATTEMPTS }}</strong></div>
+              <div class="row-between mt-1"><span class="text-muted">Verrouillage</span><strong>{{ config.LOGIN_LOCK_MINUTES }} min</strong></div>
+              <div class="row-between mt-1"><span class="text-muted">Taille max. fichier</span><strong>{{ (config.MAX_CONTENT_LENGTH / 1048576)|round(0)|int }} Mo</strong></div>
+              <div class="row-between mt-1"><span class="text-muted">E-mails SMTP</span><strong>{{ 'Activés' if config.MAIL_ENABLED else 'Désactivés' }}</strong></div>
+              <div class="row-between mt-1"><span class="text-muted">Cookies Secure</span><strong>{{ 'Oui' if config.SESSION_COOKIE_SECURE else 'Non' }}</strong></div>
+              <p class="text-xs text-muted mt-2">Ces valeurs proviennent des variables d'environnement : aucun secret n'est stocké en base.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">{{ icon('activity') }} Disponibilité 24 h/24</h2>
+              <span class="pill-status {{ 'pill-status--on' if veille.active else 'pill-status--off' }}">
+                <i></i>{{ 'Veille active' if veille.active else 'Veille inactive' }}
+              </span>
+            </div>
+            <div class="card-body text-sm">
+              {% if veille.active %}
+              <p>Ce serveur s'appelle lui-même toutes les
+                 {{ veille.intervalle // 60 }} minutes
+                 (<span class="mono">{{ veille.url }}</span>) : l'offre gratuite ne
+                 s'endort plus et le site répond à n'importe quelle heure.</p>
+              {% if veille.derniers %}
+              <div class="stack mt-2">
+                {% for passage in veille.derniers %}
+                <div class="row-between text-xs">
+                  <span class="mono">{{ passage.at }}</span>
+                  <span class="{{ 'text-green' if passage.etat == 'ok' else 'text-red' }}">
+                    {{ passage.detail }} · {{ passage.duree }} s
+                  </span>
+                </div>
+                {% endfor %}
+              </div>
+              {% else %}
+              <p class="text-xs text-muted mt-2">Premier passage dans moins de
+                 {{ veille.intervalle // 60 }} minutes.</p>
+              {% endif %}
+              {% else %}
+              <p class="text-muted">La veille ne tourne pas sur ce serveur.</p>
+              <p class="text-xs text-muted">Elle démarre automatiquement sur Render
+                 (variable <span class="mono">RENDER_EXTERNAL_URL</span>) et peut être
+                 forcée ailleurs avec <span class="mono">VEILLE=1</span> dans le fichier
+                 <span class="mono">.env</span>.</p>
+              {% endif %}
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">{{ icon('lock') }} Sécurité</h2></div>
+            <div class="card-body text-sm">
+              <p>Le changement de ces paramètres se fait dans le fichier <span class="mono">.env</span> puis redémarrage du service.</p>
+              <a class="btn btn-outline btn-sm btn-block mt-2" href="{{ url_for('admin.audit') }}">{{ icon('activity') }} Journal d'audit</a>
+              <a class="btn btn-ghost btn-sm btn-block mt-1" href="{{ url_for('admin.sessions') }}">{{ icon('shield') }} Sessions actives</a>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ================= ONGLET CAPTURE D'ÉCRAN ================= -->
+    <div class="tab-panel panel-capture">
+      <div class="grid" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start">
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">{{ icon('shield') }} Capture d'écran</h2>
+            <span class="pill-status {{ 'pill-status--on' if (values.capture_admin or values.capture_user) else 'pill-status--off' }}">
+              <i></i>{{ 'Protection active' if (values.capture_admin or values.capture_user) else 'Captures autorisées' }}
+            </span>
+          </div>
+          <div class="card-body">
+            <p class="text-sm text-muted" style="margin-top:0">
+              Décidez séparément, pour les <strong>administrateurs</strong> et pour les
+              <strong>élèves</strong>, si les copies, impressions et captures d'écran sont gênées.
+              Le changement s'applique dès la page suivante, sans redémarrage.
+            </p>
+
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="section" value="capture">
+
+              <label class="switch">
+                <input type="checkbox" name="capture_admin" value="1" {{ 'checked' if values.capture_admin }}>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-text">
+                  <strong>Administrateurs (professeurs et fondateur)</strong>
+                  <small>{{ 'Activée : copies, impressions et captures gênées.' if values.capture_admin else "Désactivée : aucune restriction dans l'espace d'administration." }}</small>
+                </span>
+              </label>
+
+              <label class="switch mt-2">
+                <input type="checkbox" name="capture_user" value="1" {{ 'checked' if values.capture_user }}>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-text">
+                  <strong>Utilisateurs (élèves)</strong>
+                  <small>{{ 'Activée : copies, impressions et captures gênées.' if values.capture_user else "Désactivée : aucune restriction dans l'espace élève." }}</small>
+                </span>
+              </label>
+
+              <button class="btn btn-primary btn-block mt-2" type="submit">
+                {{ icon('save') }} Enregistrer les réglages
+              </button>
+            </form>
+
+            <div class="sep"></div>
+
+            <h3 class="text-sm" style="margin:0 0 .5rem">{{ icon('info', 15) }} Ce qui est réellement bloqué</h3>
+            <ul class="capture-list">
+              <li>{{ icon('check', 14) }} <span><strong>Sélection et copie du texte</strong> : désactivées (<span class="mono">Ctrl+C</span>, appui long, glisser-déposer).</span></li>
+              <li>{{ icon('check', 14) }} <span><strong>Menu contextuel (clic droit, appui long)</strong> : désactivé.</span></li>
+              <li>{{ icon('check', 14) }} <span><strong>Impression et PDF</strong> (<span class="mono">Ctrl+P</span>, « Enregistrer en PDF ») : feuille blanche, sauf sur le bulletin et les listes de classe.</span></li>
+              <li>{{ icon('check', 14) }} <span><strong>Touche Impr. écran</strong> et <span class="mono">⌘⇧3/4/5</span> : alerte immédiate et presse-papier vidé.</span></li>
+              <li>{{ icon('check', 14) }} <span><strong>Écran masqué dès que la page passe en arrière-plan</strong> (aperçu des applications, changement de fenêtre).</span></li>
+              <li>{{ icon('check', 14) }} <span><strong>Filigrane nominatif</strong> : le pseudo et l'heure sont imprimés en transparence sur la page — toute fuite est traçable.</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <aside class="stack">
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">{{ icon('alert') }} Limite à connaître</h2></div>
+            <div class="card-body text-sm">
+              <p style="margin-top:0">Aucun site web ne peut empêcher le <strong>système du téléphone</strong>
+                (bouton « Capture d'écran » d'Android, combinaison matérielle, photo d'un autre appareil).</p>
+              <p class="text-muted" style="margin-bottom:0">
+                Ce réglage rend la capture <strong>difficile et traçable</strong> — copies bloquées,
+                impression neutralisée, écran masqué, pseudo inscrit dans le filigrane — mais il
+                ne remplace pas une règle de classe. Un appareil Android géré par l'établissement
+                (mode kiosque) reste la seule garantie absolue.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">{{ icon('user') }} Concerne qui ?</h2></div>
+            <div class="card-body text-sm">
+              <p style="margin-top:0"><strong>Administrateurs</strong> : fondateur et professeurs, dans
+                tout l'espace <span class="mono">/admin</span>.</p>
+              <p><strong>Utilisateurs</strong> : élèves, dans tout leur espace.</p>
+              <p class="text-muted" style="margin-bottom:0">Les pages publiques (connexion, accueil,
+                « À propos ») ne sont jamais concernées.</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">{{ icon('activity') }} Traçabilité</h2></div>
+            <div class="card-body text-sm">
+              <p style="margin-top:0">Chaque changement de ces deux interrupteurs est inscrit au
+                journal d'audit (<span class="mono">settings.capture_guard</span>) avec le rôle concerné.</p>
+              <a class="btn btn-outline btn-sm btn-block" href="{{ url_for('admin.audit') }}">{{ icon('activity') }} Journal d'audit</a>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ================= ONGLET MISE À JOUR ================= -->
+    <div class="tab-panel panel-maintenance">
+      <div class="grid" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start">
+
+        <section class="card card--maintenance{{ ' is-on' if values.maintenance_mode }}">
+          <div class="card-head">
+            <h2 class="card-title">{{ icon('megaphone') }} Mise à jour du site</h2>
+            <span class="pill-status {{ 'pill-status--on' if values.maintenance_mode else 'pill-status--off' }}">
+              <i></i>{{ 'En cours' if values.maintenance_mode else 'Site en ligne' }}
+            </span>
+          </div>
+          <div class="card-body">
+            {% if values.maintenance_mode %}
+            <div class="maint-alert" role="status">
+              {{ icon('shield-alert', 20) }}
+              <div>
+                <strong>La plateforme est fermée aux visiteurs et aux élèves.</strong>
+                <span>
+                  Débutée {% if values.maintenance_since %}le {{ fmt_dt(values.maintenance_since) }}{% else %}à l'instant{% endif %}.
+                  Vous, les administrateurs, conservez un accès complet.
+                </span>
+              </div>
+            </div>
+            {% else %}
+            <p class="text-sm text-muted" style="margin-top:0">
+              Activez cet interrupteur pour afficher à tous les utilisateurs — et aux visiteurs —
+              une page d'attente élégante pendant que vous mettez le site à jour.
+              Les administrateurs ne sont jamais bloqués.
+            </p>
+            {% endif %}
+
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="section" value="maintenance">
+
+              <label class="switch">
+                <input type="checkbox" name="maintenance_mode" value="1" {{ 'checked' if values.maintenance_mode }}>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-text">
+                  <strong>{{ 'Mise à jour activée' if values.maintenance_mode else 'Activer la mise à jour du site' }}</strong>
+                  <small>Affiche « Site en mise à jour, revenez plus tard » à tout le monde sauf aux administrateurs.</small>
+                </span>
+              </label>
+
+              <div class="field mt-2">
+                <label for="maintenance_message">Message affiché aux utilisateurs</label>
+                <textarea id="maintenance_message" name="maintenance_message" rows="3" maxlength="600"
+                          placeholder="Nous modernisons TIC MASTER : nouveaux modules, exercices enrichis…">{{ values.maintenance_message }}</textarea>
+                <span class="hint">Laissez vide pour utiliser le message par défaut, déjà rédigé.</span>
+              </div>
+
+              <div class="field">
+                <label for="maintenance_return_at">Retour prévu (facultatif)</label>
+                <input id="maintenance_return_at" type="text" name="maintenance_return_at" maxlength="120"
+                       value="{{ values.maintenance_return_at }}" placeholder="aujourd'hui vers 18 h">
+                <span class="hint">Affiché dans une pastille sur la page d'attente, par exemple « dans 30 minutes ».</span>
+              </div>
+
+              <div class="row-gap">
+                <button class="btn btn-primary" type="submit">
+                  {{ icon('save') }} {{ 'Mettre à jour le message' if values.maintenance_mode else 'Enregistrer' }}
+                </button>
+                <a class="btn btn-outline" href="{{ url_for('admin.maintenance_preview') }}" target="_blank" rel="noopener">
+                  {{ icon('eye') }} Voir la page d'attente
+                </a>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">{{ icon('bell') }} Notifications</h2>
+            <span class="pill-status {{ 'pill-status--on' if not notifs.en_trop else 'pill-status--off' }}">
+              <i></i>{{ 'Propres' if not notifs.en_trop else notifs.en_trop ~ ' doublon' ~ accord(notifs.en_trop) }}
+            </span>
+          </div>
+          <div class="card-body text-sm">
+            <p class="text-muted" style="margin-top:0">
+              {{ notifs.total }} notification{{ accord(notifs.total) }} en base, {{ notifs.non_lues }} non lue{{ accord(notifs.non_lues) }}.
+              Le texte est nettoyé automatiquement : aucune balise HTML ni script n'est
+              affiché. Une même annonce ne crée qu'une seule notification par personne.
+            </p>
+            {% if notifs.en_trop %}
+            <p class="text-muted">
+              {{ notifs.en_trop }} copie{{ accord(notifs.en_trop) }} identique{{ accord(notifs.en_trop) }} datent d'avant la correction
+              (même personne, même type, même titre, même texte). La fusion conserve
+              la plus récente de chaque groupe.
+            </p>
+            <form method="post" action="{{ url_for('admin.notifications_dedupe') }}"
+                  data-confirm="Fusionner les notifications identiques ? Une seule copie sera conservée par personne.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="field">
+                <label for="dedupe-kind">Type concerné</label>
+                <select id="dedupe-kind" name="kind">
+                  <option value="annonce" selected>Annonces uniquement (recommandé)</option>
+                  <option value="message">Messages</option>
+                  <option value="battle">Battles</option>
+                  <option value="note">Notes</option>
+                  <option value="compte">Compte</option>
+                  <option value="system">Système</option>
+                  <option value="tous">Tous les types</option>
+                </select>
+              </div>
+              <button class="btn btn-outline" type="submit">{{ icon('layers', 16) }} Fusionner les doublons</button>
+            </form>
+            {% else %}
+            <p class="text-muted">{{ icon('check-circle', 15) }} Aucun doublon : rien à fusionner.</p>
+            {% endif %}
+
+            <hr class="sep">
+            <p class="text-muted" style="margin-top:0">
+              Les rappels « Battle à valider » sont retirés automatiquement dès qu'une
+              demande est acceptée ou refusée. Ce bouton nettoie ceux des demandes
+              plus anciennes, déjà traitées.
+            </p>
+            <form method="post" action="{{ url_for('admin.notifications_cleanup_battles') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-sm" type="submit">
+                {{ icon('zap', 15) }} Retirer les rappels de battles traitées
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <aside class="stack">
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">{{ icon('info') }} Ce qui se passe</h2></div>
+            <div class="card-body text-sm">
+              <ul class="list-check">
+                <li>{{ icon('check-circle', 16) }} Les visiteurs et les élèves voient la page « mise à jour » (code 503).</li>
+                <li>{{ icon('check-circle', 16) }} Vous, les administrateurs, gardez l'accès complet pour travailler.</li>
+                <li>{{ icon('check-circle', 16) }} Un examen déjà commencé peut être terminé : personne n'est éliminé à cause de la maintenance.</li>
+                <li>{{ icon('check-circle', 16) }} Aucune donnée n'est supprimée : notes, comptes et messages restent intacts.</li>
+                <li>{{ icon('check-circle', 16) }} La page se réactualise toute seule toutes les 45 secondes.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2 class="card-title">{{ icon('activity') }} Aperçu du message</h2></div>
+            <div class="card-body">
+              <div class="mini-preview">
+                <span class="mp-badge">Maintenance technique</span>
+                <strong>Le site est en mise à jour</strong>
+                <p>{{ values.maintenance_message or "Nous modernisons TIC MASTER : nouveaux modules, exercices enrichis et améliorations de la plateforme. Tout sera de nouveau en ligne très vite — merci de votre patience." }}</p>
+                <div class="mp-track"><span></span></div>
+                {% if values.maintenance_return_at %}<small>Retour prévu : {{ values.maintenance_return_at }}</small>{% endif %}
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

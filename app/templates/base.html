@@ -1,0 +1,736 @@
+{% from "macros.html" import icon, avatar, logo, brand_link, role_badge, status_badge, progress, progress_bar, stat, empty, pagination, page_nav, badge, alert, confirm_form, toggle_theme, attempt_badge, score_ring, icon_picker -%}
+{#- Build 1.041.0 — MARQUE DE L'ÉTUDIANT DEUTSCH.
+    Le fondateur l'a demandé : un étudiant Deutsch appartient à l'espace
+    « Deutsch by Aupairworld MADA », pas à la marque personnelle. Les
+    trois autres rôles (élève, professeur, administration) ne changent pas. -#}
+{%- set etudiant_deutsch = (current_user is defined and current_user and current_user.is_deutsch) -%}
+{%- set MARQUE_DEUTSCH = "Deutsch by Aupairworld MADA" -%}
+<!DOCTYPE html>
+<html lang="fr" data-theme="{{ (current_user.theme_pref if current_user and current_user.theme_pref else 'light') }}"
+      data-theme-pref="{{ (current_user.theme_pref if current_user and current_user.theme_pref else '') }}"{% if evenement_cle %} data-event="{{ evenement_cle }}"{% endif %}{% if evenement_apercu %} data-apercu="1"{% endif %}{% if evenement_visuel and evenement_visuel.options and evenement_visuel.options.motion is sameas false %} data-evt-motion="off"{% endif %}{% if evenement_style %} style="{{ evenement_style }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{ MARQUE_DEUTSCH if etudiant_deutsch else 'TIC MASTER' }}">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fdf8ec">
+<meta name="description" content="{% if etudiant_deutsch %}{{ MARQUE_DEUTSCH }} — apprendre l'allemand du niveau A1 au B2 : leçons, vocabulaire, écoute, exercices et Battle Allemagne.{% else %}TIC MASTER — plateforme d'apprentissage des Technologies de l'Information et de la Communication.{% endif %}">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% filter striptags|trim %}{% block title %}TIC MASTER{% endblock %}{% endfilter %}</title>
+{# V3.4 — référencement : les espaces connectés ne sont pas indexés. #}
+<link rel="canonical" href="{{ request.url_root.rstrip('/') }}{{ request.path }}">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:site_name" content="{{ MARQUE_DEUTSCH if etudiant_deutsch else 'TIC MASTER' }}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{{ self.title()|striptags|trim|e }}">
+<meta property="og:description" content="{% if etudiant_deutsch %}{{ MARQUE_DEUTSCH }} — cours d'allemand A1 à B2, exercices et Battle Allemagne.{% else %}Plateforme d'apprentissage des Technologies de l'Information et de la Communication — Aupairworld MADA.{% endif %}">
+<meta property="og:url" content="{{ request.url_root.rstrip('/') }}{{ request.path }}">
+<meta property="og:image" content="{{ url_for('static', filename='img/og-cover.png', _external=True) }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ self.title()|striptags|trim|e }}">
+<meta name="twitter:description" content="{% if etudiant_deutsch %}{{ MARQUE_DEUTSCH }} — cours d'allemand A1 à B2, exercices et Battle Allemagne.{% else %}Plateforme d'apprentissage des Technologies de l'Information et de la Communication — Aupairworld MADA.{% endif %}">
+<meta name="twitter:image" content="{{ url_for('static', filename='img/og-cover.png', _external=True) }}">
+<link rel="icon" href="{{ url_for('public.favicon') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ url_for('allemagne.manifeste') if etudiant_deutsch else url_for('public.manifest') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+{# V3.6 build 1.005.4 — ÉVÉNEMENTS VISUELS : une seule feuille d'effets, celle de l'univers actif. #}
+{% if evenement_cle %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/events/frame.css') }}" id="tic-event-frame">
+{% if evenement_effets %}<link rel="stylesheet" href="{{ evenement_effets }}" id="tic-event-effects">{% endif %}
+{% endif %}
+{% if evenement_cle and not evenement_apercu %}
+<meta name="tic-event" content="{{ evenement_cle }}">
+<meta name="tic-event-version" content="{{ evenement_version }}">
+{% if evenement_visuel %}<meta name="tic-event-name" content="{{ evenement_visuel.name }}">{% endif %}
+{% endif %}
+<script nonce="{{ csp_nonce }}">
+  /* V3.4 — thème dès le premier pixel : choix enregistré, puis préférence du
+     profil, puis préférence du système (prefers-color-scheme). */
+  (function () {
+    try {
+      var t = localStorage.getItem('tic-theme');
+      if (t !== 'light' && t !== 'dark') {
+        var pref = {{ (current_user.theme_pref if current_user and current_user.theme_pref else '')|tojson }};
+        if (pref === 'light' || pref === 'dark') t = pref;
+        /* Build 1.041.7 — si la personne n'a jamais choisi, on suit son
+           téléphone : un élève qui lit le soir sur un appareil en mode sombre
+           n'a plus à le régler à la main. Un choix explicite (bascule ou
+           profil) reste TOUJOURS prioritaire : on ne teste ceci que lorsque
+           ni localStorage ni le profil n'ont parlé. */
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          t = 'dark';
+        }
+        /* Build 1.014.0 — la peau créative est un papier crème : le thème
+           clair reste le choix par défaut des appareils en mode clair. */
+        else t = 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+{% block head_extra %}{% endblock %}
+</head>
+<body class="app-shell{% block body_class %}{% endblock %}" data-username="{{ current_user.username if current_user }}"
+      data-notif-banner="{{ '0' if current_user and not current_user.banner_notifications else '1' }}"
+      {% if capture_guard %}data-capture-guard="1"
+      data-capture-print="{{ '1' if request.endpoint in print_endpoints else '0' }}"{% endif %}>
+{% include "_sprite.html" %}
+{% if evenement_cle %}<div class="evt-layer" aria-hidden="true" data-evt-layer="{{ evenement_cle }}"></div>{% endif %}
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+  {# Build 1.011.0 — barre latérale au style de la vue créative :
+     logo manuscrit centré, profil en médaillon rond, sections en petites
+     capitales, liens arrondis à trait épais. Mêmes liens, mêmes rôles.
+     Build 1.012.0 — décorations dessinées (SVG inline, aria-hidden). #}
+  {% include "partials/sidebar_deco.html" %}
+
+  <span class="sb-deco sb-deco--trame" aria-hidden="true">{{ icon('grid', 40) }}</span>
+  <span class="sb-deco sb-deco--etoile sb-deco--a" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#sbd-etoile"></use></svg></span>
+  <span class="sb-deco sb-deco--etoile sb-deco--b" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#sbd-etoile"></use></svg></span>
+  <span class="sb-deco sb-deco--spirale" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#sbd-spirale"></use></svg></span>
+
+  {% if etudiant_deutsch %}
+  <a class="sb-logo sb-logo--de" href="{{ url_for('allemagne.espace') }}">Deutsch<span class="sb-logo-drapeau" aria-hidden="true"> 🇩🇪</span></a>
+  <a class="sb-by sb-by--de" href="{{ url_for('allemagne.espace') }}">by Aupairworld MADA</a>
+  {% else %}
+  <a class="sb-logo" href="{{ url_for('admin.dashboard') if current_user.is_admin else url_for('user.dashboard') }}">TIC MASTER</a>
+  <a class="sb-by" href="{{ url_for('public.about') }}">Aupairworld MADA</a>
+  {% endif %}
+
+  {% set lien_profil = lien_fondateur if (current_user.is_super_admin and lien_fondateur) else url_for('user.profile') %}
+  <a class="sb-profil" href="{{ lien_profil }}"
+     {% if current_user.is_super_admin and lien_fondateur %}target="_blank" rel="noopener" title="Aupairworld MADA — page officielle"{% else %}title="Voir mon profil"{% endif %}>
+    <span class="sb-avatar">{{ avatar(current_user, 'lg') }}</span>
+    <span class="sb-profil-nom">{{ current_user.full_name or current_user.username }}</span>
+    <span class="sb-profil-role">{{ role_labels.get(current_user.role, current_user.role) }}</span>
+    <span class="sb-gribouillis" aria-hidden="true"><svg viewBox="0 0 60 12"><use href="#sbd-gribouillis"></use></svg></span>
+  </a>
+
+  <nav class="sidebar-nav">
+    {# ===================================================================
+       TROIS INTERFACES, TROIS MENUS — aucune entrée n'est partagée entre
+       les rôles. Le super administrateur voit le contrôle global ; le
+       professeur voit ses classes ; l'élève voit son apprentissage.
+       Les permissions sont de toute façon vérifiées côté serveur.
+       =================================================================== #}
+
+    {% if current_user.is_super_admin %}
+    {# ---------------------- INTERFACE SUPER ADMIN ---------------------- #}
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-1">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('grid', 15) }}</span>
+          <span class="nav-title-txt">Pilotage</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-1"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">{{ icon('home', 18) }} Tableau de bord</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'creatif.tableau' }}" href="{{ url_for('creatif.tableau') }}">{{ icon('sparkles', 18) }} Vue créative</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.admins', 'admin.user_detail'] and request.args.get('role') == 'admin' }}" href="{{ url_for('admin.admins') }}">{{ icon('shield', 18) }} Gestion des administrateurs</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.users', 'admin.user_new', 'admin.user_detail', 'admin.user_edit'] }}" href="{{ url_for('admin.users') }}">{{ icon('users', 18) }} Gestion des élèves</a>
+      {# Build 1.040.0 — réservé au super administrateur : seul lui attribue les
+         rôles Deutsch et les autorisations exceptionnelles. #}
+      {% if current_user.is_super_admin %}
+      <a class="nav-link{{ ' is-active' if request.endpoint and request.endpoint.startswith('deutsch_admin.') }}" href="{{ url_for('deutsch_admin.index') }}">{{ icon('plane', 18) }} Gestion des étudiants — Deutsch 🇩🇪</a>
+      {% endif %}
+      {# Build 1.042.0 — la file d'attente des demandes « Aller en Allemagne ».
+         Le nombre en attente est calculé, jamais saisi à la main. #}
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.inscriptions_allemagne', 'admin.inscription_detail'] }}" href="{{ url_for('admin.inscriptions_allemagne') }}">{{ icon('inbox', 18) }} Demandes d'inscription 🇩🇪{% if inscriptions_en_attente %} <span class="badge badge--warn">{{ inscriptions_en_attente }}</span>{% endif %}</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.levels', 'admin.levels_assign'] }}" href="{{ url_for('admin.levels') }}">{{ icon('award', 18) }} Niveaux des élèves</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['devoirs.admin_index', 'devoirs.admin_detail'] }}" href="{{ url_for('devoirs.admin_index') }}">{{ icon('clipboard', 18) }} Devoirs</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['bibliotheque.index', 'bibliotheque.detail'] }}" href="{{ url_for('bibliotheque.index') }}">{{ icon('book-open', 18) }} Bibliothèque</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'emploi_du_temps.index' }}" href="{{ url_for('emploi_du_temps.index') }}">{{ icon('calendar', 18) }} Emploi du temps</a>
+      </div></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-2">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('book-open', 15) }}</span>
+          <span class="nav-title-txt">Pédagogie</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-2"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.course_new' }}" href="{{ url_for('admin.course_new') }}">{{ icon('plus', 18) }} Ajout des cours</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.courses' }}" href="{{ url_for('admin.courses') }}">{{ icon('book', 18) }} Gestion des cours</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.modules', 'admin.module_edit', 'admin.lesson_edit'] }}" href="{{ url_for('admin.modules') }}">{{ icon('layers', 18) }} Gestion des modules</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.exercises', 'admin.exercise_edit'] }}" href="{{ url_for('admin.exercises') }}">{{ icon('clipboard', 18) }} Exercices et évaluations</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.exams' }}" href="{{ url_for('admin.exams') }}">{{ icon('award', 18) }} Examens trimestriels</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.grades', 'admin.student_sheet'] }}" href="{{ url_for('admin.grades') }}">{{ icon('chart', 18) }} Résultats des élèves</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.bulletins' }}" href="{{ url_for('admin.bulletins') }}">{{ icon('award', 18) }} Bulletins</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.class_list' }}" href="{{ url_for('admin.class_list') }}">{{ icon('users', 18) }} Liste de classe</a>
+      </div></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-3">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('message', 15) }}</span>
+          <span class="nav-title-txt">Communauté</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-3"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'social.messages' }}" href="{{ url_for('social.messages') }}">{{ icon('message', 18) }} Messages</a>
+      {# V3.6 — réseau social éducatif : nouvel onglet, Messages est conservé #}
+      <a class="nav-link nav-ic-cyan{{ ' is-active' if request.endpoint and request.endpoint.startswith('actualites.') }}" href="{{ url_for('actualites.index') }}">{{ icon('news', 18) }} Actualités</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'actualites.admin' }}" href="{{ url_for('actualites.admin') }}">{{ icon('shield', 18) }} Gestion des actualités</a>
+      <a class="nav-link nav-ic-pink{{ ' is-active' if request.endpoint == 'admin.user_messages' }}" href="{{ url_for('admin.user_messages') }}">{{ icon('message', 18) }} Messages des utilisateurs</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.online_users' }}" href="{{ url_for('user.online_users') }}">{{ icon('users', 18) }} Élèves en ligne</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.sessions' }}" href="{{ url_for('admin.sessions') }}">{{ icon('activity', 18) }} Surveillance des activités</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.battles', 'admin.battle_questions'] }}" href="{{ url_for('admin.battles') }}">{{ icon('zap', 18) }} Gestion des Battle</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.announcements' }}" href="{{ url_for('admin.announcements') }}">{{ icon('megaphone', 18) }} Annonces</a>
+      </div></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-4">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('shield', 15) }}</span>
+          <span class="nav-title-txt">Contrôle du fondateur</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-4"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.statistics' }}" href="{{ url_for('admin.statistics') }}">{{ icon('chart', 18) }} Statistiques générales</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.roles' }}" href="{{ url_for('admin.roles') }}">{{ icon('key', 18) }} Rôles &amp; permissions</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.audit' }}" href="{{ url_for('admin.audit') }}">{{ icon('eye', 18) }} Journal d'audit</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.connections' }}" href="{{ url_for('admin.connections') }}">{{ icon('clock', 18) }} Historique des connexions</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.reset_requests' }}" href="{{ url_for('admin.reset_requests') }}">{{ icon('refresh', 18) }} Demandes</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.settings' }}" href="{{ url_for('admin.settings') }}">{{ icon('settings', 18) }} Paramètres généraux</a>
+      {# V3.6 build 1.005.4 — GLOBAL THEME EVENTS #}
+      <a class="nav-link nav-ic-cyan{{ ' is-active' if request.endpoint and request.endpoint.startswith('evenements.') }}" href="{{ url_for('evenements.index') }}">{{ icon('sparkles', 18) }} Événements visuels</a>
+      <a class="nav-link nav-ic-cyan{{ ' is-active' if request.endpoint and request.endpoint.startswith('images.') }}" href="{{ url_for('images.index') }}">{{ icon('image', 18) }} Gestion des images</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.backups' }}" href="{{ url_for('admin.backups') }}">{{ icon('download', 18) }} Sauvegardes</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'public.about' }}" href="{{ url_for('public.about') }}">{{ icon('info', 18) }} À-propos</a>
+      </div></div>
+    </div>
+
+    {% elif current_user.is_admin %}
+    {# ------------------------ INTERFACE ADMIN ------------------------- #}
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-5">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('presentation', 15) }}</span>
+          <span class="nav-title-txt">Espace professeur</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-5"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">{{ icon('home', 18) }} Tableau de bord</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'creatif.tableau' }}" href="{{ url_for('creatif.tableau') }}">{{ icon('sparkles', 18) }} Vue créative</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.users', 'admin.user_new', 'admin.user_detail', 'admin.user_edit'] }}" href="{{ url_for('admin.users') }}">{{ icon('users', 18) }} Mes élèves</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.levels', 'admin.levels_assign'] }}" href="{{ url_for('admin.levels') }}">{{ icon('award', 18) }} Niveaux des élèves</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.progression' }}" href="{{ url_for('admin.progression') }}">{{ icon('activity', 18) }} Progression pédagogique</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.grades', 'admin.bulletins', 'admin.student_sheet', 'admin.class_list'] }}" href="{{ url_for('admin.grades') }}">{{ icon('chart', 18) }} Résultats des élèves</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['devoirs.admin_index', 'devoirs.admin_detail'] }}" href="{{ url_for('devoirs.admin_index') }}">{{ icon('clipboard', 18) }} Devoirs à rendre</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['bibliotheque.admin_index', 'bibliotheque.admin_detail'] }}" href="{{ url_for('bibliotheque.admin_index') }}">{{ icon('book-open', 18) }} Bibliothèque (gestion)</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['emploi_du_temps.admin_index'] }}" href="{{ url_for('emploi_du_temps.admin_index') }}">{{ icon('calendar', 18) }} Emploi du temps</a>
+      </div></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-6">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('book', 15) }}</span>
+          <span class="nav-title-txt">Mes cours</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-6"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.courses' }}" href="{{ url_for('admin.courses') }}">{{ icon('book', 18) }} Mes cours</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.modules', 'admin.module_edit', 'admin.lesson_edit'] }}" href="{{ url_for('admin.modules') }}">{{ icon('layers', 18) }} Modules d'étude</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.exercises', 'admin.exercise_edit'] }}" href="{{ url_for('admin.exercises') }}">{{ icon('clipboard', 18) }} Exercices</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.exams' }}" href="{{ url_for('admin.exams') }}">{{ icon('award', 18) }} Examens trimestriels</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'learning.resources' }}" href="{{ url_for('learning.resources') }}">{{ icon('file', 18) }} Ressources</a>
+      </div></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-7">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('users', 15) }}</span>
+          <span class="nav-title-txt">Vie de classe</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-7"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'social.messages' }}" href="{{ url_for('social.messages') }}">{{ icon('message', 18) }} Messages</a>
+      {# V3.6 — ACTUALITÉS pour les administrateurs de matière (Messages conservé) #}
+      <a class="nav-link nav-ic-cyan{{ ' is-active' if request.endpoint and request.endpoint.startswith('actualites.') }}" href="{{ url_for('actualites.index') }}">{{ icon('news', 18) }} Actualités</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'actualites.admin' }}" href="{{ url_for('actualites.admin') }}">{{ icon('shield', 18) }} Gestion des actualités</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.online_users' }}" href="{{ url_for('user.online_users') }}">{{ icon('users', 18) }} Élèves en ligne</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.announcements' }}" href="{{ url_for('admin.announcements') }}">{{ icon('megaphone', 18) }} Annonces</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['admin.battles', 'admin.battle_questions'] }}" href="{{ url_for('admin.battles') }}">{{ icon('zap', 18) }} Gestion des Battle</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'admin.statistics' }}" href="{{ url_for('admin.statistics') }}">{{ icon('chart', 18) }} Statistiques de classe</a>
+      {# Build 1.029.0 — « Utilisateurs en ligne » faisait doublon avec
+         « Élèves en ligne » (même page, juste au-dessus) : retiré. #}
+      </div></div>
+    </div>
+
+    {% else %}
+    {# ---------------------- INTERFACE UTILISATEUR ---------------------- #}
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-8">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('home', 15) }}</span>
+          <span class="nav-title-txt">Mon espace</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-8"><div class="nav-links-body">
+      {# Build 1.040.0 — un compte Deutsch n'a que son espace allemand : les
+         liens des six espaces scolaires ne lui sont pas proposés (et le
+         serveur les refuse de toute façon). Les autres élèves ne changent rien. #}
+      {% if current_user.is_deutsch %}
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'allemagne.espace' }}" href="{{ url_for('allemagne.espace') }}">{{ icon('home', 18) }} Mon espace Deutsch</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint and request.endpoint.startswith('allemagne.') and request.endpoint != 'allemagne.espace' }}" href="{{ url_for('allemagne.accueil') }}">{{ icon('plane', 18) }} Aller en Allemagne 🇩🇪</a>
+      {% else %}
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.dashboard' }}" href="{{ url_for('user.dashboard') }}">{{ icon('home', 18) }} Accueil</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'creatif.tableau' }}" href="{{ url_for('creatif.tableau') }}">{{ icon('sparkles', 18) }} Vue créative</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['learning.catalog', 'learning.module_detail', 'learning.lesson'] }}" href="{{ url_for('learning.catalog') }}">{{ icon('book', 18) }} Mes cours</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['devoirs.index', 'devoirs.detail'] }}" href="{{ url_for('devoirs.index') }}">{{ icon('clipboard', 18) }} Mes devoirs</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['bibliotheque.index', 'bibliotheque.detail'] }}" href="{{ url_for('bibliotheque.index') }}">{{ icon('book-open', 18) }} Bibliothèque</a>
+      {# Build 1.029.0 — l'emploi du temps était accessible depuis l'accueil
+         seulement : la page (et son export calendrier) n'avait aucune entrée
+         de menu. Elle rejoint « Mon espace », à sa place logique. #}
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['emploi_du_temps.index'] }}" href="{{ url_for('emploi_du_temps.index') }}">{{ icon('calendar', 18) }} Emploi du temps</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'learning.resources' }}" href="{{ url_for('learning.resources') }}">{{ icon('layers', 18) }} Modules d'étude</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['learning.exercises', 'learning.exercise_detail', 'learning.take_exercise', 'learning.result_detail'] }}" href="{{ url_for('learning.exercises') }}">{{ icon('clipboard', 18) }} Exercices</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['exam.index', 'exam.take_exam', 'exam.exam_result'] }}" href="{{ url_for('exam.index') }}">{{ icon('award', 18) }} Examens trimestriels</a>
+      {# Build 1.038.0 — ALLER EN ALLEMAGNE 🇩🇪 : entrée propre, ajoutée à la
+         fin de « Mon espace ». Aucun lien existant n'est déplacé. #}
+      <a class="nav-link{{ ' is-active' if request.endpoint and request.endpoint.startswith('allemagne.') }}" href="{{ url_for('allemagne.accueil') }}">{{ icon('plane', 18) }} Aller en Allemagne 🇩🇪</a>
+      {% endif %}
+      </div></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-9">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('trophy', 15) }}</span>
+          <span class="nav-title-txt">Compétition</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-9"><div class="nav-links-body">
+      {% if current_user.is_deutsch %}
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['social.battle_allemagne_home', 'social.battle_room'] }}" href="{{ url_for('social.battle_allemagne_home') }}">{{ icon('zap', 18) }} Battle Allemagne 🇩🇪</a>
+      {% else %}
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['social.battle_home', 'social.battle_room'] }}" href="{{ url_for('social.battle_home') }}">{{ icon('zap', 18) }} Battle</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.leaderboard' }}" href="{{ url_for('user.leaderboard') }}">{{ icon('trophy', 18) }} Classement</a>
+      {% endif %}
+      </div></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-10">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('chart', 15) }}</span>
+          <span class="nav-title-txt">Suivi</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-10"><div class="nav-links-body">
+      {% if current_user.is_deutsch %}
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['allemagne.progression', 'allemagne.exercices'] }}" href="{{ url_for('allemagne.progression') }}">{{ icon('activity', 18) }} Ma progression Deutsch</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'allemagne.vocabulaire' }}" href="{{ url_for('allemagne.vocabulaire') }}">{{ icon('book', 18) }} Mon vocabulaire</a>
+      {% else %}
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.my_progress' }}" href="{{ url_for('user.my_progress') }}">{{ icon('activity', 18) }} Ma progression</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['learning.results', 'learning.result_detail'] }}" href="{{ url_for('learning.results') }}">{{ icon('chart', 18) }} Mes résultats</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.my_bulletin' }}" href="{{ url_for('user.my_bulletin') }}">{{ icon('award', 18) }} Mon bulletin</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.history' }}" href="{{ url_for('user.history') }}">{{ icon('history', 18) }} Mon historique</a>
+      {% endif %}
+      </div></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-11">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('message', 15) }}</span>
+          <span class="nav-title-txt">Communauté</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-11"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint in ['social.messages', 'social.api_messages'] }}" href="{{ url_for('social.messages') }}">{{ icon('message', 18) }} Messages</a>
+      {# V3.6 — ACTUALITÉS : ajouté sous Messages, qui reste en place #}
+      <a class="nav-link nav-ic-cyan{{ ' is-active' if request.endpoint and request.endpoint.startswith('actualites.') }}" href="{{ url_for('actualites.index') }}">{{ icon('news', 18) }} Actualités</a>
+      {# V3.3 build 03 : la liste des élèves en ligne remonte dans le tiroir, juste au-dessus des annonces #}
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.online_users' }}" href="{{ url_for('user.online_users') }}">{{ icon('users', 18) }} Élèves en ligne</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.announcements' }}" href="{{ url_for('user.announcements') }}">{{ icon('bell', 18) }} Annonces</a>
+      </div></div>
+    </div>
+    {% endif %}
+
+    <div class="nav-section">
+      <div class="nav-title">
+        <button type="button" class="nav-title-btn" data-nav-toggle aria-expanded="true" aria-controls="nav-sec-12">
+          <span class="nav-title-ic" aria-hidden="true">{{ icon('user', 15) }}</span>
+          <span class="nav-title-txt">Mon compte</span>
+          <span class="nav-title-count" data-nav-count aria-hidden="true"></span>
+          <span class="nav-chevron" aria-hidden="true">{{ icon('arrow-right', 13) }}</span>
+        </button>
+      </div>
+      <div class="nav-links" id="nav-sec-12"><div class="nav-links-body">
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.profile' }}" href="{{ url_for('user.profile') }}">{{ icon('user', 18) }} Mon profil</a>
+      {# Build 1.029.0 — la page existe pour tous (affichage, notifications,
+         sécurité du compte) mais l'entrée était masquée aux administrateurs :
+         ils n'y accédaient plus du tout sur ordinateur. #}
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'user.settings' }}" href="{{ url_for('user.settings') }}">{{ icon('settings', 18) }} Paramètres</a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'notifications.index' }}" href="{{ url_for('notifications.index') }}">
+        {{ icon('bell', 18) }} Notifications
+        {% if notifications_non_lues %}<span class="nav-count">{{ notifications_non_lues if notifications_non_lues < 100 else '99+' }}</span>{% endif %}
+      </a>
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'bienvenue.accueil' }}" href="{{ url_for('bienvenue.accueil', revoir=1) }}">{{ icon('sparkles', 18) }} Message de bienvenue</a>
+      <a class="nav-link" href="{{ url_for('auth.change_password') }}">{{ icon('lock', 18) }} Mot de passe</a>
+      {% if not current_user.is_super_admin %}
+      <a class="nav-link{{ ' is-active' if request.endpoint == 'public.about' and current_user.is_admin }}" href="{{ url_for('public.about') }}">{{ icon('info', 18) }} À-propos</a>
+      {% endif %}
+      </div></div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    {# mascotte décorative : elle « tient » la barre, sans jamais gêner le clic #}
+    <span class="sb-mascotte" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><use href="#sbd-chien"></use></svg>
+      <span class="sb-mascotte-bulle">À bientôt&nbsp;!</span>
+    </span>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="sb-sortie-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="sb-sortie">{{ icon('logout', 17) }} Se déconnecter</button>
+    </form>
+  </div>
+</aside>
+<div class="overlay" id="sidebar-overlay" data-sidebar-close></div>
+
+<div class="main">
+  <header class="topbar">
+    <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">{{ icon('menu', 20) }}</button>
+    {# Build 1.030.0 — accessibilité : le titre de page est le `<h1>` du document.
+   Il n'en existait aucun (le titre était un `<span>`), donc un lecteur d'écran
+   n'avait pas de bannière de niveau 1 (WCAG 1.3.1 et 2.4.6). Le style est porté
+   par la classe `.topbar-title`, inchangé visuellement. #}
+<div class="topbar-heading"><h1 class="topbar-title">{% block page_title %}{{ self.title() }}{% endblock %}</h1>{% block page_subtitle %}{% endblock %}</div>
+    <span class="topbar-spacer"></span>
+    <div class="topbar-actions">
+      {# V3.4 : palette de commandes (Ctrl/⌘ + K) #}
+      <button type="button" class="cmdk-trigger" id="cmdk-open"
+              aria-label="Rechercher et naviguer (Ctrl + K)" title="Rechercher — Ctrl + K">
+        {{ icon('search', 18) }}<kbd class="cmdk-trigger-kbd">Ctrl K</kbd>
+      </button>
+      {% include "partials/notification_bell.html" %}
+      {% if current_user.is_super_admin %}
+      <a class="icon-btn topbar-opt" href="{{ url_for('admin.user_messages') }}" title="Messages des Utilisateurs" aria-label="Messages des Utilisateurs" style="color:var(--pink)">{{ icon('message', 19) }}</a>
+      {% endif %}
+      <a class="icon-btn topbar-opt" href="{{ url_for('social.messages') }}" title="Messagerie" aria-label="Messagerie">{{ icon('send', 18) }}</a>
+      {{ toggle_theme() }}
+      <a class="icon-btn" href="{{ lien_profil }}"{% if current_user.is_super_admin and lien_fondateur %} target="_blank" rel="noopener"{% endif %} title="{{ 'Aupairworld MADA — page officielle' if (current_user.is_super_admin and lien_fondateur) else 'Mon profil' }}" aria-label="{{ 'Aupairworld MADA — page officielle' if (current_user.is_super_admin and lien_fondateur) else 'Mon profil' }}">{{ avatar(current_user, 'sm') }}</a>
+    </div>
+  </header>
+
+  <main class="content" id="contenu">
+    {% include "partials/event_banner.html" %}
+    {% if maintenance.active and current_user and current_user.is_admin %}
+    <div class="maintenance-banner" role="status">
+      <span class="mb-pulse" aria-hidden="true"></span>
+      <div class="mb-txt">
+        <strong>Mode « mise à jour du site » activé</strong>
+        <span>Les visiteurs et les élèves voient la page d'attente{% if maintenance.return_at %} (retour annoncé : {{ maintenance.return_at }}){% endif %}. Votre accès administrateur reste complet.</span>
+      </div>
+      <div class="mb-actions">
+        <a class="btn btn-sm btn-outline" href="{{ url_for('admin.settings', onglet='maintenance') }}">{{ icon('settings', 15) }} Gérer</a>
+        <form method="post" action="{{ url_for('admin.maintenance_toggle') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-sm btn-primary" type="submit">{{ icon('check', 15) }} Terminer</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">
+            {{ icon('check' if category == 'success' else ('alert' if category in ['danger','error'] else 'info'), 18) }}
+            <div>{{ message }}</div>
+            <button type="button" class="alert-close" data-dismiss aria-label="Fermer">{{ icon('x', 16) }}</button>
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    {% if etudiant_deutsch %}
+    <span>© {{ year }} {{ MARQUE_DEUTSCH }}</span>
+    <span>Allemand A1 → B2 · espace étudiant</span>
+    {% else %}
+    <span>© {{ year }} TIC MASTER — <a href="{{ url_for('public.about') }}" class="brand-by">Aupairworld MADA</a></span>
+    <span>Apprentissage des TIC · {{ site_name }}</span>
+    {% endif %}
+  </footer>
+</div>
+
+
+{# --------- Navigation rapide Android (barre d'onglets en bas) --------- #}
+<nav class="mobile-tabs" aria-label="Navigation rapide">
+  {% if current_user.is_super_admin %}
+  <a class="mobile-tab{{ ' is-active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">
+    <span class="mobile-tab-icon">{{ icon('home', 21) }}</span><span class="mobile-tab-label">Accueil</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['admin.users', 'admin.user_detail', 'admin.user_new', 'admin.user_edit'] }}" href="{{ url_for('admin.users') }}">
+    <span class="mobile-tab-icon">{{ icon('users', 21) }}</span><span class="mobile-tab-label">Élèves</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['admin.admins', 'admin.admin_promote'] }}" href="{{ url_for('admin.admins') }}">
+    <span class="mobile-tab-icon">{{ icon('shield', 21) }}</span><span class="mobile-tab-label">Admins</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['devoirs.admin_index', 'devoirs.admin_detail'] }}" href="{{ url_for('devoirs.admin_index') }}">
+    <span class="mobile-tab-icon">{{ icon('clipboard', 21) }}</span><span class="mobile-tab-label">Devoirs</span>
+    {% if copies_a_noter_count %}<span class="mobile-tab-dot" aria-hidden="true"></span>{% endif %}
+  </a>
+  <button type="button" class="mobile-tab mobile-tab--more{{ ' is-active' if request.endpoint in ['admin.grades', 'admin.student_sheet', 'admin.bulletins', 'admin.statistics', 'admin.announcements', 'admin.battles', 'admin.battle_questions', 'admin.modules', 'admin.module_edit', 'admin.lesson_edit', 'admin.exercises', 'admin.exercise_edit', 'admin.roles', 'admin.audit', 'admin.sessions', 'admin.connections', 'admin.settings', 'admin.backups', 'admin.reset_requests', 'admin.user_messages', 'social.messages', 'user.profile', 'user.online_users', 'emploi_du_temps.index'] }}"
+          data-more-toggle aria-expanded="false" aria-controls="mobile-more" aria-haspopup="true">
+    <span class="mobile-tab-icon">{{ icon('grid', 21) }}</span><span class="mobile-tab-label">Plus</span>
+  </button>
+  {% elif current_user.is_admin %}
+  <a class="mobile-tab{{ ' is-active' if request.endpoint == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">
+    <span class="mobile-tab-icon">{{ icon('home', 21) }}</span><span class="mobile-tab-label">Accueil</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['admin.users', 'admin.user_detail', 'admin.user_new', 'admin.user_edit'] }}" href="{{ url_for('admin.users') }}">
+    <span class="mobile-tab-icon">{{ icon('users', 21) }}</span><span class="mobile-tab-label">Élèves</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['devoirs.admin_index', 'devoirs.admin_detail'] }}" href="{{ url_for('devoirs.admin_index') }}">
+    <span class="mobile-tab-icon">{{ icon('clipboard', 21) }}</span><span class="mobile-tab-label">Devoirs</span>
+    {% if copies_a_noter_count %}<span class="mobile-tab-dot" aria-hidden="true"></span>{% endif %}
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['admin.modules', 'admin.module_edit', 'admin.lesson_edit', 'admin.exercises', 'admin.exercise_edit'] }}" href="{{ url_for('admin.modules') }}">
+    <span class="mobile-tab-icon">{{ icon('book-open', 21) }}</span><span class="mobile-tab-label">Cours</span>
+  </a>
+  <button type="button" class="mobile-tab mobile-tab--more{{ ' is-active' if request.endpoint in ['admin.grades', 'admin.student_sheet', 'admin.statistics', 'admin.announcements', 'admin.sessions', 'admin.settings', 'social.messages', 'user.profile', 'emploi_du_temps.index'] }}"
+          data-more-toggle aria-expanded="false" aria-controls="mobile-more" aria-haspopup="true">
+    <span class="mobile-tab-icon">{{ icon('grid', 21) }}</span><span class="mobile-tab-label">Plus</span>
+  </button>
+  {% else %}
+  {% if current_user.is_deutsch %}
+  {# Build 1.040.0 — barre mobile du compte Deutsch : trois gestes utiles,
+     aucun onglet scolaire. Le reste passe par « Plus ». #}
+  <a class="mobile-tab{{ ' is-active' if request.endpoint == 'allemagne.espace' }}" href="{{ url_for('allemagne.espace') }}">
+    <span class="mobile-tab-icon">{{ icon('home', 21) }}</span><span class="mobile-tab-label">Mon espace</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['allemagne.mes_cours', 'allemagne.lecon'] }}" href="{{ url_for('allemagne.mes_cours') }}">
+    <span class="mobile-tab-icon">{{ icon('book', 21) }}</span><span class="mobile-tab-label">Cours 🇩🇪</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['social.battle_allemagne_home', 'social.battle_room'] }}" href="{{ url_for('social.battle_allemagne_home') }}">
+    <span class="mobile-tab-icon">{{ icon('zap', 21) }}</span><span class="mobile-tab-label">Battle</span>
+  </a>
+  <button type="button" class="mobile-tab mobile-tab--more{{ ' is-active' if request.endpoint in ['allemagne.progression', 'allemagne.vocabulaire', 'allemagne.ecoute', 'allemagne.exercices', 'allemagne.phrases', 'allemagne.aupair', 'allemagne.parametres', 'social.messages', 'user.profile'] }}"
+          data-more-toggle aria-expanded="false" aria-controls="mobile-more" aria-haspopup="true">
+    <span class="mobile-tab-icon">{{ icon('grid', 21) }}</span><span class="mobile-tab-label">Plus</span>
+  </button>
+  {% else %}
+  {# ------------------ ÉLÈVE : 5 onglets + « Plus » (build 1.026.0) ---------
+     Avant : 7 onglets de 55 px, libellés à 8 px tronqués, et AUCUN accès aux
+     devoirs. Maintenant : Accueil · Cours · Devoirs · Exercices · Plus.
+     « Plus » ouvre une feuille qui rassemble le reste. Aucune destination
+     n'est perdue : chacune reste accessible en un geste. #}
+  <a class="mobile-tab{{ ' is-active' if request.endpoint == 'user.dashboard' }}" href="{{ url_for('user.dashboard') }}">
+    <span class="mobile-tab-icon">{{ icon('home', 21) }}</span><span class="mobile-tab-label">Accueil</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['learning.catalog', 'learning.module_detail', 'learning.lesson'] }}" href="{{ url_for('learning.catalog') }}">
+    <span class="mobile-tab-icon">{{ icon('book', 21) }}</span><span class="mobile-tab-label">Cours</span>
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['devoirs.index', 'devoirs.detail'] }}" href="{{ url_for('devoirs.index') }}">
+    <span class="mobile-tab-icon">{{ icon('clipboard', 21) }}</span><span class="mobile-tab-label">Devoirs</span>
+    {% if devoirs_a_rendre_count %}<span class="mobile-tab-dot" aria-hidden="true"></span>{% endif %}
+  </a>
+  <a class="mobile-tab{{ ' is-active' if request.endpoint in ['learning.exercises', 'learning.exercise_detail', 'learning.take_exercise'] }}" href="{{ url_for('learning.exercises') }}">
+    <span class="mobile-tab-icon">{{ icon('activity', 21) }}</span><span class="mobile-tab-label">Exercices</span>
+  </a>
+  <button type="button" class="mobile-tab mobile-tab--more{{ ' is-active' if request.endpoint in ['social.battle_home', 'social.battle_room', 'social.messages', 'user.profile', 'user.history', 'user.announcements', 'user.my_bulletin', 'user.leaderboard'] }}"
+          data-more-toggle aria-expanded="false" aria-controls="mobile-more" aria-haspopup="true">
+    <span class="mobile-tab-icon">{{ icon('grid', 21) }}</span><span class="mobile-tab-label">Plus</span>
+  </button>
+  {% endif %}
+  {% endif %}
+</nav>
+
+{% if current_user %}
+{# Feuille « Plus » : le reste de l'espace élève, à portée de pouce. #}
+<div class="mobile-more-scrim" data-more-close hidden></div>
+<div class="mobile-more" id="mobile-more" role="dialog" aria-modal="true"
+     aria-label="Toutes les sections de mon espace" hidden>
+  <div class="mobile-more-head">
+    <strong>{{ 'Mon espace' if not current_user.is_admin else 'Mon espace de travail' }}</strong>
+    <button type="button" class="mobile-more-close" data-more-close aria-label="Fermer">{{ icon('x', 18) }}</button>
+  </div>
+  <div class="mobile-more-grid">
+    {% if current_user.is_admin %}
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['admin.grades', 'admin.student_sheet'] }}" href="{{ url_for('admin.grades') }}">
+      <span class="mobile-more-ic">{{ icon('clipboard', 20) }}</span><span>Notes</span>
+    </a>
+    {% if current_user.is_super_admin %}
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'admin.bulletins' }}" href="{{ url_for('admin.bulletins') }}">
+      <span class="mobile-more-ic">{{ icon('award', 20) }}</span><span>Bulletins</span>
+    </a>
+    {% endif %}
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'admin.modules' }}" href="{{ url_for('admin.modules') }}">
+      <span class="mobile-more-ic">{{ icon('book-open', 20) }}</span><span>Cours</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'admin.announcements' }}" href="{{ url_for('admin.announcements') }}">
+      <span class="mobile-more-ic">{{ icon('megaphone', 20) }}</span><span>Annonces</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'emploi_du_temps.index' }}" href="{{ url_for('emploi_du_temps.index') }}">
+      <span class="mobile-more-ic">{{ icon('calendar', 20) }}</span><span>Emploi du temps</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'social.messages' }}" href="{{ url_for('social.messages') }}">
+      <span class="mobile-more-ic">{{ icon('message', 20) }}</span><span>Messages</span>
+      {% if notifications_non_lues %}<span class="mobile-more-badge">{{ notifications_non_lues }}</span>{% endif %}
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'user.online_users' }}" href="{{ url_for('user.online_users') }}">
+      <span class="mobile-more-ic">{{ icon('users', 20) }}</span><span>En ligne</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['admin.statistics'] }}" href="{{ url_for('admin.statistics') }}">
+      <span class="mobile-more-ic">{{ icon('chart', 20) }}</span><span>Statistiques</span>
+    </a>
+    {% if current_user.is_super_admin %}
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['admin.battles', 'admin.battle_questions'] }}" href="{{ url_for('admin.battles') }}">
+      <span class="mobile-more-ic">{{ icon('zap', 20) }}</span><span>Battles</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['admin.sessions'] }}" href="{{ url_for('admin.sessions') }}">
+      <span class="mobile-more-ic">{{ icon('activity', 20) }}</span><span>Activités</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['admin.audit'] }}" href="{{ url_for('admin.audit') }}">
+      <span class="mobile-more-ic">{{ icon('eye', 20) }}</span><span>Journal</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['admin.settings'] }}" href="{{ url_for('admin.settings') }}">
+      <span class="mobile-more-ic">{{ icon('settings', 20) }}</span><span>Paramètres</span>
+    </a>
+    {% endif %}
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['user.profile', 'user.history'] }}" href="{{ url_for('user.profile') }}">
+      <span class="mobile-more-ic">{{ avatar(current_user, 'xs') }}</span><span>Mon profil</span>
+    </a>
+    {% elif current_user.is_deutsch %}
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'allemagne.progression' }}" href="{{ url_for('allemagne.progression') }}">
+      <span class="mobile-more-ic">{{ icon('activity', 20) }}</span><span>Ma progression</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'allemagne.vocabulaire' }}" href="{{ url_for('allemagne.vocabulaire') }}">
+      <span class="mobile-more-ic">{{ icon('layers', 20) }}</span><span>Vocabulaire</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'allemagne.ecoute' }}" href="{{ url_for('allemagne.ecoute') }}">
+      <span class="mobile-more-ic">{{ icon('volume', 20) }}</span><span>Écoute</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'allemagne.exercices' }}" href="{{ url_for('allemagne.exercices') }}">
+      <span class="mobile-more-ic">{{ icon('clipboard', 20) }}</span><span>Exercices</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'social.messages' }}" href="{{ url_for('social.messages') }}">
+      <span class="mobile-more-ic">{{ icon('message', 20) }}</span><span>Messages</span>
+      {% if notifications_non_lues %}<span class="mobile-more-badge">{{ notifications_non_lues }}</span>{% endif %}
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['actualites.index'] }}" href="{{ url_for('actualites.index') }}">
+      <span class="mobile-more-ic">{{ icon('news', 20) }}</span><span>Actualités</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['user.profile', 'user.history'] }}" href="{{ url_for('user.profile') }}">
+      <span class="mobile-more-ic">{{ avatar(current_user, 'xs') }}</span><span>Mon profil</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'user.settings' }}" href="{{ url_for('user.settings') }}">
+      <span class="mobile-more-ic">{{ icon('settings', 20) }}</span><span>Paramètres</span>
+    </a>
+    {% else %}
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'user.my_bulletin' }}" href="{{ url_for('user.my_bulletin') }}">
+      <span class="mobile-more-ic">{{ icon('award', 20) }}</span><span>Mon bulletin</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['social.battle_home', 'social.battle_room'] }}" href="{{ url_for('social.battle_home') }}">
+      <span class="mobile-more-ic">{{ icon('zap', 20) }}</span><span>Battle</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'social.messages' }}" href="{{ url_for('social.messages') }}">
+      <span class="mobile-more-ic">{{ icon('message', 20) }}</span><span>Messages</span>
+      {% if notifications_non_lues %}<span class="mobile-more-badge">{{ notifications_non_lues }}</span>{% endif %}
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'user.leaderboard' }}" href="{{ url_for('user.leaderboard') }}">
+      <span class="mobile-more-ic">{{ icon('trophy', 20) }}</span><span>Classement</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'user.my_progress' }}" href="{{ url_for('user.my_progress') }}">
+      <span class="mobile-more-ic">{{ icon('activity', 20) }}</span><span>Ma progression</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['learning.results', 'learning.result_detail'] }}" href="{{ url_for('learning.results') }}">
+      <span class="mobile-more-ic">{{ icon('chart', 20) }}</span><span>Mes résultats</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['exam.index', 'exam.take_exam', 'exam.exam_result'] }}" href="{{ url_for('exam.index') }}">
+      <span class="mobile-more-ic">{{ icon('file', 20) }}</span><span>Examens</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['bibliotheque.index', 'bibliotheque.detail'] }}" href="{{ url_for('bibliotheque.index') }}">
+      <span class="mobile-more-ic">{{ icon('book-open', 20) }}</span><span>Bibliothèque</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'user.announcements' }}" href="{{ url_for('user.announcements') }}">
+      <span class="mobile-more-ic">{{ icon('bell', 20) }}</span><span>Annonces</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'emploi_du_temps.index' }}" href="{{ url_for('emploi_du_temps.index') }}">
+      <span class="mobile-more-ic">{{ icon('calendar', 20) }}</span><span>Emploi du temps</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint and request.endpoint.startswith('actualites.') }}" href="{{ url_for('actualites.index') }}">
+      <span class="mobile-more-ic">{{ icon('news', 20) }}</span><span>Actualités</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint in ['user.profile', 'user.history'] }}" href="{{ url_for('user.profile') }}">
+      <span class="mobile-more-ic">{{ avatar(current_user, 'xs') }}</span><span>Mon profil</span>
+    </a>
+    <a class="mobile-more-link{{ ' is-active' if request.endpoint == 'user.settings' }}" href="{{ url_for('user.settings') }}">
+      <span class="mobile-more-ic">{{ icon('settings', 20) }}</span><span>Paramètres</span>
+    </a>
+    {% endif %}
+    <a class="mobile-more-link" href="{{ url_for('auth.logout') }}">
+      <span class="mobile-more-ic">{{ icon('logout', 20) }}</span><span>Se déconnecter</span>
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+{# V3.4 — retour en haut, apparition discrète après 600 px de défilement #}
+<button type="button" class="to-top" id="to-top" aria-label="Revenir en haut de la page"
+        title="Revenir en haut" tabindex="-1">
+  {{ icon('arrow-right', 18) }}
+</button>
+
+{# V3.4 — palette de commandes : Ctrl/⌘ + K #}
+<div id="cmdk" class="cmdk" data-api="{{ url_for('palette.api_palette') }}" hidden>
+  {% include "partials/command_palette.html" %}
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/palette.js') }}" defer></script>
+{# V3.6 build 1.005.4 — application du thème aux nouveaux univers sans recharger #}
+<script src="{{ url_for('static', filename='js/evenements.js') }}" defer></script>
+{% if capture_guard %}
+<script src="{{ url_for('static', filename='js/capture-guard.js') }}" defer></script>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

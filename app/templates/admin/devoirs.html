@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Devoirs{% endblock %}
+{% block page_title %}Devoirs{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Créer, publier et corriger les devoirs de vos cours</p>{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  <a class="tab {{ 'is-active' if not statut }}" href="{{ url_for('devoirs.admin_index') }}">Tous</a>
+  <a class="tab {{ 'is-active' if statut == 'brouillon' }}" href="{{ url_for('devoirs.admin_index', statut='brouillon') }}">Brouillons</a>
+  <a class="tab {{ 'is-active' if statut == 'publie' }}" href="{{ url_for('devoirs.admin_index', statut='publie') }}">Publiés</a>
+  <a class="tab {{ 'is-active' if statut == 'archive' }}" href="{{ url_for('devoirs.admin_index', statut='archive') }}">Archivés</a>
+</div>
+
+<div class="devoir-admin-grille">
+  {# ---------- Liste ---------- #}
+  <section class="card">
+    <h2 class="card-title">{{ icon('clipboard', 18) }} Devoirs ({{ lignes|length }})</h2>
+
+    {% if not lignes %}
+      <p class="empty-state">{{ icon('clipboard', 26) }} Aucun devoir dans cette vue. Créez-en un à droite.</p>
+    {% else %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Devoir</th><th>Cours</th><th>Échéance</th><th>Rendus</th><th>Notes</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+          {% for ligne in lignes %}
+          <tr>
+            <td><strong>{{ ligne.devoir.title }}</strong><br><small class="muted">{{ ligne.devoir.instructions|truncate(60) if ligne.devoir.instructions else '—' }}</small></td>
+            <td class="text-sm">{{ ligne.devoir.module.title if ligne.devoir.module else '—' }}</td>
+            <td class="text-sm">{{ ligne.echeance.texte }}</td>
+            <td><span class="badge badge-info">{{ ligne.rendus }}</span></td>
+            <td><span class="badge {{ 'badge-success' if ligne.notes else '' }}">{{ ligne.notes }}</span></td>
+            <td>
+              {% if ligne.devoir.status == 'publie' %}<span class="badge badge-success">Publié</span>
+              {% elif ligne.devoir.status == 'archive' %}<span class="badge">Archivé</span>
+              {% else %}<span class="badge badge-warning">Brouillon</span>{% endif %}
+            </td>
+            <td><a class="btn btn-sm btn-ghost" href="{{ url_for('devoirs.admin_detail', devoir_id=ligne.devoir.id) }}">Ouvrir</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+
+  {# ---------- Création ---------- #}
+  <section class="card">
+    <h2 class="card-title">{{ icon('plus', 18) }} Nouveau devoir</h2>
+    {% if not modules %}
+      <p class="muted">Vous n'avez aucun cours publié : créez d'abord un cours pour y rattacher un devoir.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('devoirs.admin_creer') }}" class="devoir-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="field"><span>Cours</span>
+        <select name="module_id" required>
+          {% for module in modules %}
+          <option value="{{ module.id }}">{{ module.title }}{% if module.level %} — {{ module.level }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field"><span>Titre</span><input type="text" name="title" maxlength="190" required minlength="3" placeholder="Devoir maison n°1"></label>
+      <label class="field"><span>Consignes</span><textarea name="instructions" rows="5" placeholder="Ce que l'élève doit faire…"></textarea></label>
+      <label class="field"><span>Échéance (facultative)</span><input type="datetime-local" name="due_at"></label>
+      <label class="field"><span>Barème</span><input type="number" name="max_score" value="20" min="1" max="100"></label>
+      <label class="devoir-case"><input type="checkbox" name="allow_late" value="1"> Accepter les rendus en retard</label>
+      <label class="devoir-case"><input type="checkbox" name="require_file" value="1"> Exiger une pièce jointe</label>
+      <div class="devoir-actions">
+        <button class="btn btn-ghost" type="submit" name="publier" value="0">{{ icon('save', 16) }} Enregistrer en brouillon</button>
+        <button class="btn" type="submit" name="publier" value="1">{{ icon('send', 16) }} Publier</button>
+      </div>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

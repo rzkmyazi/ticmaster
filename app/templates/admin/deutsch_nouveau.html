@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Nouvel étudiant Deutsch{% endblock %}
+{% block page_title %}Nouvel étudiant — Deutsch 🇩🇪{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Compte créé par la Super Admin · mot de passe temporaire à changer à la première connexion</p>{% endblock %}
+
+{% block content %}
+{% if cree %}
+<div class="alert alert-success mb-2">
+  {{ icon('check-circle') }}
+  <div>
+    <strong>Compte créé : {{ cree.full_name }}</strong>
+    <span style="display:block">
+      Identifiant : <strong class="mono">{{ cree.username }}</strong> ·
+      mot de passe temporaire : <strong class="mono">{{ cree.password }}</strong> ·
+      niveau <strong>{{ cree.niveau }}</strong>
+    </span>
+    <span style="display:block" class="text-sm">
+      Notez ce mot de passe maintenant : il n'est affiché qu'une seule fois.
+      L'étudiant devra le changer à sa première connexion.
+    </span>
+  </div>
+</div>
+{% endif %}
+
+{% if erreur %}
+<div class="alert alert-danger mb-2">{{ icon('alert') }} <div><strong>Création impossible.</strong><span style="display:block">{{ erreur }}</span></div></div>
+{% endif %}
+
+<div class="row" style="gap:1rem;align-items:flex-start;flex-wrap:wrap">
+  <section class="card" style="flex:1;min-width:min(100%,340px)">
+    <div class="card-head">
+      <h2 class="card-title">{{ icon('users') }} Identité de l'étudiant</h2>
+    </div>
+    <form method="post" action="{{ url_for('deutsch_admin.nouveau') }}" class="stack" style="display:grid;gap:.8rem">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="row" style="gap:.6rem;flex-wrap:wrap">
+        <div class="field" style="flex:1;min-width:150px">
+          <label for="first_name">Prénom</label>
+          <input id="first_name" name="first_name" value="{{ form.first_name }}" required autocomplete="off" maxlength="80">
+        </div>
+        <div class="field" style="flex:1;min-width:150px">
+          <label for="last_name">Nom</label>
+          <input id="last_name" name="last_name" value="{{ form.last_name }}" required autocomplete="off" maxlength="80">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="full_name">Nom affiché <span class="hint">(facultatif)</span></label>
+        <input id="full_name" name="full_name" value="{{ form.full_name }}" maxlength="160"
+               placeholder="Prénom Nom, tel qu'il apparaîtra dans le site">
+      </div>
+
+      <div class="field">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" type="email" value="{{ form.email }}" maxlength="160"
+               placeholder="prenom.nom@exemple.com" autocomplete="off">
+        <span class="hint">Sert aussi d'identifiant de connexion si l'identifiant est vide.</span>
+      </div>
+
+      <div class="field">
+        <label for="username">Identifiant <span class="hint">(facultatif)</span></label>
+        <input id="username" name="username" value="{{ form.username }}" maxlength="64"
+               placeholder="déduit de l'e-mail si laissé vide" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="niveau">Niveau principal</label>
+        <select id="niveau" name="niveau" required>
+          {% for niveau in niveaux %}
+          <option value="{{ niveau }}" {{ 'selected' if form.niveau == niveau }}>{{ labels[niveau] }}</option>
+          {% endfor %}
+        </select>
+        <span class="hint">
+          L'étudiant n'ouvrira que les cours de ce niveau. Les accès en plus se
+          donnent sur sa fiche, un par un.
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="password">Mot de passe temporaire</label>
+        <input id="password" name="password" type="text" value="" maxlength="120"
+               placeholder="Laisser vide pour en générer un" autocomplete="new-password">
+        <span class="hint">
+          10 caractères minimum, avec majuscule, minuscule, chiffre et caractère
+          spécial. L'étudiant devra le changer à sa première connexion.
+        </span>
+      </div>
+
+      <div class="row" style="gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-primary" type="submit">{{ icon('plus', 16) }} Créer le compte</button>
+        <a class="btn btn-ghost" href="{{ url_for('deutsch_admin.index') }}">Annuler</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="card" style="flex:0 1 320px;min-width:min(100%,280px)">
+    <div class="card-head"><h2 class="card-title">{{ icon('shield') }} Ce que reçoit le compte</h2></div>
+    <ul class="text-sm" style="margin:0;padding-left:1.1rem;line-height:1.7">
+      <li>Rôle <strong>Étudiant Deutsch</strong>, niveau <strong>{{ form.niveau or 'choisi ci-contre' }}</strong>.</li>
+      <li>Accès à <strong>Aller en Allemagne</strong> : cours, leçons, vocabulaire, écoute, exercices, évaluations, progression, révisions.</li>
+      <li>Accès à la <strong>Battle Allemagne</strong> (classements, points, récompenses).</li>
+      <li><strong>Pas</strong> d'accès aux cours scolaires, devoirs, bibliothèque, modules, examens trimestriels, ni à la Battle Étudiants.</li>
+      <li>Mot de passe à changer dès la première connexion.</li>
+    </ul>
+    <p class="text-muted text-sm" style="margin:.9rem 0 0">
+      Aucun autre rôle n'est modifié : les élèves, professeurs et administrateurs
+      existants gardent exactement leurs accès.
+    </p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{# Build 1.005.2 — une page de publications (premier écran ou défilement infini). #}
+{# Build 1.035.0 — l'import est fait ICI : ce fragment est aussi rendu seul par
+   /actualites/api/fil (défilement infini). Sans lui, une page vide ou une
+   recherche sans résultat provoquait une erreur 500 (« 'icon' is undefined »). #}
+{% from "macros.html" import icon, avatar %}
+{% for post in posts %}
+  {% include "actualites/_carte.html" %}
+{% else %}
+  {% if page == 1 %}
+  <div class="act-empty">
+    <span class="act-empty-ic">{{ icon('megaphone', 32) }}</span>
+    <h3>Le fil est encore calme</h3>
+    <p>Personne n'a publié pour le moment. Lancez la conversation : un cours, une question,
+       un défi ou une photo de votre meilleur travail.</p>
+  </div>
+  {% endif %}
+{% endfor %}

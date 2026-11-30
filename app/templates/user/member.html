@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+
+{% block title %}{{ membre.display_name }}{% endblock %}
+{% block page_title %}{{ membre.display_name }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub" id="membre-sous-titre">@{{ membre.username }} · {{ role_labels.get(membre.role) }}{% if membre.role == 'user' and niveau %} · {{ niveau }}{% endif %}</p>{% endblock %}
+
+{% block content %}
+<div class="grid" style="grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:1rem">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('user') }} Profil</h2>
+        {{ role_badge(membre.role) }}
+      </div>
+      <div class="card-body">
+        <div class="member-head">
+          <span class="hero-avatar">{{ avatar(membre, 'xl', membre.is_online()) }}</span>
+          <div class="member-id">
+            <strong>{{ membre.display_name }}</strong>
+            <div class="text-sm text-muted">@{{ membre.username }}{% if membre.pseudo %} · « {{ membre.pseudo }} »{% endif %}</div>
+            <div class="row mt-1" style="gap:.4rem;flex-wrap:wrap">
+              {% if membre.is_online() %}
+              <span class="badge badge-success"><span class="dot dot-green"></span> En ligne</span>
+              {% else %}
+              <span class="badge badge-neutral"><span class="dot dot-red"></span> {{ time_ago(membre.last_seen_at) }}</span>
+              {% endif %}
+              {% if membre.role == 'user' and niveau %}
+              <span class="badge badge-brand">{{ icon('award', 14) }} {{ niveau }}</span>
+              {% endif %}
+              {% if membre.professor_title %}
+              <span class="badge badge-info">{{ icon('shield', 14) }} {{ membre.professor_title }}</span>
+              {% endif %}
+              <span class="text-xs text-muted">{{ icon('calendar', 14) }} Membre depuis {{ fmt_date(membre.created_at) }}</span>
+            </div>
+          </div>
+        </div>
+
+        {% if membre.bio %}
+        <p class="mt-2" style="white-space:pre-line">{{ membre.bio }}</p>
+        {% else %}
+        <p class="text-sm text-muted mt-2" style="margin-bottom:0">
+          {{ membre.first_name or membre.display_name }} n'a pas encore écrit de présentation.
+        </p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">{{ icon('message') }} Dernières publications</h2>
+        <a class="btn btn-sm btn-ghost" href="{{ url_for('actualites.index') }}">Voir le fil d'actualité {{ icon('arrow-right', 15) }}</a>
+      </div>
+      <div class="card-body">
+        {% if publications %}
+        <div class="stack" style="gap:.7rem">
+          {% for post in publications %}
+          <article class="mini-post">
+            <div class="mini-post-head">
+              {{ avatar(membre, 'xs', membre.is_online()) }}
+              <strong>{{ membre.display_name }}</strong>
+              <span class="text-xs text-muted">{{ time_ago(post.created_at) }}</span>
+            </div>
+            {% if post.body %}<p class="text-sm" style="margin:.35rem 0 0;white-space:pre-line">{{ post.body }}</p>{% endif %}
+            <a class="text-xs" style="color:var(--accent)" href="{{ url_for('actualites.index') }}#post-{{ post.id }}">
+              {{ icon('news', 13) }} Voir dans les actualités
+            </a>
+            {% if post.image_filename %}
+            <a href="{{ url_for('social.media', filename=post.image_filename) }}"
+               target="_blank" rel="noopener" style="display:block;margin-top:.4rem">
+              <img class="mini-post-img" loading="lazy" decoding="async" src="{{ url_for('social.media', filename=post.image_filename) }}"
+                   alt="Photo publiée par {{ membre.display_name }}" loading="lazy">
+            </a>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-muted" style="margin:0">Aucune publication pour l'instant.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('send') }} Contacter</h2></div>
+      <div class="card-body">
+        {% if peut_ecrire(current_user, membre) %}
+        <a class="btn btn-primary btn-block mb-1" href="{{ url_for('social.messages', room=salon_dm) }}">
+          {{ icon('message', 16) }} Discuter
+        </a>
+        <p class="text-xs text-muted" style="margin:.35rem 0 0">
+          Conversation privée, visible de vous deux seulement.
+        </p>
+        {% else %}
+        <p class="text-sm text-muted" style="margin:0">
+          {{ icon('lock', 15) }} Les messages privés sont réservés aux élèves de la même classe.
+          Retrouvez vos camarades dans <a href="{{ url_for('user.online_users') }}">Utilisateurs en ligne</a>
+          et discutez avec tout le monde dans le
+          <a href="{{ url_for('social.messages', room='general') }}">salon général</a>.
+        </p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('chart') }} Activité</h2></div>
+      <div class="card-body">
+        {{ progress_bar(chiffres.avancement.percent,
+                        chiffres.avancement.done ~ ' / ' ~ chiffres.avancement.total ~ ' leçons suivies') }}
+        <hr class="divider">
+        <div class="row-between text-sm"><span class="text-muted">Leçons terminées</span><strong>{{ chiffres.lecons }}</strong></div>
+        <div class="row-between text-sm mt-1"><span class="text-muted">Évaluations corrigées</span><strong>{{ chiffres.evaluations }}</strong></div>
+        <div class="row-between text-sm mt-1"><span class="text-muted">Réussies</span><strong>{{ chiffres.reussies }}</strong></div>
+        <div class="row-between text-sm mt-1"><span class="text-muted">Moyenne</span><strong>{{ chiffres.moyenne }}%</strong></div>
+        <div class="row-between text-sm mt-1"><span class="text-muted">Dernière activité</span><strong>{{ time_ago(membre.last_seen_at) }}</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">{{ icon('shield') }} Vie privée</h2></div>
+      <div class="card-body text-sm text-muted" style="margin:0">
+        Fiche publique : photo, nom, rôle, niveau et activité pédagogique.
+        L'adresse e-mail et les données de sécurité restent privées.
+      </div>
+    </section>
+  </aside>
+</div>
+
+<div class="row mt-2">
+  <a class="btn btn-ghost" href="{{ url_for('user.online_users') }}">{{ icon('arrow-left') }} Utilisateurs en ligne</a>
+</div>
+{% endblock %}

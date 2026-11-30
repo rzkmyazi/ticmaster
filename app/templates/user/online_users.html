@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+
+{% block title %}Utilisateurs en ligne{% endblock %}
+{% block page_title %}Utilisateurs en ligne{% endblock %}
+{% block page_subtitle %}<p class="page-sub">
+  {% if classe_filtree %}{{ ma_classe }} · seuls les élèves de votre classe apparaissent ici
+  {% else %}Contour vert : actif · contour rouge : inactif{% endif %}
+</p>{% endblock %}
+
+{% block content %}
+{% if classe_filtree %}
+<div class="card mb-2 class-scope">
+  <div class="card-body text-sm">
+    <strong>{{ icon('lock', 16) }} Ma classe : {{ ma_classe }}</strong>
+    <span>Vous voyez et vous écrivez aux élèves de votre classe, ainsi qu'à vos professeurs.
+      Le <a href="{{ url_for('social.messages', room='general') }}">salon général</a> reste ouvert
+      à tous les membres de la plateforme.</span>
+  </div>
+</div>
+{% endif %}
+
+<div class="row-between mb-2">
+  <div class="row">
+    <span class="badge badge-success"><span class="dot dot-green"></span> {{ online|length }} en ligne</span>
+    <span class="badge badge-danger"><span class="dot dot-red"></span> {{ offline|length }} inactif{{ 's' if offline|length > 1 }}</span>
+    <a class="badge badge-brand" href="{{ url_for('social.messages', room='general') }}">{{ icon('globe', 13) }} Salon général</a>
+    <span class="text-xs text-muted">Fenêtre d'activité : {{ window }} secondes</span>
+  </div>
+  <form method="get" class="row" style="gap:.4rem">
+    <div class="quick-search">
+      {{ icon('search') }}
+      <label class="sr-only" for="q">Rechercher</label>
+      <input id="q" type="search" name="q" value="{{ q }}" placeholder="Rechercher un membre…">
+    </div>
+    <button class="btn btn-sm btn-outline" type="submit">Filtrer</button>
+  </form>
+</div>
+
+<section class="card mb-2">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('users') }} Connectés maintenant</h2>
+    <button class="btn btn-sm btn-ghost" type="button" data-reload>{{ icon('refresh') }} Actualiser</button>
+  </div>
+  <div class="card-body">
+    {% if online %}
+    <div class="people-grid">
+      {% for person in online %}
+      <div class="person is-online">
+        {{ avatar(person, 'md', true) }}
+        <div class="person-txt">
+          <strong>{{ person.full_name or person.username }}</strong>
+          <small>{{ role_labels.get(person.role) }}{% if person.role == 'user' %} · {{ etiquette_classe(person) }}{% endif %} · actif {{ time_ago(person.last_seen_at) }}</small>
+        </div>
+        {% if person.id == current_user.id %}
+        <div class="person-actions">
+          <a class="btn btn-sm btn-ghost" href="{{ url_for('user.profile') }}">{{ icon('user', 15) }} C'est vous — mon profil</a>
+        </div>
+        {% else %}
+        <div class="person-actions">
+          <a class="btn btn-sm btn-primary"
+             href="{{ url_for('social.messages', room='dm:' ~ ([current_user.id, person.id]|sort|join(':'))) }}">
+            {{ icon('message', 15) }} Discuter
+          </a>
+          <a class="btn btn-sm btn-outline" href="{{ url_for('user.member', username=person.username) }}">
+            {{ icon('user', 15) }} Voir le profil
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-muted">Personne n'est connecté pour l'instant.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('clock') }} Inactifs</h2>
+  </div>
+  <div class="card-body">
+    {% if offline %}
+    <div class="people-grid">
+      {% for person in offline %}
+      <div class="person is-offline">
+        {{ avatar(person, 'md', false) }}
+        <div class="person-txt">
+          <strong>{{ person.full_name or person.username }}</strong>
+          <small>{{ role_labels.get(person.role) }}{% if person.role == 'user' %} · {{ etiquette_classe(person) }}{% endif %} · {{ time_ago(person.last_seen_at) }}</small>
+        </div>
+        <span class="dot dot-red"></span>
+        {% if person.id == current_user.id %}
+        <div class="person-actions">
+          <a class="btn btn-sm btn-ghost" href="{{ url_for('user.profile') }}">{{ icon('user', 15) }} C'est vous — mon profil</a>
+        </div>
+        {% else %}
+        <div class="person-actions">
+          <a class="btn btn-sm btn-outline"
+             href="{{ url_for('social.messages', room='dm:' ~ ([current_user.id, person.id]|sort|join(':'))) }}">
+            {{ icon('message', 15) }} Discuter
+          </a>
+          <a class="btn btn-sm btn-ghost" href="{{ url_for('user.member', username=person.username) }}">
+            {{ icon('user', 15) }} Voir le profil
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-muted">Tous les membres sont en ligne.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

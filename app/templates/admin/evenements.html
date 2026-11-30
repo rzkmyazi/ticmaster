@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, confirm_form %}
+
+{% block title %}Événements visuels{% endblock %}
+{% block page_title %}🎨 Événements visuels{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Un univers graphique pour toute la plateforme — réservé au fondateur</p>{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evenements-admin.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set fenetre = etat.window %}
+
+{# ============================ 1. ÉTAT DE L'ÉVÉNEMENT ==================== #}
+<section class="evt-hero{{ ' is-live' if fenetre == 'running' }}" id="apercu">
+  <div class="evt-hero-main">
+    {% if theme_actif %}
+      <span class="evt-hero-emoji" aria-hidden="true">{{ theme_actif.emoji }}</span>
+    {% else %}
+      <span class="evt-hero-emoji evt-hero-emoji--off" aria-hidden="true">🎨</span>
+    {% endif %}
+    <div class="evt-hero-txt">
+      <span class="evt-eyebrow">{{ icon('sparkles', 14) }}
+        {%- if fenetre == 'running' %} Thème actuellement actif
+        {%- elif fenetre == 'pending' %} Univers programmé
+        {%- elif fenetre == 'expired' %} Dernier univers appliqué
+        {%- elif theme_actif %} Univers sélectionné — inactif
+        {%- else %} Thème actuellement actif{% endif %}</span>
+      <h2 class="evt-hero-title">{{ theme_actif.name if theme_actif else 'Design d\'origine de TIC MASTER' }}</h2>
+      <p class="evt-hero-sub">
+        {% if fenetre == 'running' and applique %}
+          Appliqué à toutes les pages, pour tous les comptes.
+        {% elif fenetre == 'pending' %}
+          Programmé — il s'activera automatiquement le {{ fmt_dt(etat.starts_at) }}.
+        {% elif fenetre == 'expired' %}
+          Période terminée le {{ fmt_dt(etat.ends_at) }} : le thème d'origine est revenu.
+        {% elif theme_actif %}
+          Thème prêt, mais l'événement n'est pas en cours.
+        {% else %}
+          Aucun événement en cours : le thème habituel est affiché partout.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="evt-hero-state">
+    {% if fenetre == 'running' %}
+      <span class="evt-pill evt-pill--live"><span class="evt-dot"></span> Actif</span>
+    {% elif fenetre == 'pending' %}
+      <span class="evt-pill evt-pill--wait">{{ icon('hourglass', 13) }} Programmé</span>
+    {% elif fenetre == 'expired' %}
+      <span class="evt-pill evt-pill--done">{{ icon('check-circle', 13) }} Terminé</span>
+    {% else %}
+      <span class="evt-pill evt-pill--off">{{ icon('pause', 13) }} Inactif</span>
+    {% endif %}
+  </div>
+
+  <dl class="evt-hero-dates">
+    <div>
+      <dt>Date d'activation</dt>
+      <dd>{% if etat.starts_at %}{{ fmt_dt(etat.starts_at) }}{% elif etat.since and fenetre in ('running', 'expired') %}{{ fmt_dt(etat.since) }}{% else %}Immédiate{% endif %}</dd>
+    </div>
+    <div>
+      <dt>Date de désactivation</dt>
+      <dd>{{ fmt_dt(etat.ends_at) if etat.ends_at else 'Manuelle' }}</dd>
+    </div>
+    <div>
+      <dt>Univers disponibles</dt>
+      <dd>{{ resume.total_actifs }} <span class="evt-muted">/ {{ resume.total }}</span></dd>
+    </div>
+    <div>
+      <dt>Bandeau</dt>
+      <dd>{{ 'Affiché' if etat.banner_enabled else 'Masqué' }}</dd>
+    </div>
+  </dl>
+
+  <div class="evt-hero-actions">
+    {% if fenetre in ('running', 'pending') %}
+    <form method="post" action="{{ url_for('evenements.desactiver') }}" class="inline-form"
+          data-confirm="Désactiver l'événement et restaurer le design d'origine de TIC MASTER ? Les personnalisations sont conservées.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+      <button type="submit" class="btn btn-outline">{{ icon('refresh', 16) }} <span>↩ Restaurer le thème original</span></button>
+    </form>
+    {% endif %}
+    {% if theme_actif %}
+    <a class="btn btn-ghost" href="{{ url_for('evenements.apercu', key=theme_actif.key) }}">{{ icon('eye', 16) }} Prévisualiser</a>
+    <a class="btn btn-ghost" href="{{ url_for('evenements.personnaliser', key=theme_actif.key) }}">{{ icon('sliders', 16) }} Personnaliser</a>
+    {% endif %}
+  </div>
+</section>
+
+{# ============================ 2. CATALOGUE ============================== #}
+<div class="evt-section" id="themes">
+  <div class="evt-section-head">
+    <h3>{{ icon('grid', 17) }} Univers visuels</h3>
+    <span class="badge">{{ resume.total_actifs }} disponible{{ 's' if resume.total_actifs > 1 }}</span>
+  </div>
+  <p class="evt-hint">
+    Chaque univers transforme les couleurs, les bordures, les ombres, la typographie
+    et les animations de <strong>toutes les pages</strong> — accueil, connexion, cours,
+    exercices, bulletins, battle, messages, actualités, profil, administration.
+  </p>
+
+  <div class="evt-grid">
+    {% for t in themes %}
+    <article class="evt-card{{ ' is-current' if theme_actif and theme_actif.key == t.key and fenetre == 'running' }}{{ ' is-off' if not t.is_enabled }}"
+             style="--card-accent: {{ t.palette.accent }}; --card-accent-2: {{ t.palette.accent_2 }}; --card-bg: {{ t.palette.surface_solid }}; --card-bg-2: {{ t.palette.bg }};">
+      <header class="evt-card-head">
+        <span class="evt-card-emoji" aria-hidden="true">{{ t.emoji }}</span>
+        <div class="evt-card-id">
+          <h4>{{ t.name }}</h4>
+          <span class="evt-card-tag">{{ t.tagline }}</span>
+        </div>
+        {% if theme_actif and theme_actif.key == t.key and fenetre == 'running' %}
+        <span class="evt-pill evt-pill--live"><span class="evt-dot"></span> Actif</span>
+        {% elif not t.is_enabled %}
+        <span class="evt-pill evt-pill--off">Retiré</span>
+        {% endif %}
+      </header>
+
+      <p class="evt-card-desc">{{ t.description }}</p>
+
+      <div class="evt-swatches" aria-hidden="true">
+        {% for cle in ('accent', 'accent_2', 'bg', 'text') %}
+        <span class="evt-swatch" style="background: {{ t.palette[cle] }}"></span>
+        {% endfor %}
+      </div>
+
+      <div class="evt-card-actions">
+        <form method="post" action="{{ url_for('evenements.activer') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+          <input type="hidden" name="key" value="{{ t.key }}">
+          <button type="submit" class="btn btn-primary btn-sm"
+                  {% if not t.is_enabled %}disabled title="Retiré du catalogue"{% endif %}>
+            {{ icon('play', 14) }} <span>Activer</span>
+          </button>
+        </form>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('evenements.apercu', key=t.key) }}">{{ icon('eye', 14) }} Aperçu</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('evenements.personnaliser', key=t.key) }}">{{ icon('sliders', 14) }} Personnaliser</a>
+        <form method="post" action="{{ url_for('evenements.disponibilite', key=t.key) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+          <input type="hidden" name="enabled" value="{{ '0' if t.is_enabled else '1' }}">
+          <button type="submit" class="btn btn-ghost btn-sm" aria-label="{{ 'Retirer du catalogue' if t.is_enabled else 'Remettre dans le catalogue' }}"
+                  title="{{ 'Retirer du catalogue' if t.is_enabled else 'Remettre dans le catalogue' }}">
+            {{ icon('ban' if t.is_enabled else 'check', 14) }}
+          </button>
+        </form>
+        {% if not t.is_builtin %}
+        <form method="post" action="{{ url_for('evenements.supprimer', key=t.key) }}" class="inline-form"
+              data-confirm="Supprimer définitivement l'univers « {{ t.name }} » ?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+          <button type="submit" class="btn btn-ghost btn-sm evt-danger" title="Supprimer cet univers"
+                  aria-label="Supprimer l'univers {{ t.name }}">{{ icon('trash', 14) }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+{# ============================ 3. PROGRAMMATION + BANDEAU ================ #}
+<div class="evt-two">
+  <section class="evt-panel" id="programmation">
+    <div class="evt-section-head">
+      <h3>{{ icon('calendar', 17) }} Programmation automatique</h3>
+    </div>
+    <p class="evt-hint">Le serveur applique et retire le thème tout seul, à l'heure de Madagascar (UTC+3). Laissez vide pour « immédiat » ou « sans limite ».</p>
+    <form method="post" action="{{ url_for('evenements.programmer') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+      <div class="field">
+        <label for="prog-key">Univers</label>
+        <select id="prog-key" name="key">
+          <option value="">— conserver le thème armé —</option>
+          {% for t in themes if t.is_enabled %}
+          <option value="{{ t.key }}" {{ 'selected' if etat.key == t.key }}>{{ t.emoji }} {{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="evt-form-row">
+        <div class="field">
+          <label for="prog-debut">Début</label>
+          <input type="datetime-local" id="prog-debut" name="debut" value="{{ debut_local }}">
+        </div>
+        <div class="field">
+          <label for="prog-fin">Fin</label>
+          <input type="datetime-local" id="prog-fin" name="fin" value="{{ fin_local }}">
+        </div>
+      </div>
+      <div class="evt-form-actions">
+        <button class="btn btn-primary" type="submit">{{ icon('save', 15) }} Enregistrer la programmation</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-effacer-dates>Effacer les dates</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="evt-panel" id="bandeau">
+    <div class="evt-section-head">
+      <h3>{{ icon('megaphone', 17) }} Bandeau événementiel</h3>
+      <span class="badge {{ 'badge--active' if etat.banner_enabled }}">{{ 'Affiché' if etat.banner_enabled else 'Masqué' }}</span>
+    </div>
+    <p class="evt-hint">Un rappel discret en haut de chaque page, avec l'emoji de l'univers.</p>
+    <div class="evt-band-preview" aria-hidden="true">
+      <span class="event-banner-emoji">{{ theme_actif.emoji if theme_actif else '🎨' }}</span>
+      <span class="event-banner-text">
+        <span class="event-banner-title">{{ banner.title or (theme_actif.name ~ ' ACTIVÉ' if theme_actif else 'TIC MASTER — UN UNIVERS EST ACTIVÉ') }}</span>
+        <span class="event-banner-sub">{{ banner.sub or 'Bienvenue dans notre univers spécial !' }}</span>
+      </span>
+    </div>
+    <form method="post" action="{{ url_for('evenements.bandeau') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+      <div class="field">
+        <label class="evt-switch">
+          <input type="checkbox" name="enabled" value="1" {{ 'checked' if etat.banner_enabled }}>
+          <span>Afficher le bandeau pendant l'événement</span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="banner-title">Titre</label>
+        <input id="banner-title" type="text" name="title" maxlength="120" value="{{ etat.banner_title }}"
+               placeholder="{{ (theme_actif.name ~ ' ACTIVÉ') if theme_actif else 'TIC MASTER — MANGA MODE ACTIVÉ' }}">
+      </div>
+      <div class="field">
+        <label for="banner-sub">Sous-titre</label>
+        <input id="banner-sub" type="text" name="sub" maxlength="140" value="{{ etat.banner_sub }}"
+               placeholder="Bienvenue dans notre univers spécial !">
+      </div>
+      <button class="btn btn-primary" type="submit">{{ icon('save', 15) }} Enregistrer le bandeau</button>
+    </form>
+  </section>
+</div>
+
+{# ============================ 4. FOND D'ÉCRAN GLOBAL ==================== #}
+<section class="evt-panel" id="fond">
+  <div class="evt-section-head">
+    <h3>{{ icon('image', 17) }} Image de fond — appliquée à tous les thèmes</h3>
+    {% if resume.has_global_background %}<span class="badge badge--active">Active</span>{% endif %}
+  </div>
+  <p class="evt-hint">
+    Téléversez une image (PNG, JPG, WEBP — 2 Mo max) : elle sera posée derrière
+    <strong>tous</strong> les univers. Réglez sa transparence pour garder le texte lisible.
+  </p>
+  <div class="evt-fond">
+    {% if url_fond %}
+    <div class="evt-fond-thumb" style="background-image:url('{{ url_fond }}')"></div>
+    {% else %}
+    <div class="evt-fond-thumb evt-fond-thumb--empty">{{ icon('image', 22) }}</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('evenements.fond') }}" enctype="multipart/form-data" class="evt-fond-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+      <input type="hidden" name="keep" value="1">
+      <div class="field">
+        <label for="fond-image">Image</label>
+        <input id="fond-image" type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+      </div>
+      <div class="field">
+        <label for="fond-opacity">Transparence : <strong data-opacity-label>{{ etat.background_opacity }} %</strong></label>
+        <input id="fond-opacity" type="range" name="opacity" min="0" max="100" step="1"
+               value="{{ etat.background_opacity }}" data-opacity-range>
+      </div>
+      <div class="evt-form-actions">
+        <button class="btn btn-primary" type="submit">{{ icon('upload', 15) }} Enregistrer</button>
+      </div>
+    </form>
+    {% if resume.has_global_background %}
+    <form method="post" action="{{ url_for('evenements.fond_supprimer') }}" class="inline-form"
+          data-confirm="Retirer l'image de fond de tous les thèmes ?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+      <button class="btn btn-ghost btn-sm evt-danger" type="submit">{{ icon('trash', 14) }} Retirer l'image</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+{# ============================ 5. NOUVEL UNIVERS ========================= #}
+<section class="evt-panel" id="nouveau">
+  <div class="evt-section-head">
+    <h3>{{ icon('plus', 17) }} Créer un nouvel univers</h3>
+  </div>
+  <p class="evt-hint">Un univers de plus, entièrement personnalisable (couleurs, image, icône, typographie).</p>
+  <form method="post" action="{{ url_for('evenements.nouveau') }}" class="evt-new-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ url_for('evenements.index') }}">
+    <div class="evt-form-row">
+      <div class="field">
+        <label for="new-name">Nom</label>
+        <input id="new-name" type="text" name="name" maxlength="80" required placeholder="OCEAN MODE">
+      </div>
+      <div class="field evt-field-emoji">
+        <label for="new-emoji">Icône</label>
+        <input id="new-emoji" type="text" name="emoji" maxlength="8" placeholder="🌊">
+      </div>
+    </div>
+    <div class="field">
+      <label for="new-tagline">Accroche</label>
+      <input id="new-tagline" type="text" name="tagline" maxlength="140" placeholder="Vagues, écume et profondeurs">
+    </div>
+    <div class="evt-form-row evt-form-row--3">
+      <div class="field">
+        <label for="new-accent">Couleur principale</label>
+        <input id="new-accent" type="color" name="accent" value="#22d3ee">
+      </div>
+      <div class="field">
+        <label for="new-accent2">Couleur secondaire</label>
+        <input id="new-accent2" type="color" name="accent_2" value="#7dd3fc">
+      </div>
+      <div class="field">
+        <label for="new-bg">Arrière-plan</label>
+        <input id="new-bg" type="color" name="bg" value="#06121c">
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">{{ icon('sparkles', 15) }} Créer l'univers</button>
+  </form>
+</section>
+
+{# ============================ 6. COMMENT ÇA MARCHE ====================== #}
+<section class="evt-note">
+  <h4>{{ icon('info', 16) }} Comment la transformation est appliquée</h4>
+  <ul>
+    <li>Le thème actif est enregistré en base ; <strong>chaque page</strong> lit le même état serveur.</li>
+    <li>Le design de TIC MASTER repose sur des <strong>jetons CSS</strong> : l'univers les remplace tous d'un coup, sans dupliquer une seule page.</li>
+    <li>Seule la feuille d'effets de l'univers actif est chargée (2 Ko) : aucun téléchargement inutile.</li>
+    <li>Les navigateurs déjà ouverts se synchronisent en moins de 40 secondes, sans rechargement.</li>
+    <li>La préférence clair/sombre de chacun ne peut pas annuler l'événement, et la lenteur d'un appareil Android n'est jamais aggravée (animations désactivables).</li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  document.querySelectorAll('[data-opacity-range]').forEach(function (range) {
+    var label = document.querySelector('[data-opacity-label]');
+    range.addEventListener('input', function () {
+      if (label) label.textContent = range.value + ' %';
+      var couche = document.querySelector('.evt-fond-thumb');
+      if (couche) couche.style.opacity = Math.max(.25, range.value / 100);
+    });
+  });
+  var reset = document.querySelector('[data-effacer-dates]');
+  if (reset) reset.addEventListener('click', function () {
+    var d = document.getElementById('prog-debut');
+    var f = document.getElementById('prog-fin');
+    if (d) d.value = '';
+    if (f) f.value = '';
+  });
+})();
+</script>
+{% endblock %}

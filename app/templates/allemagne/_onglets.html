@@ -1,0 +1,29 @@
+{# Navigation du tableau de bord allemand — 11 entrées, toutes réelles. #}
+<nav class="de-onglets" aria-label="Navigation de l'espace allemand">
+  <a class="de-onglet{{ ' is-active' if onglet == 'accueil' }}" href="{{ url_for('allemagne.dashboard') }}"
+     {% if onglet == 'accueil' %}aria-current="page"{% endif %}><span aria-hidden="true">🏠</span> Accueil</a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'cours' }}" href="{{ url_for('allemagne.mes_cours') }}"
+     {% if onglet == 'cours' %}aria-current="page"{% endif %}><span aria-hidden="true">📚</span> Mes cours</a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'aupair' }}" href="{{ url_for('allemagne.aupair') }}"
+     {% if onglet == 'aupair' %}aria-current="page"{% endif %}><span aria-hidden="true">❤️</span> Parcours Au Pair</a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'vocabulaire' }}" href="{{ url_for('allemagne.vocabulaire') }}"
+     {% if onglet == 'vocabulaire' %}aria-current="page"{% endif %}><span aria-hidden="true">🧠</span> Vocabulaire</a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'ecoute' }}" href="{{ url_for('allemagne.ecoute') }}"
+     {% if onglet == 'ecoute' %}aria-current="page"{% endif %}><span aria-hidden="true">🎧</span> Écoute</a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'exercices' }}" href="{{ url_for('allemagne.exercices') }}"
+     {% if onglet == 'exercices' %}aria-current="page"{% endif %}><span aria-hidden="true">📝</span> Exercices</a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'evaluations' }}" href="{{ url_for('allemagne.evaluations') }}"
+     {% if onglet == 'evaluations' %}aria-current="page"{% endif %}><span aria-hidden="true">📝</span> Évaluations</a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'progression' }}" href="{{ url_for('allemagne.progression') }}"
+     {% if onglet == 'progression' %}aria-current="page"{% endif %}><span aria-hidden="true">📊</span> Ma progression</a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'assistante' }}" href="{{ url_for('allemagne.assistante_page') }}"
+     {% if onglet == 'assistante' %}aria-current="page"{% endif %}><span aria-hidden="true">💬</span> Assistante</a>
+  {# Build 1.042.4 : le nombre de pièces déjà prêtes s'affiche ici, sur toutes
+     les pages de l'espace. Il est lu dans la mémoire du navigateur (la même que
+     les cases) : aucun chiffre inventé côté serveur. #}
+  <a class="de-onglet{{ ' is-active' if onglet == 'demarches' }}" href="{{ url_for('allemagne.demarches_page') }}"
+     {% if onglet == 'demarches' %}aria-current="page"{% endif %}><span aria-hidden="true">🛂</span> Visa &amp; démarches
+     <span class="de-onglet-pastille" data-de-pieces-pastille hidden></span></a>
+  <a class="de-onglet{{ ' is-active' if onglet == 'parametres' }}" href="{{ url_for('allemagne.parametres') }}"
+     {% if onglet == 'parametres' %}aria-current="page"{% endif %}><span aria-hidden="true">⚙️</span> Paramètres</a>
+</nav>

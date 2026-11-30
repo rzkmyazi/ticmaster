@@ -1,0 +1,175 @@
+{% extends "base_public.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Mon dossier {{ demande.reference }} · Aller en Allemagne{% endblock %}
+
+{% block content %}
+{% include "public/_styles_inscription.html" %}
+<div class="ins-wrap ins-suivi">
+
+  {% if demande is none %}
+  {# -------------------- La recherche par téléphone -------------------- #}
+  <div class="ins-suivi-tete">
+    <p class="ins-eyebrow">Mon dossier</p>
+    <h1 class="ins-suivi-titre">Où en est ma demande&nbsp;?</h1>
+    <p class="ins-chapeau">
+      Indiquez le <strong>numéro de téléphone</strong> que vous avez donné lors de
+      votre inscription. Vous verrez aussitôt où en est votre dossier — sans avoir
+      à remplir le formulaire une seconde fois.
+    </p>
+  </div>
+
+  {% if introuvable %}
+  <div class="ins-alerte" role="alert">
+    <strong>Aucun dossier ne correspond à ce numéro.</strong>
+    <ul>
+      <li>Vérifiez les chiffres : le numéro doit être celui du dossier, avec ou sans l'indicatif (+261).</li>
+      <li>Vous n'avez jamais déposé de dossier&nbsp;? Le formulaire d'inscription est
+        <a href="{{ url_for('public.inscription_allemagne', nouveau=1) }}">par ici</a>.</li>
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('public.inscription_suivi') }}" class="ins-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="ins-groupe">
+      <legend>
+        <span class="ins-groupe-ic" aria-hidden="true">📱</span>
+        <span class="ins-groupe-txt"><strong>Votre téléphone</strong>
+          <span class="text-xs text-muted">celui que vous avez saisi à l'inscription</span></span>
+      </legend>
+      <div class="ins-grille">
+        <div class="ins-champ is-large">
+          <label for="suivi-tel">Numéro de téléphone</label>
+          <input type="tel" id="suivi-tel" name="telephone" value="{{ valeurs.telephone }}"
+                 autocomplete="tel" inputmode="tel" placeholder="+261 34 12 345 67" required>
+          <span class="ins-aide">Exemple : +261 34 12 345 67 ou 034 12 345 67.</span>
+        </div>
+      </div>
+    </fieldset>
+    <div class="ins-envoi">
+      <p class="text-xs text-muted">Aucune donnée n'est affichée si le numéro ne correspond pas à un dossier.</p>
+      <button type="submit" class="btn btn--primary">
+        {{ icon('search', 16) }} Voir l'état de ma demande
+      </button>
+    </div>
+  </form>
+
+  <p class="text-xs text-muted ins-confirm-pied">
+    Pas encore de dossier&nbsp;?
+    <a href="{{ url_for('public.inscription_allemagne', nouveau=1) }}">Créer mon compte — Aller en Allemagne</a>
+  </p>
+
+  {% else %}
+  {# -------------------- L'état du dossier trouvé -------------------- #}
+
+  {# ---------------------------------------------------------------- #}
+  {# L'état du dossier — le message exact demandé par le fondateur.     #}
+  {# ---------------------------------------------------------------- #}
+  <div class="ins-suivi-tete">
+    <span class="ins-suivi-ic
+      {% if suivi.accepte %}is-ok{% elif suivi.refuse %}is-ko{% else %}is-attente{% endif %}"
+      aria-hidden="true">
+      {{ icon('check-circle', 32) if suivi.accepte else icon('x', 32) if suivi.refuse else icon('hourglass', 32) }}
+    </span>
+    <p class="ins-eyebrow">Suivi de votre demande</p>
+    <h1 class="ins-suivi-titre
+      {% if suivi.accepte %}is-ok{% elif suivi.refuse %}is-ko{% endif %}">{{ suivi.titre }}</h1>
+    <p class="ins-chapeau">{{ suivi.texte }}</p>
+    <p class="ins-suivi-ref">Dossier <strong>{{ demande.reference }}</strong>
+      · déposé le {{ demande.cree_le.strftime('%d/%m/%Y') }}</p>
+  </div>
+
+  {# ---------------------------------------------------------------- #}
+  {# Ce que la personne a déclaré — pour qu'elle se reconnaisse.        #}
+  {# ---------------------------------------------------------------- #}
+  <div class="ins-suivi-fiche">
+    <dl>
+      <div><dt>Nom</dt><dd>{{ demande.nom_affichage }}</dd></div>
+      {% if demande.pseudo %}<div><dt>Pseudo</dt><dd>{{ demande.pseudo }}</dd></div>{% endif %}
+      <div><dt>Téléphone</dt><dd>{{ demande.telephone }}</dd></div>
+      <div><dt>E-mail</dt><dd>{{ demande.email }}</dd></div>
+      <div><dt>Projet</dt><dd>{{ demande.objectif_label }}</dd></div>
+      <div><dt>Niveau d'allemand</dt><dd>{{ (demande.niveau_allemand or '—')|upper }}</dd></div>
+      <div><dt>Départ souhaité</dt><dd>{{ demande.date_depart_label }}</dd></div>
+    </dl>
+    <p class="text-xs text-muted">
+      Ce ne sont pas vos informations&nbsp;?
+      <a href="{{ url_for('public.inscription_suivi') }}?autre=1">Chercher un autre dossier</a>
+    </p>
+  </div>
+
+  {# ---------------------------------------------------------------- #}
+  {# Ce qu'il faut faire maintenant, selon l'état.                      #}
+  {# ---------------------------------------------------------------- #}
+  {% if suivi.statut == 'en_attente' %}
+  <div class="ins-rappel">
+    <p><strong>En attendant, deux choses accélèrent tout :</strong></p>
+    <ul>
+      <li>rassembler le passeport (validité ≥ 6 mois après le retour) et l'acte de naissance ;</li>
+      <li>relire les 15 pièces du dossier visa — elles sont sur la page d'inscription.</li>
+    </ul>
+    <div class="ins-hero-actions">
+      <a class="btn btn--ghost" href="{{ url_for('public.inscription_allemagne') }}#reperes">
+        Revoir les repères du visa</a>
+    </div>
+  </div>
+
+  {% elif suivi.statut == 'approuvee' %}
+  <div class="ins-rappel">
+    <p><strong>Votre compte vous attend.</strong> Connectez-vous avec votre pseudo
+      <strong>{{ demande.pseudo or demande.identifiant_souhaite or '—' }}</strong>
+      (ou votre e-mail <strong>{{ demande.email }}</strong>) et
+      <strong>le mot de passe que vous avez choisi à l'inscription</strong>.
+      Rien ne vous a été transmis : c'est vous qui l'avez défini, et vous seul
+      le connaissez.</p>
+    <div class="ins-hero-actions">
+      <a class="btn btn--primary" href="{{ url_for('auth.login') }}">
+        {{ icon('lock', 15) }} Se connecter</a>
+    </div>
+  </div>
+
+  {% else %}
+  {# Refusée ou annulée : le fondateur demande explicitement de renvoyer vers
+     l'administrateur. Le motif, quand il existe, est affiché tel quel. #}
+  <div class="ins-rappel ins-rappel--ko">
+    <p><strong>Contacter l'administrateur</strong></p>
+    {% if demande.note_admin %}
+    <p class="ins-motif"><strong>Motif indiqué :</strong> {{ demande.note_admin }}</p>
+    {% endif %}
+    <ul>
+      <li>indiquez votre numéro de dossier <strong>{{ demande.reference }}</strong> ;</li>
+      <li>précisez ce que vous pensez pouvoir corriger ;</li>
+      <li>n'envoyez pas un second dossier : il serait refusé pour doublon.</li>
+    </ul>
+    <div class="ins-hero-actions">
+      {% if contact_admin_email %}
+      <a class="btn btn--primary" href="mailto:{{ contact_admin_email }}?subject=Dossier {{ demande.reference }}">
+        {{ icon('mail', 15) }} Écrire à l'administrateur</a>
+      {% endif %}
+      <a class="btn btn--ghost" href="#contact">Comment nous joindre</a>
+    </div>
+  </div>
+
+  <div class="ins-aide-bloc" id="contact">
+    <h2>Nous joindre</h2>
+    <p>
+      L'administration répond sur WhatsApp au numéro que vous avez indiqué, et par
+      e-mail{% if contact_admin_email %} à <a href="mailto:{{ contact_admin_email }}">{{ contact_admin_email }}</a>{% endif %}.
+      Rappelez toujours le numéro de dossier <strong>{{ demande.reference }}</strong> :
+      c'est lui qui permet de retrouver votre dossier immédiatement.
+    </p>
+    <p class="text-xs text-muted">
+      Vous pouvez aussi écrire sur la page Facebook <strong>Aupairworld MADA</strong>,
+      en message privé.
+    </p>
+  </div>
+  {% endif %}
+
+  <p class="text-xs text-muted ins-confirm-pied">
+    Cette page est accessible avec le numéro de téléphone utilisé lors du dépôt.
+    Elle n'affiche que ce que vous avez déclaré et l'état de votre dossier.
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

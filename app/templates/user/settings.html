@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Paramètres{% endblock %}
+{% block page_title %}Paramètres{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Affichage, notifications et sécurité de votre compte</p>{% endblock %}
+
+{% block content %}
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-head"><h2 class="card-title">{{ icon('sun') }} Affichage et notifications</h2></div>
+    <div class="card-body">
+      <form method="post" data-prefs-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="section" value="affichage">
+
+        <div class="field">
+          <label for="theme">Thème de l’interface</label>
+          <select id="theme" name="theme" data-theme-select>
+            {% set choix = current_user.theme_pref %}
+            <option value="dark" {{ 'selected' if choix == 'dark' or not choix }}>Sombre (bleu nuit)</option>
+            <option value="light" {{ 'selected' if choix == 'light' }}>Clair</option>
+          </select>
+          <span class="hint">Le choix est enregistré sur votre compte et s’applique sur vos autres appareils.</span>
+        </div>
+
+        <label class="checkbox mb-2">
+          <input type="checkbox" name="banner" value="1" {{ 'checked' if current_user.banner_notifications }}>
+          <span>Afficher une bannière discrète lorsqu’une notification arrive</span>
+        </label>
+
+        <button class="btn btn-primary" type="submit">{{ icon('save') }} Enregistrer</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2 class="card-title">{{ icon('shield') }} Sécurité du compte</h2></div>
+    <div class="card-body">
+      <p class="text-sm text-muted" style="margin-top:0">
+        Votre mot de passe n’est jamais stocké en clair : il est haché (Argon2id) côté serveur.
+        Chaque modification déconnecte automatiquement les autres appareils.
+      </p>
+      <ul class="settings-list">
+        <li>
+          <span>{{ icon('lock', 16) }} Mot de passe</span>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('auth.change_password') }}">Modifier</a>
+        </li>
+        <li>
+          <span>{{ icon('user', 16) }} Profil, photo, informations</span>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('user.profile') }}">Ouvrir</a>
+        </li>
+        <li>
+          <span>{{ icon('history', 16) }} Historique d’apprentissage</span>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('user.history') }}">Consulter</a>
+        </li>
+        <li>
+          <span>{{ icon('bell', 16) }} Notifications</span>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('notifications.index') }}">Voir l’historique</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<section class="card mt-2">
+  <div class="card-head"><h2 class="card-title">{{ icon('info') }} À propos de votre compte</h2></div>
+  <div class="card-body text-sm">
+    <div class="kv-grid">
+      <div><span class="text-muted">Identifiant</span><strong>{{ current_user.username }}</strong></div>
+      <div><span class="text-muted">Nom affiché</span><strong>{{ current_user.full_name or current_user.username }}</strong></div>
+      <div><span class="text-muted">Rôle</span>{{ role_badge(current_user.role) }}</div>
+      <div><span class="text-muted">Compte créé le</span><strong>{{ fmt_dt(current_user.created_at) }}</strong></div>
+      <div><span class="text-muted">Dernière connexion</span><strong>{{ fmt_dt(current_user.last_login_at) }}</strong></div>
+      <div><span class="text-muted">Dernière activité</span><strong>{{ time_ago(current_user.last_seen_at) }}</strong></div>
+    </div>
+    <p class="text-muted" style="margin-bottom:0">
+      Le compte est géré par l’administration de TIC MASTER : aucune inscription publique n’existe.
+      Pour toute demande (nom, classe, photo, mot de passe oublié), passez par
+      <a href="{{ url_for('social.messages') }}">la messagerie</a> ou la
+      <a href="{{ url_for('auth.forgot_password') }}">récupération de mot de passe</a>.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+  (function () {
+    // Le thème choisi ici s'applique immédiatement (et pour les autres pages).
+    var select = document.querySelector("[data-theme-select]");
+    if (!select) return;
+    select.addEventListener("change", function () {
+      document.documentElement.setAttribute("data-theme", select.value);
+      try { localStorage.setItem("tic-theme", select.value); } catch (e) {}
+    });
+  })();
+</script>
+{% endblock %}

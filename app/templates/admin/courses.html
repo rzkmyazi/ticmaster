@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Gestion des cours{% endblock %}
+{% block page_title %}Gestion des cours{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{% if mes_cours %}Vos cours : modules, leçons, exercices et état de publication{% else %}Le programme : modules, leçons, exercices et état de publication{% endif %}</p>{% endblock %}
+
+{% block content %}
+<div class="stats-grid mb-2">
+  {{ stat(total.modules, 'Modules', 'layers') }}
+  {{ stat(total.publies, 'Publiés', 'check-circle', tone='green') }}
+  {{ stat(total.lecons, 'Leçons', 'book-open') }}
+  {{ stat(total.exercices, 'Exercices & examens', 'clipboard', total.questions ~ ' questions') }}
+</div>
+
+<div class="row-between mb-2" style="flex-wrap:wrap;gap:.5rem">
+  <span class="text-sm text-muted">Chaque module se modifie dans « Gestion des modules ».</span>
+  <div class="row" style="gap:.45rem;flex-wrap:wrap">
+    <a class="btn btn-outline btn-sm" href="{{ url_for('admin.modules') }}">{{ icon('layers', 15) }} Gestion des modules</a>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('admin.exercises') }}">{{ icon('clipboard', 15) }} Exercices &amp; évaluations</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('admin.modules') }}#nouveau">{{ icon('plus', 15) }} Nouveau module</a>
+  </div>
+</div>
+
+{% if not mes_cours %}
+<section class="card mb-2">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('users') }} Confier des cours à un professeur</h2>
+    <span class="badge badge-brand">Fondateur</span>
+  </div>
+  <div class="card-body">
+    <p class="text-sm text-muted" style="margin-top:0">
+      Chaque professeur ne voit que les cours dont il est <strong>responsable</strong>.
+      Choisissez une matière : tous ses cours passent au professeur indiqué, d'un seul geste.
+    </p>
+    <form method="post" action="{{ url_for('admin.course_assign') }}" class="row" style="gap:.6rem;flex-wrap:wrap;align-items:end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field" style="margin:0;min-width:200px">
+        <label for="assign-subject">Matière</label>
+        <select id="assign-subject" name="subject_id">
+          <option value="">Cours sans matière</option>
+          {% for matiere in sujets %}
+          <option value="{{ matiere.id }}">{{ matiere.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field" style="margin:0;min-width:220px">
+        <label for="assign-owner">Professeur responsable</label>
+        <select id="assign-owner" name="owner_id" required>
+          {% for prof in professeurs %}
+          <option value="{{ prof.id }}">{{ prof.full_name or prof.username }}{% if prof.role == 'super_admin' %} (fondateur){% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" type="submit">{{ icon('check', 15) }} Confier ces cours</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('book') }} Programme pédagogique</h2>
+    <span class="badge badge-neutral">{{ lignes|length }} module{{ 's' if lignes|length > 1 }}</span>
+  </div>
+  {% if lignes %}
+  <div class="table-wrap">
+    <table class="data data--cards">
+      <thead>
+        <tr>
+          <th>#</th><th>Module</th><th>Matière</th>{% if not mes_cours %}<th>Responsable</th>{% endif %}<th>État</th>
+          <th class="num">Leçons</th><th class="num col-opt">Publiées</th>
+          <th class="num">Exercices</th><th class="num col-opt">Questions</th>
+          <th class="ta-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ligne in lignes %}
+        <tr>
+          <td class="num text-muted" data-label="N°">{{ loop.index }}</td>
+          <td data-label="Module">
+            <strong>{{ ligne.module.title }}</strong>
+            <small class="text-muted" style="display:block">{{ ligne.module.summary|truncate(90) }}</small>
+          </td>
+          <td data-label="Matière">
+            <span class="text-sm">{{ ligne.module.subject.name if ligne.module.subject else '—' }}</span>
+          </td>
+          {% if not mes_cours %}
+          <td data-label="Responsable"><span class="text-xs">{{ owner_label(ligne.module) }}</span></td>
+          {% endif %}
+          <td data-label="État">{{ badge('Publié' if ligne.module.status == 'published' else 'Brouillon',
+                       'success' if ligne.module.status == 'published' else 'warning') }}</td>
+          <td class="num" data-label="Leçons">{{ ligne.lecons }}</td>
+          <td class="num col-opt" data-label="Leçons publiées">{{ ligne.publiees }}</td>
+          <td class="num" data-label="Exercices">{{ ligne.exercices }}</td>
+          <td class="num col-opt" data-label="Questions">{{ ligne.questions }}</td>
+          <td class="ta-right row-actions">
+            <div class="row" style="justify-content:flex-end;gap:.3rem">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.module_edit', module_id=ligne.module.id) }}">Modifier</a>
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('learning.module_detail', slug=ligne.module.slug) }}" target="_blank" rel="noopener">Aperçu</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body">
+    <p class="text-sm text-muted" style="margin:0">Aucun module : créez le premier depuis « Gestion des modules ».</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

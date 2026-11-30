@@ -1,0 +1,5 @@
+{# V3.6 build 1.005.3 — un ou plusieurs commentaires rendus seuls.
+   Utilisé par les API (`/actualites/<id>/commentaires`,
+   `/actualites/commentaire/<id>/reponses`, après publication ou modification). #}
+{% from "actualites/_commentaires.html" import commentaire with context %}
+{% for n in noeuds %}{{ commentaire(n, post, maintenant) }}{% endfor %}

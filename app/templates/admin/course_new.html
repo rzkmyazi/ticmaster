@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, badge, empty, icon_picker %}
+{% block title %}Ajout des cours{% endblock %}
+{% block page_title %}Ajout des cours{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Matières et cours — réservé au fondateur</p>{% endblock %}
+
+{% block content %}
+<div class="alert alert-info mb-2">
+  {{ icon('shield') }}
+  <div>
+    <strong>Réservé au SUPER ADMIN.</strong>
+    <span style="display:block">
+      Vous créez ici les <strong>matières</strong> (TIC, Histoire-Géographie, EPS, Anglais,
+      Philosophie…) et les <strong>cours</strong> qu'elles contiennent. Les professeurs
+      complètent ensuite les leçons et les exercices ; ils ne peuvent ni créer ni supprimer
+      une matière.
+    </span>
+  </div>
+</div>
+
+{% if not matieres %}
+{{ empty('Aucune matière pour le moment', 'Créez la première matière ci-dessous : TIC, par exemple.', 'book') }}
+{% endif %}
+
+<div class="grid grid-2" style="align-items:start">
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ icon('plus') }} Nouvelle matière</h2>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" class="grid gap">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="matiere">
+
+        <div class="field">
+          <label for="name">Nom de la matière</label>
+          <input id="name" name="name" type="text" maxlength="120" required
+                 placeholder="Ex. Histoire-Géographie" autocomplete="off">
+          <span class="hint">Ce nom apparaît sur l'accueil de l'élève et dans le catalogue.</span>
+        </div>
+
+        <div class="field">
+          <label for="description">Description courte (facultative)</label>
+          <input id="description" name="description" type="text" maxlength="500"
+                 placeholder="Ex. Cartes, territoires et enjeux du monde contemporain.">
+        </div>
+
+        {{ icon_picker('icon', file_field='icon_file') }}
+
+        <div class="field">
+          <label for="order_index">Ordre d'affichage</label>
+          <input id="order_index" name="order_index" type="number" min="1" max="99"
+                 value="{{ matieres|length + 1 }}">
+        </div>
+
+        <button class="btn btn-primary" type="submit">{{ icon('check') }} Créer la matière</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ icon('book-open') }} Nouveau cours</h2>
+    </div>
+    <div class="card-body">
+      {% if matieres %}
+      <form method="post" enctype="multipart/form-data" class="grid gap">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="module">
+
+        <div class="field">
+          <label for="subject_id">Matière</label>
+          <select id="subject_id" name="subject_id" required>
+            {% for m in matieres %}
+            <option value="{{ m.id }}">{{ m.name }}{% if not m.is_active %} (masquée){% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="category_id">Catégorie</label>
+          <select id="category_id" name="category_id" data-category-select>
+            <option value="">Sans catégorie</option>
+            {% for m in matieres %}
+              {% set liste = categories_matieres.get(m.id) or [] %}
+              {% for category in liste %}
+              <option value="{{ category.id }}" data-subject="{{ m.id }}">{{ category.icon }} {{ category.name }}</option>
+              {% endfor %}
+            {% endfor %}
+          </select>
+          <p class="hint">Les catégories suivent la matière choisie. Il en manque une ?
+            <a href="{{ url_for('admin.modules') }}#categories">Ajoutez-la</a>.</p>
+        </div>
+
+        <div class="field">
+          <label for="title">Titre du cours</label>
+          <input id="title" name="title" type="text" maxlength="190" required
+                 placeholder="Ex. Introduction aux TIC" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="summary">Résumé (facultatif)</label>
+          <input id="summary" name="summary" type="text" maxlength="500"
+                 placeholder="Ce que l'élève apprendra.">
+        </div>
+
+        {{ icon_picker('module_icon', file_field='module_icon_file') }}
+
+        <div class="grid grid-2" style="gap:.7rem">
+          <div class="field">
+            <label for="level">Niveau</label>
+            <select id="level" name="level">
+              {% for valeur, libelle in module_level_choices() %}
+              <option value="{{ valeur }}" {{ 'selected' if valeur == niveau_choisi }}>{{ libelle }}</option>
+              {% endfor %}
+            </select>
+            <p class="hint">De la 6ème à la Terminale : chaque niveau a ses propres cours.</p>
+          </div>
+          <div class="field">
+            <label for="estimated_minutes">Durée (minutes)</label>
+            <input id="estimated_minutes" name="estimated_minutes" type="number"
+                   min="5" max="600" value="60">
+          </div>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="published" value="1" checked>
+          <span>Publier immédiatement (visible par les élèves)</span>
+        </label>
+
+        <button class="btn btn-primary" type="submit">{{ icon('plus') }} Créer le cours</button>
+        <span class="hint">Après création, vous ajoutez les leçons et les exercices.</span>
+      </form>
+      {% else %}
+      <p class="text-sm text-muted" style="margin:0">
+        {{ icon('info', 15) }} Créez d'abord une matière : un cours appartient toujours à une matière.
+      </p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<section class="card mt-2">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('layers') }} Programme de la plateforme</h2>
+    <span class="badge badge-neutral">{{ matieres|length }} matière{{ 's' if matieres|length > 1 }}</span>
+  </div>
+  <div class="card-body">
+    {% for bloc in resume %}
+    <div class="subject-block">
+      <div class="subject-block-head">
+        <a class="subject-title" href="{{ url_for('learning.catalog', matiere=bloc.matiere.slug) }}">
+          {{ matiere_icone(bloc.matiere, 18) }} {{ bloc.matiere.name }}
+        </a>
+        <span class="badge {{ 'badge-success' if bloc.matiere.is_active else 'badge-neutral' }}">
+          {{ 'Visible' if bloc.matiere.is_active else 'Masquée' }}
+        </span>
+        <span class="text-xs text-muted">{{ bloc.modules|length }} cours</span>
+        <form method="post" action="{{ url_for('admin.subject_status', subject_id=bloc.matiere.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-ghost btn-sm" type="submit">
+            {{ 'Masquer' if bloc.matiere.is_active else 'Afficher' }}
+          </button>
+        </form>
+      </div>
+
+      <details class="subject-icon-details">
+        <summary>{{ icon('edit', 14) }} Changer l'icône de « {{ bloc.matiere.name }} »</summary>
+        <form method="post" enctype="multipart/form-data" class="subject-icon-form"
+              action="{{ url_for('admin.subject_icon', subject_id=bloc.matiere.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {{ icon_picker('icon', entity=bloc.matiere, file_field='icon_file') }}
+          <button class="btn btn-sm btn-primary" type="submit">{{ icon('save') }} Enregistrer l'icône</button>
+        </form>
+      </details>
+      {% if bloc.modules %}
+      <div class="module-chips">
+        {% for module in bloc.modules %}
+        <a class="module-chip" href="{{ url_for('admin.module_edit', module_id=module.id) }}">
+          {{ icon('book-open', 14) }} {{ module.title }}
+          <span>{{ module.published_lessons|length }} leçon{{ 's' if module.published_lessons|length > 1 }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-xs text-muted" style="margin:.2rem 0 0">
+        Aucun cours dans cette matière : utilisez le formulaire « Nouveau cours ».
+      </p>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="text-sm text-muted" style="margin:0">Aucune matière enregistrée.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  document.querySelectorAll('[data-icon-picker]').forEach(function (bloc) {
+    var champ = bloc.querySelector('[data-icon-text]');
+    var apercu = bloc.querySelector('[data-icon-preview]');
+    var fichier = bloc.querySelector('[data-icon-file]');
+
+    bloc.querySelectorAll('.emoji-btn').forEach(function (bouton) {
+      bouton.addEventListener('click', function () {
+        if (!champ) return;
+        champ.value = bouton.dataset.emoji;          // un emoji remplace l'icône
+        if (fichier) fichier.value = "";             // et annule l'image choisie
+        if (apercu) apercu.textContent = bouton.dataset.emoji;
+      });
+    });
+
+    if (champ) {
+      champ.addEventListener('input', function () {
+        if (apercu && champ.value.trim()) apercu.textContent = champ.value.trim();
+      });
+    }
+
+    if (fichier && apercu) {
+      fichier.addEventListener('change', function () {
+        var f = fichier.files && fichier.files[0];
+        if (!f) return;
+        var lecteur = new FileReader();
+        lecteur.onload = function () {
+          apercu.innerHTML = "";
+          var img = document.createElement('img');
+          img.src = lecteur.result;
+          img.alt = "";
+          img.width = 26; img.height = 26;
+          img.className = 'ic-img';
+          apercu.appendChild(img);
+        };
+        lecteur.readAsDataURL(f);
+      });
+    }
+  });
+})();
+</script>
+<script nonce="{{ csp_nonce }}">
+  (function () {
+    // V2.8 : la liste des catégories ne montre que celles de la matière choisie.
+    var matiere = document.getElementById("subject_id");
+    var categories = document.querySelector("[data-category-select]");
+    if (!matiere || !categories) { return; }
+    function filtrer() {
+      var id = matiere.value;
+      Array.prototype.forEach.call(categories.options, function (option) {
+        if (!option.value) { return; }
+        var appartient = option.getAttribute("data-subject") === id;
+        option.hidden = !appartient;
+        option.disabled = !appartient;
+      });
+      var actuelle = categories.options[categories.selectedIndex];
+      if (actuelle && actuelle.disabled) { categories.value = ""; }
+    }
+    matiere.addEventListener("change", filtrer);
+    filtrer();
+  })();
+</script>
+{% endblock %}

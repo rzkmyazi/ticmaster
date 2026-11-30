@@ -1,0 +1,540 @@
+{% extends "base.html" %}
+
+{# Build 1.034.0 — refonte « premium » de l'onglet Message, d'après l'image de
+   référence : bleu nuit et bleu électrique, cartes arrondies, bulles blanches
+   et bleues, barre de rédaction flottante.
+   TOUS les identifiants attendus par `chat.js` sont conservés (chat, chat-body,
+   chat-form, chat-input, chat-count, chat-older, chat-jump, chat-file,
+   chat-sheet, chat-draft, msgx-q, msgx-rooms, forward-dialog, msgx-find…). #}
+
+{% block title %}Message{% endblock %}
+{% block body_class %} page-messages{% endblock %}
+{% block page_title %}Message{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Communiquez avec vos utilisateurs</p>{% endblock %}
+
+{% block content %}
+<div class="mz {{ 'mz--liste' if vue_liste else 'mz--fil' }}" id="chat"
+     data-room="{{ room }}"
+     data-title="{{ title }}"
+     data-api="{{ url_for('social.api_messages') }}"
+     data-send="{{ url_for('social.api_send_message') }}"
+     data-frappe="{{ url_for('social.api_frappe') }}"
+     data-non-lus="{{ url_for('social.api_non_lus') }}"
+     data-dm-base="{{ url_for('social.messages') }}"
+     data-react-base="{{ url_for('social.api_messages') }}"
+     data-class="{{ ma_classe }}"
+     data-est-classe="{{ '1' if is_class else '0' }}"
+     data-destinataires-url="{{ url_for('social.api_destinataires') }}"
+     data-prefs-url="{{ url_for('social.api_message_prefs') }}"
+     data-audience-total="{{ class_count }}"
+     data-vue="{{ 'liste' if vue_liste else 'fil' }}">
+
+  {# ================= 1. Bandeau bleu nuit ============================= #}
+  <header class="mz-top">
+    <a class="mz-top-logo" href="{{ url_for('social.messages') }}" aria-label="Messages — TIC MASTER">
+      <span class="mz-logo-ic">{{ icon('book', 22) }}</span>
+      <span class="mz-logo-txt">
+        <strong>TIC MASTER</strong>
+        <small>Aupairworld MADA</small>
+      </span>
+    </a>
+    <div class="mz-top-tools">
+      <a class="mz-top-btn" href="{{ url_for('notifications.index') }}"
+         aria-label="Notifications">
+        {{ icon('bell', 19) }}
+        {% if non_lus_total %}<i class="mz-bell-badge">{{ non_lus_total if non_lus_total < 10 else '9+' }}</i>{% endif %}
+      </a>
+      <span class="mz-top-avatar">{{ avatar(current_user, 'sm', true) }}</span>
+    </div>
+  </header>
+
+  <div class="mz-body">
+
+    {# ================= 2. Liste des conversations ====================== #}
+    <section class="mz-list" aria-label="Conversations">
+      <div class="mz-list-head">
+        <h2 class="mz-list-title">
+          <span class="mz-list-ic">{{ icon('message', 18) }}</span>
+          Messages
+        </h2>
+        <details class="mz-new" id="msgx-new">
+          <summary class="mz-new-btn" aria-label="Nouvelle discussion" title="Nouvelle discussion">
+            {{ icon('edit', 17) }}
+          </summary>
+          <div class="mz-new-panel">
+            <p class="mz-new-title">{{ icon('users', 14) }} Écrire à…</p>
+            <div class="mz-new-list">
+              {% for contact in contacts[:14] %}
+              {% set cible = 'dm:' ~ ([current_user.id, contact.id]|sort|join(':')) %}
+              <a class="mz-new-item" href="{{ url_for('social.messages', room=cible) }}">
+                <span class="mz-presence">{{ avatar(contact, 'sm', contact.is_online()) }}</span>
+                <span>
+                  <strong>{{ contact.full_name or contact.username }}</strong>
+                  <small>{{ role_labels.get(contact.role) }}{% if contact.professor_title %} · {{ contact.professor_title }}{% endif %}</small>
+                </span>
+              </a>
+              {% else %}
+              <p class="mz-new-empty">Aucun contact disponible pour l'instant.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <label class="mz-search">
+        {{ icon('search', 17) }}
+        <span class="sr-only">Rechercher une conversation ou une personne</span>
+        <input type="search" id="msgx-q" placeholder="Rechercher…" autocomplete="off">
+      </label>
+
+      <div class="mz-chips" role="tablist" aria-label="Filtrer les conversations">
+        <button type="button" class="mz-chip is-on" data-filtre="tous" role="tab" aria-selected="true">
+          Toutes <b>{{ class_rooms|length + conversations|length + eleves_en_ligne|length + eleves_hors_ligne|length + equipe|length + 1 }}</b>
+        </button>
+        <button type="button" class="mz-chip" data-filtre="groupes" role="tab" aria-selected="false">
+          {{ icon('users', 14) }} Groupes
+        </button>
+        <button type="button" class="mz-chip" data-filtre="non-lues" role="tab" aria-selected="false">
+          {{ icon('bell', 14) }} Non lues
+        </button>
+        <button type="button" class="mz-chip" data-filtre="prives" role="tab" aria-selected="false">
+          {{ icon('lock', 14) }} Privés
+        </button>
+      </div>
+
+      <div class="mz-rooms" id="msgx-rooms">
+        {# --- Salon général ---------------------------------------------- #}
+        <a class="mz-room mz-room--general {{ 'is-active' if room == 'general' and not vue_liste }}"
+           data-search="salon général public tous les membres"
+           data-type="general"
+           data-room="general"
+           href="{{ url_for('social.messages', room='general') }}">
+          <span class="mz-room-ic mz-room-ic--bleu">{{ icon('globe', 19) }}<i class="mz-dot is-on"></i></span>
+          <span class="mz-room-txt">
+            <span class="mz-room-top">
+              <strong>Salon général</strong>
+              <small class="mz-room-time">maintenant</small>
+            </span>
+            <span class="mz-room-bot">
+              <small class="mz-room-prev">Tous les membres · réactions 👍❤️</small>
+            </span>
+          </span>
+        </a>
+
+        {# --- Messages de classe (les vrais groupes de la plateforme) ----- #}
+        {% if class_rooms %}
+        <p class="mz-group">Groupes de classe</p>
+        {% for c in class_rooms %}
+        <a class="mz-room {{ 'is-active' if room == c.room and not vue_liste }}"
+           data-search="{{ c.label|lower }} classe groupe"
+           data-type="groupe"
+           data-room="{{ c.room }}"
+           href="{{ url_for('social.messages', room=c.room) }}">
+          <span class="mz-room-ic mz-room-ic--vert">{{ icon('megaphone', 19) }}</span>
+          <span class="mz-room-txt">
+            <span class="mz-room-top">
+              <strong>{{ c.label }}</strong>
+              {% if c.last %}<small class="mz-room-time">{{ time_ago(c.last.created_at) }}</small>{% endif %}
+            </span>
+            <span class="mz-room-bot">
+              <small class="mz-room-prev">
+                {% if c.last %}{{ c.last.body|truncate(30) }}
+                {% else %}{{ c.destinataires }} destinataire{{ 's' if c.destinataires > 1 else '' }}{% endif %}
+              </small>
+              {% if c.non_lus %}<span class="mz-badge">{{ c.non_lus }}</span>{% endif %}
+            </span>
+          </span>
+        </a>
+        {% endfor %}
+        {% endif %}
+
+        {# --- Conversations privées (triées par activité récente) -------- #}
+        {% if conversations %}
+        <p class="mz-group">Messages privés</p>
+        {% for item in conversations %}
+        {% set cible = 'dm:' ~ ([current_user.id, item.user.id]|sort|join(':')) %}
+        <a class="mz-room {{ 'is-active' if room == cible and not vue_liste }}"
+           data-search="{{ (item.user.full_name or item.user.username)|lower }} privé"
+           data-type="prive"
+           data-room="{{ cible }}"
+           href="{{ url_for('social.messages', room=cible) }}">
+          <span class="mz-room-ic mz-room-ic--photo mz-presence">
+            {{ avatar(item.user, 'sm', item.user.is_online()) }}
+          </span>
+          <span class="mz-room-txt">
+            <span class="mz-room-top">
+              <strong>{{ item.user.full_name or item.user.username }}</strong>
+              {% if item.last %}<small class="mz-room-time">{{ time_ago(item.last.created_at) }}</small>{% endif %}
+            </span>
+            <span class="mz-room-bot">
+              <small class="mz-room-prev">{{ item.last.body|truncate(30) }}</small>
+              {% if item.non_lus %}<span class="mz-badge">{{ item.non_lus }}</span>{% endif %}
+            </span>
+          </span>
+        </a>
+        {% endfor %}
+        {% endif %}
+
+        {# --- Personnes en ligne ----------------------------------------- #}
+        {% if eleves_en_ligne %}
+        <p class="mz-group">En ligne</p>
+        {% for contact in eleves_en_ligne %}
+        {% set cible = 'dm:' ~ ([current_user.id, contact.id]|sort|join(':')) %}
+        <a class="mz-room {{ 'is-active' if room == cible and not vue_liste }}"
+           data-search="{{ (contact.full_name or contact.username)|lower }} en ligne"
+           data-type="prive"
+           data-room="{{ cible }}"
+           href="{{ url_for('social.messages', room=cible) }}"
+           title="Discuter avec {{ contact.full_name or contact.username }}">
+          <span class="mz-room-ic mz-room-ic--photo mz-presence">
+            {{ avatar(contact, 'sm', true) }}<i class="mz-dot is-on"></i>
+          </span>
+          <span class="mz-room-txt">
+            <span class="mz-room-top"><strong>{{ contact.full_name or contact.username }}</strong></span>
+            <span class="mz-room-bot"><small class="mz-room-prev">{{ etiquette_classe(contact) }}</small></span>
+          </span>
+        </a>
+        {% endfor %}
+        {% else %}
+        <p class="mz-empty">{{ icon('moon', 14) }} Personne de votre classe n'est connecté pour l'instant.</p>
+        {% endif %}
+
+        {# --- Personnes hors ligne --------------------------------------- #}
+        {% if eleves_hors_ligne %}
+        <p class="mz-group">{{ 'Ma classe · hors ligne' if not current_user.is_admin else 'Élèves · hors ligne' }}</p>
+        {% for contact in eleves_hors_ligne %}
+        {% set cible = 'dm:' ~ ([current_user.id, contact.id]|sort|join(':')) %}
+        <a class="mz-room {{ 'is-active' if room == cible and not vue_liste }}"
+           data-search="{{ (contact.full_name or contact.username)|lower }} hors ligne"
+           data-type="prive"
+           data-room="{{ cible }}"
+           href="{{ url_for('social.messages', room=cible) }}"
+           title="Discuter avec {{ contact.full_name or contact.username }}">
+          <span class="mz-room-ic mz-room-ic--photo mz-presence">{{ avatar(contact, 'sm', false) }}</span>
+          <span class="mz-room-txt">
+            <span class="mz-room-top"><strong>{{ contact.full_name or contact.username }}</strong></span>
+            <span class="mz-room-bot">
+              <small class="mz-room-prev">{{ etiquette_classe(contact) }} · {{ time_ago(contact.last_seen_at) }}</small>
+            </span>
+          </span>
+        </a>
+        {% endfor %}
+        {% endif %}
+
+        {# --- Professeurs ------------------------------------------------ #}
+        {% if equipe %}
+        <p class="mz-group">{{ icon('shield', 13) }} Professeurs</p>
+        {% for contact in equipe %}
+        {% set cible = 'dm:' ~ ([current_user.id, contact.id]|sort|join(':')) %}
+        <a class="mz-room {{ 'is-active' if room == cible and not vue_liste }}"
+           data-search="{{ (contact.full_name or contact.username)|lower }} professeur équipe"
+           data-type="prive"
+           data-room="{{ cible }}"
+           href="{{ url_for('social.messages', room=cible) }}">
+          <span class="mz-room-ic mz-room-ic--photo mz-presence">
+            {{ avatar(contact, 'sm', contact.is_online()) }}
+          </span>
+          <span class="mz-room-txt">
+            <span class="mz-room-top"><strong>{{ contact.full_name or contact.username }}</strong></span>
+            <span class="mz-room-bot">
+              <small class="mz-room-prev">{{ role_labels.get(contact.role) }}{% if contact.professor_title %} · {{ contact.professor_title }}{% endif %}</small>
+            </span>
+          </span>
+        </a>
+        {% endfor %}
+        {% endif %}
+
+        <p class="mz-noresult" id="msgx-noresult" hidden>Aucune conversation ne correspond à cette recherche.</p>
+      </div>
+    </section>
+
+    {# ================= 3. Conversation ================================= #}
+    <section class="mz-chat" aria-label="Conversation">
+      <header class="mz-chat-head">
+        <a class="mz-back" href="{{ url_for('social.messages') }}"
+           aria-label="Revenir à la liste des conversations" title="Toutes les conversations">
+          {{ icon('arrow-left', 20) }}<span class="mz-back-lbl">Conversations</span>
+        </a>
+        <span class="mz-chat-ic {{ 'is-class' if is_class }}{{ ' is-dm' if room.startswith('dm:') }}">
+          {% if is_class %}{{ icon('megaphone', 20) }}
+          {% elif room.startswith('dm:') %}{{ icon('lock', 20) }}
+          {% else %}{{ icon('globe', 20) }}{% endif %}
+        </span>
+        <div class="mz-chat-txt">
+          <strong>{{ title }}</strong>
+          <small class="mz-chat-sub">
+            {% if is_class %}
+              <span class="mz-sub-long">Message de classe · </span>{{ class_count }} destinataire{{ 's' if class_count > 1 else '' }}
+            {% elif room == 'general' %}En ligne · {{ en_ligne_total }} membre{{ accord(en_ligne_total) }}
+            {% else %}Conversation privée · {{ ma_classe }}{% endif %}
+          </small>
+        </div>
+        <div class="mz-chat-tools">
+          <div class="mz-find" id="msgx-find">
+            <button type="button" class="mz-tool" id="msgx-find-toggle"
+                    aria-label="Rechercher dans la conversation" aria-expanded="false"
+                    title="Rechercher dans la conversation">{{ icon('search', 17) }}</button>
+            <div class="mz-find-box" id="msgx-find-box" hidden>
+              <label class="sr-only" for="msgx-find-input">Rechercher dans la conversation</label>
+              <input type="search" id="msgx-find-input" placeholder="Dans la conversation…"
+                     autocomplete="off" maxlength="80">
+              <span class="mz-find-count" id="msgx-find-count" aria-live="polite"></span>
+              <button type="button" class="mz-find-nav" id="msgx-find-prev"
+                      aria-label="Résultat précédent">{{ icon('arrow-left', 14) }}</button>
+              <button type="button" class="mz-find-nav" id="msgx-find-next"
+                      aria-label="Résultat suivant">{{ icon('arrow-right', 14) }}</button>
+              <button type="button" class="mz-find-close" id="msgx-find-close"
+                      aria-label="Fermer la recherche">×</button>
+            </div>
+          </div>
+          <button type="button" class="mz-tool" id="mz-info" aria-expanded="false"
+                  aria-controls="mz-info-panel" title="Détails de la conversation"
+                  aria-label="Détails de la conversation">{{ icon('info', 17) }}</button>
+          <details class="mz-menu" id="mz-menu">
+            <summary class="mz-tool" title="Plus d'actions" aria-label="Plus d'actions">⋮</summary>
+            <div class="mz-menu-panel" role="menu">
+              <button type="button" class="mz-menu-item" data-mz-action="participants" role="menuitem">
+                {{ icon('users', 16) }} <span>Voir les participants</span>
+              </button>
+              <button type="button" class="mz-menu-item" data-mz-action="mute" role="menuitem"
+                      data-actif="{{ '1' if pref_courante and pref_courante.muted else '0' }}">
+                {{ icon('bell', 16) }} <span id="mz-mute-lbl">{{ 'Réactiver les notifications' if pref_courante and pref_courante.muted else 'Désactiver les notifications' }}</span>
+              </button>
+              <button type="button" class="mz-menu-item" data-mz-action="pin" role="menuitem"
+                      data-actif="{{ '1' if pref_courante and pref_courante.pinned else '0' }}">
+                {{ icon('pin', 16) }} <span id="mz-pin-lbl">{{ 'Désépingler la conversation' if pref_courante and pref_courante.pinned else 'Épingler la conversation' }}</span>
+              </button>
+              <button type="button" class="mz-menu-item" data-mz-action="archive" role="menuitem"
+                      data-actif="{{ '1' if pref_courante and pref_courante.archived else '0' }}">
+                {{ icon('inbox', 16) }} <span id="mz-archive-lbl">{{ 'Désarchiver la conversation' if pref_courante and pref_courante.archived else 'Archiver la conversation' }}</span>
+              </button>
+              {# « Quitter le groupe » n'est proposé que s'il existe une
+                 adhésion à quitter : les salons de classe de TIC MASTER sont
+                 définis par le niveau et le groupe de l'élève, pas par une
+                 liste d'inscrits. Afficher ce bouton serait un bouton inerte. #}
+              {% if false %}
+              <button type="button" class="mz-menu-item mz-menu-item--danger" data-mz-action="leave"
+                      role="menuitem" hidden>
+                {{ icon('logout', 16) }} <span>Quitter le groupe</span>
+              </button>
+              {% endif %}
+            </div>
+          </details>
+        </div>
+      </header>
+
+      {# ---- Panneau « Détails » : QUI reçoit ce message (données réelles) -- #}
+      <div class="mz-info-panel" id="mz-info-panel" hidden>
+        <div class="mz-info-head">
+          <strong id="mz-info-title">Destinataires</strong>
+          <button type="button" class="mz-info-x" id="mz-info-x" aria-label="Fermer">×</button>
+        </div>
+        <p class="mz-info-sub" id="mz-info-sub">
+          {% if is_class %}{{ class_count }} destinataire{{ 's' if class_count > 1 else '' }} dans cette classe.
+          {% elif room.startswith('dm:') %}Conversation privée à deux.
+          {% else %}Tous les membres actifs de la plateforme.{% endif %}
+        </p>
+        {% if is_class and current_user.is_admin %}
+        <p class="mz-info-help">Cochez des élèves pour n'écrire qu'à eux. Sans coche, le message va à toute la classe.</p>
+        <div class="mz-info-list" id="mz-info-list">
+          {% for personne, est_en_ligne in destinataires %}
+          <label class="mz-info-row">
+            <input type="checkbox" class="mz-info-check" value="{{ personne.id }}"
+                   data-nom="{{ personne.full_name or personne.username }}">
+            <span class="mz-presence">{{ avatar(personne, 'sm', est_en_ligne) }}</span>
+            <span class="mz-info-nom">
+              <strong>{{ personne.full_name or personne.username }}</strong>
+              <small>{{ role_labels.get(personne.role) }}{% if personne.study_level or personne.class_group %} · {{ etiquette_classe(personne) }}{% endif %}</small>
+            </span>
+            <span class="mz-info-state {{ 'is-on' if est_en_ligne }}">{{ 'En ligne' if est_en_ligne else 'Hors ligne' }}</span>
+          </label>
+          {% else %}
+          <p class="mz-info-empty">Aucun élève actif dans cette classe pour l'instant.</p>
+          {% endfor %}
+        </div>
+        <div class="mz-info-foot">
+          <span id="mz-info-count">Toute la classe · {{ class_count }} destinataire{{ 's' if class_count > 1 else '' }}</span>
+          <button type="button" class="mz-info-reset" id="mz-info-reset">Toute la classe</button>
+        </div>
+        {% else %}
+        <p class="mz-info-empty" id="mz-info-empty">La liste détaillée s'affiche à l'ouverture.</p>
+        {% endif %}
+      </div>
+
+      {# « Voir les messages plus anciens » (1.032.0) #}
+      <div class="mz-older">
+        <button type="button" class="mz-older-btn" id="chat-older" hidden>
+          {{ icon('history', 14) }} Voir les messages plus anciens
+        </button>
+      </div>
+
+      <div class="chat-body mz-thread" id="chat-body" aria-live="polite">
+        <div class="chat-empty">Chargement des messages…</div>
+      </div>
+
+      {% if is_class and not current_user.is_admin %}
+      <div class="mz-locked">
+        {{ icon('info', 16) }} Ce salon est réservé au professeur.
+        {% if class_sender and class_sender != current_user.id %}
+        <a href="{{ url_for('social.messages', room='dm:' ~ ([current_user.id, class_sender]|sort|join(':'))) }}">Répondre au professeur en privé</a>
+        {% else %}
+        <a href="{{ url_for('social.messages') }}">Écrire au professeur</a>
+        {% endif %}
+      </div>
+      {% else %}
+      {# Le bouton « nouveaux messages » est HORS du fil : celui-ci est vidé à
+         chaque premier chargement. #}
+      <button type="button" class="mz-jump" id="chat-jump" hidden></button>
+
+      {# Bandeaux de rédaction (pièce jointe, réponse citée) : regroupés dans
+         une même pile pour rester empilés au-dessus du composeur. #}
+      <div class="mz-pile" id="chat-pile">
+      <div class="mz-draft" id="chat-draft" hidden>
+        <span class="chat-draft-ic" id="chat-draft-ic">{{ icon('file', 16) }}</span>
+        <img class="mz-draft-img" id="chat-draft-img" alt="" hidden>
+        <span class="chat-draft-name" id="chat-draft-name"></span>
+        <button type="button" class="chat-draft-x" id="chat-draft-x" aria-label="Retirer la pièce jointe">×</button>
+      </div>      <div class="mz-reply" id="chat-reply" hidden>
+        <span class="mz-reply-bar" aria-hidden="true"></span>
+        <span class="mz-reply-txt">
+          <strong id="chat-reply-who"></strong>
+          <small id="chat-reply-text"></small>
+        </span>
+        <button type="button" class="mz-reply-x" id="chat-reply-x" aria-label="Annuler la réponse">×</button>
+      </div>
+      </div>
+
+      <form class="mz-composer" id="chat-form" data-no-loading
+            data-private="{{ '1' if room.startswith('dm:') else '0' }}"
+            data-max-mo="{{ attachment_max_mo }}">
+        {% if is_class %}
+        <button type="button" class="mz-audience" id="mz-audience"
+                title="Choisir les destinataires" aria-controls="mz-info-panel">
+          {{ icon('users', 14) }}
+          <span id="mz-audience-txt"><b id="mz-audience-n">{{ class_count }}</b><i class="mz-aud-word"> élève{{ 's' if class_count > 1 else '' }}</i></span>
+        </button>
+        {% endif %}
+        <button type="button" class="mz-emoji" id="msgx-emoji" aria-label="Insérer un emoji"
+                aria-expanded="false" title="Emoji">{{ icon('sparkles', 18) }}</button>
+        <label class="sr-only" for="chat-input">Votre message</label>
+        <span class="mz-field">
+          <input type="text" id="chat-input" name="body" class="mz-input"
+                 placeholder="{{ 'Écrire à la classe…' if is_class else ('Écrire un message…' if room.startswith('dm:') else 'Écrire un message…') }}"
+                 autocomplete="off" maxlength="2000">
+          <span class="mz-count" id="chat-count" hidden aria-live="off"></span>
+        </span>
+        <button type="button" class="mz-plus" id="chat-plus" aria-label="Joindre un fichier ou une image"
+                aria-expanded="false" title="{{ 'Joindre une image ou un fichier' if room.startswith('dm:') else 'Envoyer un autocollant' }}">{{ icon('link', 18) }}</button>
+        <input type="file" id="chat-file" name="attachment" class="sr-only"
+               aria-label="Choisir un fichier à joindre au message"
+               accept="image/png,image/jpeg,image/gif,image/webp,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.zip">
+        <button class="mz-send" type="submit" aria-label="Envoyer">{{ icon('send', 19) }}</button>
+
+        {# -- Tiroir du bouton « lien » : contenu selon la conversation --- #}
+        <div class="mz-sheet" id="chat-sheet" hidden>
+          {% if room.startswith('dm:') %}
+          <div class="mz-sheet-head">{{ icon('lock', 14) }} Conversation privée</div>
+          <div class="mz-sheet-group">
+            <button type="button" class="mz-sheet-item" data-pick="image">
+              <span class="mz-sheet-ic">{{ icon('image', 18) }}</span>
+              <span><strong>Image</strong><small>png, jpg, gif, webp</small></span>
+            </button>
+            <button type="button" class="mz-sheet-item" data-pick="file">
+              <span class="mz-sheet-ic">{{ icon('file', 18) }}</span>
+              <span><strong>Document</strong><small>pdf, docx, pptx, xlsx, zip…</small></span>
+            </button>
+          </div>
+          <div class="mz-sheet-head">{{ icon('sparkles', 14) }} GIF animés</div>
+          <div class="mz-gif-grid">
+            {% for cle, libelle in gifs.items() %}
+            <button type="button" class="mz-gif" data-gif="{{ cle }}" title="{{ libelle }}">
+              <img src="{{ url_for('static', filename='img/gifs/' ~ cle ~ '.gif') }}" alt="{{ libelle }}" loading="lazy">
+            </button>
+            {% endfor %}
+          </div>
+          <div class="mz-sheet-head">{{ icon('star', 14) }} Cadeaux</div>
+          <div class="mz-gift-grid">
+            {% for cle, cadeau in gifts.items() %}
+            <button type="button" class="mz-gift" data-gift="{{ cle }}" title="{{ cadeau.label }}">
+              <span class="mz-gift-emoji">{{ cadeau.emoji }}</span>
+              <small>{{ cadeau.label }}</small>
+            </button>
+            {% endfor %}
+          </div>
+          <p class="mz-sheet-note">{{ icon('info', 13) }} {{ attachment_max_mo }} Mo au plus. Au-delà de 5 Mo, la pièce jointe est <strong>effacée après 1 heure</strong>.</p>
+          {% else %}
+          <div class="mz-sheet-head">{{ icon('globe', 14) }} Salon général · autocollants</div>
+          <div class="mz-sticker-grid">
+            {% for cle, autocollant in stickers.items() %}
+            <button type="button" class="mz-sticker" data-sticker="{{ cle }}" title="{{ autocollant.label }}">
+              {{ autocollant.emoji }}
+            </button>
+            {% endfor %}
+          </div>
+          <p class="mz-sheet-note">{{ icon('info', 13) }} Dans le salon général : autocollants seulement. Les échanges privés, eux, acceptent images, documents, GIF et cadeaux.</p>
+          {% endif %}
+        </div>
+
+        <div class="mz-emoji-panel" id="msgx-emoji-panel" hidden>
+          {% for e in ['😀','😄','😊','😍','👍','👏','🙏','🔥','🎉','💡','📚','✏️','🏆','❤️','😅','🤔','👋','⭐','🚀','⚡','🌟','✅','💪','🤝'] %}
+          <button type="button" class="mz-emoji-key" data-emoji="{{ e }}">{{ e }}</button>
+          {% endfor %}
+        </div>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+{# Build 1.033.0 — visionneuse d'image #}
+<div class="mz-lightbox" id="msgx-lightbox" hidden role="dialog" aria-modal="true" aria-label="Image du message">
+  <button type="button" class="mz-lightbox-x" id="msgx-lightbox-x" aria-label="Fermer">×</button>
+  <figure class="mz-lightbox-fig">
+    <img id="msgx-lightbox-img" src="" alt="">
+    <figcaption id="msgx-lightbox-cap"></figcaption>
+  </figure>
+</div>
+
+{# Transfert d'un message (existant) #}
+<div class="confirm-backdrop" id="forward-dialog" hidden>
+  <div class="confirm-dialog forward-dialog" role="dialog" aria-modal="true" aria-labelledby="forward-title">
+    <div class="confirm-icon">{{ icon('forward', 20) }}</div>
+    <h2 class="confirm-title" id="forward-title">Transférer le message</h2>
+    <p class="confirm-text" id="forward-preview"></p>
+    <label class="sr-only" for="forward-target">Destination</label>
+    <select id="forward-target" class="forward-select">
+      {% set classes_admin = current_user.is_admin and class_rooms %}
+      {% if classes_admin %}
+      <optgroup label="Messages de classe">
+        {% for c in class_rooms %}{% if c.room != room %}
+        <option value="{{ c.room }}">{{ c.label }}</option>
+        {% endif %}{% endfor %}
+      </optgroup>
+      {% endif %}
+      {% if room != 'general' %}
+      <optgroup label="Salon">
+        <option value="general">Salon général</option>
+      </optgroup>
+      {% endif %}
+      <optgroup label="Messages privés">
+        {% for contact in contacts %}
+        {% set cible = 'dm:' ~ ([current_user.id, contact.id]|sort|join(':')) %}
+        {% if cible != room %}
+        <option value="{{ cible }}">{{ contact.full_name or contact.username }}</option>
+        {% endif %}
+        {% endfor %}
+      </optgroup>
+    </select>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-ghost" data-forward-close>Annuler</button>
+      <button type="button" class="btn btn-primary" data-forward-send>{{ icon('send', 16) }} Transférer</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
+<!-- Build 1.037.0 — destinataires réels, épinglage, sourdine, archivage -->
+<script src="{{ url_for('static', filename='js/messages_premium.js') }}" defer></script>
+{% endblock %}

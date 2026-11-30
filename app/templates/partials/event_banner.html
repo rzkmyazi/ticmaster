@@ -1,0 +1,17 @@
+{# =========================================================================
+   Bandeau événementiel — GLOBAL THEME EVENTS (V3.6 build 1.005.4)
+   Affiché uniquement quand un univers est réellement appliqué (jamais en
+   aperçu, jamais pendant une maintenance), et masquable par le fondateur.
+   ========================================================================= #}
+{% if evenement_bandeau and evenement_bandeau.enabled and not evenement_apercu %}
+<div class="event-banner" role="status" data-event-banner="{{ evenement_cle }}">
+  <span class="event-banner-emoji" aria-hidden="true">{{ evenement_bandeau.emoji }}</span>
+  <span class="event-banner-text">
+    <span class="event-banner-title">{{ evenement_bandeau.title }}</span>
+    <span class="event-banner-sub">{{ evenement_bandeau.sub }}</span>
+  </span>
+  {% if current_user and current_user.is_super_admin %}
+  <a class="event-banner-link" href="{{ url_for('evenements.index') }}">Gérer</a>
+  {% endif %}
+</div>
+{% endif %}

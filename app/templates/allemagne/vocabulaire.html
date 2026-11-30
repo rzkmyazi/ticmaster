@@ -1,0 +1,72 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Vocabulaire · Flashcards allemand{% endblock %}
+{% block page_title %}Vocabulaire & flashcards{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ paires|length }} mots allemands disponibles · {{ etat.mots }} déjà dans ton carnet.</p>{% endblock %}
+
+{% block de_contenu %}
+
+<script type="application/json" data-de-mots>{{ paires|tojson }}</script>
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Wortschatz <span class="de-or">trainieren</span></h2>
+  <p class="de-hero-desc">Une carte s'affiche en allemand : dis le mot à voix haute, puis retourne la
+    carte pour vérifier. « Je connais » l'ajoute à ton carnet (+2 XP), « À revoir » le remet dans la
+    pioche.</p>
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🧠</span>
+      Mots disponibles&nbsp;: <strong>{{ paires|length }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">📓</span>
+      Dans ton carnet&nbsp;: <strong id="de-mots-carnet">{{ etat.mots }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">⭐</span>
+      XP&nbsp;: <strong>{{ etat.fiche.xp }}</strong></span>
+  </div>
+</section>
+
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">🃏</span> Flashcards
+    <span class="de-compte" id="de-flash-compte">1 / {{ paires|length }}</span></div>
+
+  <div class="de-barre de-barre--or" style="margin-top:0">
+    <span id="de-flash-barre" style="width:0%"></span>
+  </div>
+
+  <div class="de-flash-scene" style="margin-top:.8rem">
+    <div class="de-flash" data-de-flash tabindex="0" role="button"
+         aria-label="Retourner la carte pour voir la traduction">
+      <div>
+        <p class="de-flash-de" id="de-flash-de">—</p>
+        <p class="de-flash-fr" id="de-flash-fr">Appuie sur la carte pour voir le français</p>
+        <p class="de-flash-pron" id="de-flash-pron"></p>
+      </div>
+      <span class="de-flash-aide">Carte · clic ou Entrée pour retourner</span>
+    </div>
+  </div>
+
+  <div class="de-flash-outils">
+    <button type="button" class="de-btn" data-de-ecouter>{{ icon('play', 15) }} Écouter</button>
+    <button type="button" class="de-btn de-btn--vert" data-de-reponse="su">Je connais</button>
+    <button type="button" class="de-btn de-btn--rouge" data-de-reponse="revoir">À revoir</button>
+    <button type="button" class="de-btn de-btn--fantome" data-de-melanger>{{ icon('refresh', 15) }} Mélanger</button>
+  </div>
+
+  <div class="de-etat" id="de-flash-vide" hidden>
+    <span class="de-etat-ic" aria-hidden="true">📭</span>
+    <strong>Aucun mot disponible</strong>
+    <span>Le vocabulaire arrive avec les leçons : commence par le niveau A1.</span>
+    <a class="de-btn de-btn--or" href="{{ url_for('allemagne.mes_cours') }}">Voir les cours</a>
+  </div>
+</section>
+
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">📓</span> Ton carnet de mots</div>
+  <p class="de-texte-fr" style="margin:0">Chaque mot que tu marques « Je connais » est enregistré en
+    base : tu le retrouveras à ta prochaine connexion, sur ton téléphone comme sur l'ordinateur.</p>
+  <div class="de-hero-actions">
+    <a class="de-btn" href="{{ url_for('allemagne.progression') }}">Voir mes statistiques</a>
+    <a class="de-btn" href="{{ url_for('allemagne.phrases') }}">Bibliothèque de phrases</a>
+  </div>
+</section>
+
+{% endblock %}

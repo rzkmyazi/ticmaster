@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ devoir.title }}{% endblock %}
+{% block page_title %}{{ devoir.title }}{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">
+  {{ devoir.module.title if devoir.module else '' }} · Barème /{{ devoir.max_score }} · {{ echeance.texte }}
+  {% if devoir.status == 'brouillon' %}<span class="badge badge-warning">Brouillon</span>
+  {% elif devoir.status == 'archive' %}<span class="badge">Archivé</span>
+  {% else %}<span class="badge badge-success">Publié</span>{% endif %}
+</p>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid mb-2">
+  <div class="stat"><span class="stat-label">Élèves</span><div class="stat-value">{{ eleves|length }}</div>{{ icon('users', 'stat-icon') }}</div>
+  <div class="stat"><span class="stat-label">Rendus</span><div class="stat-value">{{ rendus|length }}</div>{{ icon('upload', 'stat-icon') }}</div>
+  <div class="stat"><span class="stat-label">Corrigés</span><div class="stat-value">{{ devoir.submissions|selectattr('graded_at')|list|length }}</div>{{ icon('award', 'stat-icon') }}</div>
+</div>
+
+<div class="devoir-admin-grille">
+  {# ---------- Paramètres ---------- #}
+  <section class="card">
+    <h2 class="card-title">{{ icon('settings', 18) }} Paramètres</h2>
+    <form method="post" action="{{ url_for('devoirs.admin_modifier', devoir_id=devoir.id) }}" class="devoir-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="field"><span>Titre</span><input type="text" name="title" value="{{ devoir.title }}" maxlength="190" required></label>
+      <label class="field"><span>Consignes</span><textarea name="instructions" rows="6">{{ devoir.instructions or '' }}</textarea></label>
+      <label class="field"><span>Échéance</span>
+        <input type="datetime-local" name="due_at" value="{{ devoir.due_at.strftime('%Y-%m-%dT%H:%M') if devoir.due_at else '' }}">
+      </label>
+      <label class="field"><span>Barème</span><input type="number" name="max_score" value="{{ devoir.max_score }}" min="1" max="100"></label>
+      <label class="devoir-case"><input type="checkbox" name="allow_late" value="1" {{ 'checked' if devoir.allow_late }}> Accepter les rendus en retard</label>
+      <label class="devoir-case"><input type="checkbox" name="require_file" value="1" {{ 'checked' if devoir.require_file }}> Exiger une pièce jointe</label>
+      <button class="btn" type="submit">{{ icon('save', 16) }} Enregistrer</button>
+    </form>
+
+    <div class="devoir-actions devoir-actions--bas">
+      <form method="post" action="{{ url_for('devoirs.admin_statut', devoir_id=devoir.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if devoir.status == 'brouillon' %}
+          <button class="btn" name="action" value="publier" type="submit">{{ icon('send', 16) }} Publier et prévenir les élèves</button>
+        {% elif devoir.status == 'publie' %}
+          <button class="btn btn-ghost" name="action" value="archiver" type="submit">{{ icon('inbox', 16) }} Archiver</button>
+        {% else %}
+          <button class="btn btn-ghost" name="action" value="rouvrir" type="submit">{{ icon('refresh', 16) }} Rouvrir</button>
+        {% endif %}
+      </form>
+
+      <a class="btn btn-ghost" href="{{ url_for('devoirs.admin_export', devoir_id=devoir.id) }}">{{ icon('download', 16) }} Notes (CSV)</a>
+
+      {% if current_user.role == 'super_admin' %}
+      <form method="post" action="{{ url_for('devoirs.admin_supprimer', devoir_id=devoir.id) }}"
+            onsubmit="return confirm('Supprimer définitivement ce devoir et les fichiers rendus ?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit">{{ icon('trash', 16) }} Supprimer</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ---------- Rendus et correction ---------- #}
+  <section class="card">
+    <h2 class="card-title">{{ icon('upload', 18) }} Rendus et correction</h2>
+    {% if not devoir.submissions %}
+      <p class="empty-state">Aucun rendu pour l'instant.</p>
+    {% else %}
+    <div class="devoir-rendus">
+      {% for rendu in devoir.submissions %}
+      <article class="devoir-rendu">
+        <header>
+          <strong>{{ rendu.student.full_name or rendu.student.username if rendu.student else 'Élève #' ~ rendu.user_id }}</strong>
+          <small class="muted">Déposé le {{ fmt_dt(rendu.submitted_at) }}{% if rendu.late %} · en retard{% endif %}</small>
+          {% if rendu.est_note %}<span class="badge badge-success">{{ rendu.score|round(1) }}/{{ devoir.max_score }}</span>
+          {% else %}<span class="badge badge-warning">À corriger</span>{% endif %}
+        </header>
+
+        {% if rendu.body %}<div class="prose devoir-rendu-texte">{{ rendu.body }}</div>{% endif %}
+        {% if rendu.file_stored %}
+          <p><a class="btn btn-sm btn-ghost" href="{{ url_for('devoirs.fichier', rendu_id=rendu.id) }}">{{ icon('download', 16) }} {{ rendu.file_name }} ({{ taille_lisible(rendu.file_size) }})</a></p>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('devoirs.admin_noter', rendu_id=rendu.id) }}" class="devoir-noter">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="field"><span>Note</span>
+            <input type="number" name="score" step="0.5" min="0" max="{{ devoir.max_score }}"
+                   value="{{ rendu.score if rendu.score is not none else '' }}" required>
+          </label>
+          <label class="field"><span>Appréciation</span>
+            <textarea name="feedback" rows="3">{{ rendu.feedback or '' }}</textarea>
+          </label>
+          <button class="btn btn-sm" type="submit">{{ icon('check', 15) }} Enregistrer la note</button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<p><a class="btn btn-ghost btn-sm" href="{{ url_for('devoirs.admin_index') }}">{{ icon('arrow-left', 16) }} Retour aux devoirs</a></p>
+{% endblock %}

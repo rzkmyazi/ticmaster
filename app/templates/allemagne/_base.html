@@ -1,0 +1,46 @@
+{# ==========================================================================
+   ALLER EN ALLEMAGNE 🇩🇪 — socle commun des pages du module (build 1.038.0)
+   --------------------------------------------------------------------------
+   Il étend le `base.html` habituel : la barre latérale, l'en-tête, le thème
+   et l'authentification restent exactement ceux du site. Seule la feuille
+   `deutsch.css` est ajoutée.
+   ========================================================================== #}
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/deutsch.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="de-shell" data-de-page="{{ onglet|default('accueil') }}"
+     data-voix="{{ current_user.get_pref('deutsch_voix', 'de-DE') }}"
+     data-vitesse="{{ current_user.get_pref('deutsch_vitesse', 0.9) }}">
+
+  <div class="row-between" style="flex-wrap:wrap;gap:.5rem">
+    <a class="de-btn de-btn--sm de-btn--fantome" href="{{ url_for('user.dashboard') }}">
+      {{ icon('arrow-left', 15) }} Mon espace
+    </a>
+    <span class="de-chip" title="Ton avancement dans le parcours allemand">
+      <span class="de-chip-ic" aria-hidden="true">🇩🇪</span>
+      <strong>{{ etat.faites }}/{{ etat.total }}</strong> leçons
+      · <strong>{{ etat.part_globale }} %</strong>
+    </span>
+  </div>
+
+  {% block de_onglets %}{% include "allemagne/_onglets.html" %}{% endblock %}
+
+  {% block de_contenu %}{% endblock %}
+</div>
+
+{# Build 1.041.6 — « Aupairworld Mada », l'assistante, sur toutes les pages de l'espace.
+   Sur sa propre page, le widget s'efface : la conversation est déjà là. #}
+{% if onglet|default('') != 'assistante' %}
+{% include "allemagne/_assistante_widget.html" %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/deutsch.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/assistante.js') }}" defer></script>
+{% endblock %}

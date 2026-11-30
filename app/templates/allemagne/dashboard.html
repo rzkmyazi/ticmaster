@@ -1,0 +1,155 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Mein Deutsch · Aller en Allemagne{% endblock %}
+{% block page_title %}Deutsch lernen 🇩🇪{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Ton espace d'apprentissage de l'allemand.</p>{% endblock %}
+
+{% block de_contenu %}
+{% set courant = etat.niveaux|selectattr('meta.cle', 'equalto', etat.niveau_courant)|first %}
+{% set prochaine = namespace(valeur=None) %}
+{% for niveau in etat.niveaux %}
+  {% if prochaine.valeur is none and niveau.prochaine %}
+    {% set prochaine.valeur = niveau.prochaine %}
+  {% endif %}
+{% endfor %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Willkommen beim <span class="de-or">Deutschlernen!</span></h2>
+  <p class="de-hero-desc">Bienvenue dans ton espace d'apprentissage de l'allemand.</p>
+
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🏅</span>
+      Niveau actuel&nbsp;: <strong>{{ courant.meta.nom if courant else 'A1 — Débutant' }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">📊</span>
+      Progression&nbsp;: <strong>{{ etat.part_globale }} %</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">✅</span>
+      Leçons terminées&nbsp;: <strong>{{ etat.faites }}/{{ etat.total }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🧠</span>
+      Mots appris&nbsp;: <strong>{{ etat.mots }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🔥</span>
+      Série&nbsp;: <strong>{{ etat.fiche.serie_jours }}</strong> {{ pluriel(etat.fiche.serie_jours, 'jour') }}</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">⭐</span>
+      XP&nbsp;: <strong>{{ etat.fiche.xp }}</strong></span>
+  </div>
+
+  <div class="de-barre de-barre--or" role="progressbar" aria-valuenow="{{ etat.part_globale }}"
+       aria-valuemin="0" aria-valuemax="100" aria-label="Progression globale du parcours allemand">
+    <span style="width:{{ etat.part_globale }}%"></span>
+  </div>
+  <div class="de-barre-legend">
+    <span>Progression globale du parcours</span>
+    <span>{{ etat.faites }}/{{ etat.total }} leçons · {{ etat.part_globale }} %</span>
+  </div>
+</section>
+
+{# ------------------------- Prochaine leçon ------------------------- #}
+<section>
+  {% if prochaine.valeur %}
+  {% set p = prochaine.valeur %}
+  <div class="de-bloc" style="border-color:rgba(243,196,69,.55)">
+    <div class="de-bloc-titre"><span aria-hidden="true">▶️</span> Ta prochaine leçon
+      <span class="de-compte">{{ p.lecon.niveau }}</span>
+    </div>
+    <p class="de-texte-de" style="margin:0 0 .2rem">{{ p.lecon.titre }}</p>
+    <p class="de-texte-fr" style="margin:0 0 .7rem">{{ p.lecon.objectif }}</p>
+    <div class="de-hero-actions" style="margin-top:.2rem">
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.lecon', cle=p.lecon.cle) }}">
+        {{ icon('play', 16) }} Continuer · {{ p.lecon.minutes }} min
+      </a>
+      <a class="de-btn" href="{{ url_for('allemagne.mes_cours') }}">Toutes les leçons</a>
+    </div>
+  </div>
+  {% elif etat.faites >= etat.total %}
+  <div class="de-bloc">
+    <div class="de-etat">
+      <span class="de-etat-ic" aria-hidden="true">🏆</span>
+      <strong>Alle Lektionen sind fertig !</strong>
+      <span>Tu as terminé les {{ etat.total }} leçons. Rejoue une leçon pour améliorer ton score,
+        ou révise avec les flashcards.</span>
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.vocabulaire') }}">Réviser le vocabulaire</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="de-bloc">
+    <div class="de-etat">
+      <span class="de-etat-ic" aria-hidden="true">🚀</span>
+      <strong>Dein erster Schritt</strong>
+      <span>Commence par la leçon « Alphabet et prononciation » : elle ouvre tout le niveau A1.</span>
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.mes_cours') }}">Voir le niveau A1</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+{# ---------------------------- Les niveaux -------------------------- #}
+<section>
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">{{ icon('book', 18) }} Les cours par niveau</h2>
+    <a class="text-sm" href="{{ url_for('allemagne.mes_cours') }}">Tout voir →</a>
+  </div>
+  <div class="de-grille">
+    {% for niveau in etat.niveaux %}
+    <article class="de-bloc de-niveau">
+      <div class="de-niveau-tete">
+        <span class="de-niveau-sigle{{ ' de-niveau-sigle--aup' if niveau.meta.cle == 'AUP' }}">{{ niveau.meta.cle }}</span>
+        <div class="de-niveau-titre">
+          <h3>{{ niveau.meta.nom }}</h3>
+          <p>{{ niveau.faites }}/{{ niveau.total }} leçons terminées</p>
+        </div>
+        {% if niveau.ouvert %}
+        <span class="de-niveau-etat de-niveau-etat--ouvert">Ouvert</span>
+        {% else %}
+        <span class="de-niveau-etat de-niveau-etat--verrou">Verrouillé</span>
+        {% endif %}
+      </div>
+      <div class="de-barre"><span style="width:{{ niveau.part }}%"></span></div>
+      <div class="de-barre-legend">
+        <span>{{ niveau.part }} %</span>
+        <span>{{ niveau.meta.resume }}</span>
+      </div>
+      <div class="de-hero-actions" style="margin-top:.7rem">
+        {% if niveau.ouvert and niveau.prochaine %}
+        <a class="de-btn de-btn--sm" href="{{ url_for('allemagne.lecon', cle=niveau.prochaine.lecon.cle) }}">
+          {{ icon('play', 15) }} Continuer
+        </a>
+        {% elif niveau.ouvert %}
+        <a class="de-btn de-btn--sm" href="{{ url_for('allemagne.mes_cours') }}">Réviser</a>
+        {% else %}
+        <a class="de-btn de-btn--sm" href="{{ url_for('allemagne.progression') }}">
+          {{ icon('lock', 15) }} Comment déverrouiller
+        </a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ------------------------- Raccourcis + badges ---------------------- #}
+<section class="de-grille de-grille--2">
+  <div class="de-bloc">
+    <div class="de-bloc-titre"><span aria-hidden="true">⚡</span> Pratiquer maintenant</div>
+    <div class="de-grille" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))">
+      <a class="de-btn" href="{{ url_for('allemagne.vocabulaire') }}">🧠 Flashcards</a>
+      <a class="de-btn" href="{{ url_for('allemagne.phrases') }}">💬 Phrases</a>
+      <a class="de-btn" href="{{ url_for('allemagne.ecoute') }}">🎧 Écoute</a>
+      <a class="de-btn" href="{{ url_for('allemagne.exercices') }}">📝 Exercices</a>
+    </div>
+  </div>
+
+  <div class="de-bloc">
+    <div class="de-bloc-titre"><span aria-hidden="true">🏆</span> Tes badges
+      <a class="de-compte" href="{{ url_for('allemagne.progression') }}">Détail →</a>
+    </div>
+    <div class="de-badges">
+      {% for b in etat.badges if b.obtenu %}
+      <span class="de-badge is-obtenu"><span class="de-badge-emoji">{{ b.emoji }}</span> {{ b.nom }}</span>
+      {% else %}
+      <span class="de-texte-fr">Aucun badge pour l'instant : termine ta première leçon pour ouvrir
+        le badge « 🚀 Erster Schritt ».</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Gestion des images — bannière d'accueil{% endblock %}
+{% block page_title %}{{ icon('image', 20) }} Gestion des images{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Bannière d'accueil — réservé au fondateur</p>{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/hero.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/images-admin.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set img_brouillon = etat.brouillon %}
+{% set img_courante = etat.courante %}
+
+{# ===================== 1. ÉTAT DE LA BANNIÈRE ========================= #}
+<section class="img-hero{{ ' is-live' if etat.en_ligne }}{{ ' is-draft' if etat.modifie and not etat.en_ligne }}">
+  <div class="img-hero-main">
+    <span class="img-hero-ic" aria-hidden="true">{{ icon('image', 26) }}</span>
+    <div>
+      <span class="img-eyebrow">{{ icon('sparkles', 13) }} Bannière d'accueil</span>
+      <h2 class="img-hero-title">
+        {% if etat.en_ligne %}En ligne sur la page d'accueil
+        {% elif img_courante %}Bannière désactivée
+        {% else %}Aucune bannière pour l'instant{% endif %}
+      </h2>
+      <p class="img-hero-sub">
+        {% if etat.modifie %}
+          <strong>Modifications en attente :</strong> elles ne sont pas encore visibles par les visiteurs.
+        {% elif etat.en_ligne %}
+          Visible par tous, même sans connexion. Dernière publication :
+          {{ img_courante.published_at.strftime('%d/%m/%Y à %H:%M') if img_courante and img_courante.published_at else '—' }}.
+        {% elif img_courante %}
+          Une image existe mais la bannière est désactivée dans les réglages.
+        {% else %}
+          Téléversez une photo : elle s'affichera juste sous la barre de navigation.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+  <div class="img-hero-side">
+    {% if etat.modifie %}
+      <span class="img-pill img-pill--draft">{{ icon('edit', 13) }} Brouillon</span>
+    {% elif etat.en_ligne %}
+      <span class="img-pill img-pill--live"><span class="img-dot"></span> En ligne</span>
+    {% else %}
+      <span class="img-pill img-pill--off">{{ icon('pause', 13) }} Hors ligne</span>
+    {% endif %}
+    <span class="img-pill img-pill--soft" title="Optimisation automatique des images">
+      {{ icon('zap', 13) }} {{ 'Optimisation active' if etat.pillow else 'Optimisation indisponible' }}
+    </span>
+  </div>
+
+  <div class="img-hero-actions">
+    <button type="button" class="btn btn-primary" data-img-upload-open>{{ icon('upload', 16) }} Téléverser une image</button>
+    {% if img_courante %}
+    <button type="button" class="btn btn-outline" data-img-upload-open>{{ icon('refresh', 16) }} Remplacer l'image</button>
+    {% endif %}
+    <a class="btn btn-outline" href="{{ url_for('images.apercu') }}" target="_blank" rel="noopener">{{ icon('eye', 16) }} Prévisualiser</a>
+    <form method="post" action="{{ url_for('images.publier') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary" {% if not etat.modifie %}disabled title="Aucune modification à publier"{% endif %}>
+        {{ icon('save', 16) }} Publier les modifications
+      </button>
+    </form>
+    {% if etat.archives %}
+    <form method="post" action="{{ url_for('images.restaurer', image_id=etat.archives[0].id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-ghost">{{ icon('refresh', 16) }} Restaurer l'image précédente</button>
+    </form>
+    {% endif %}
+    {% if img_brouillon %}
+    <form method="post" action="{{ url_for('images.abandonner') }}" class="inline-form"
+          data-confirm="Abandonner le brouillon ? L'image en ligne ne changera pas.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-ghost">{{ icon('x', 16) }} Abandonner le brouillon</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+{# ===================== 2. TÉLÉVERSEMENT =============================== #}
+<section class="img-panel" id="televerser">
+  <div class="img-section-head">
+    <h3>{{ icon('upload', 17) }} {{ 'Remplacer l\'image' if img_courante else 'Téléverser une image' }}</h3>
+    <span class="img-hint">JPG, PNG ou WebP · {{ taille_max_mo }} Mo maximum</span>
+  </div>
+
+  <form method="post" action="{{ url_for('images.televerser') }}" enctype="multipart/form-data" class="img-upload-form" data-img-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="img-drop" data-img-drop tabindex="0">
+      <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"
+             class="img-file" data-img-file required>
+      <span class="img-drop-ic">{{ icon('image', 30) }}</span>
+      <span class="img-drop-title">Glissez une photo ici</span>
+      <span class="img-drop-sub">ou touchez pour choisir dans la galerie du téléphone</span>
+      <span class="img-drop-file" data-img-filename hidden></span>
+    </label>
+
+    <div class="img-upload-side">
+      <div class="field">
+        <label for="alt">Texte alternatif (pour les lecteurs d'écran)</label>
+        <input id="alt" name="alt" type="text" maxlength="200"
+               value="{{ img_brouillon.alt if img_brouillon else (img_courante.alt if img_courante else '') }}"
+               placeholder="Ex. Élèves en salle informatique">
+        <p class="img-hint">Décrit l'image aux personnes malvoyantes. Facultatif mais recommandé.</p>
+      </div>
+      <p class="img-hint">
+        L'image part en <strong>brouillon</strong> : rien ne change sur le site avant
+        « Publier les modifications ». L'image d'origine reste conservée dans les archives.
+      </p>
+      <button type="submit" class="btn btn-primary img-send" data-img-send>
+        {{ icon('upload', 16) }} <span data-img-send-label>Envoyer l'image</span>
+      </button>
+    </div>
+  </form>
+</section>
+
+{# ===================== 3. CADRAGE + RÉGLAGES ========================== #}
+<section class="img-panel" id="reglages">
+  <div class="img-section-head">
+    <h3>{{ icon('sliders', 17) }} Cadrage et affichage</h3>
+    <span class="img-hint">Le cadre est une simulation fidèle : l'image publique utilise les mêmes règles.</span>
+  </div>
+
+  {% if img_brouillon or img_courante %}
+  {% set cible = img_brouillon or img_courante %}
+  <div class="img-crop">
+    <div class="img-crop-tabs" role="tablist">
+      <button type="button" class="img-tab is-active" role="tab" data-img-device="desktop" aria-selected="true">
+        {{ icon('monitor', 15) }} Ordinateur
+      </button>
+      <button type="button" class="img-tab" role="tab" data-img-device="mobile" aria-selected="false">
+        {{ icon('smartphone', 15) }} Téléphone
+      </button>
+    </div>
+
+    <div class="img-stage" data-img-stage>
+      <img class="img-stage-img" data-img-stage-img
+           src="{{ url_for('images.image_apercu', image_id=cible.id) }}"
+           alt="Image en cours de cadrage" draggable="false">
+      <span class="img-stage-grid" aria-hidden="true"></span>
+      <span class="img-stage-hint">{{ icon('move', 14) }} Faites glisser pour recadrer</span>
+    </div>
+
+    <div class="img-crop-controls">
+      <div class="field">
+        <label for="zoom">Zoom</label>
+        <input id="zoom" type="range" min="100" max="250" step="5"
+               value="{{ cible.zoom or 100 }}" data-img-zoom>
+        <span class="img-hint" data-img-zoom-label>{{ cible.zoom or 100 }} %</span>
+      </div>
+      <p class="img-hint">
+        Le cadrage est enregistré <strong>séparément</strong> pour l'ordinateur et pour le téléphone :
+        une photo large peut rester entière sur grand écran et se resserrer sur mobile.
+      </p>
+    </div>
+  </div>
+  {% else %}
+  <p class="img-empty">{{ icon('image', 18) }} Téléversez une image pour régler son cadrage.</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('images.reglages') }}" class="img-settings" data-img-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="focus_x" value="{{ (img_brouillon or img_courante).focus_x if (img_brouillon or img_courante) else 50 }}" data-img-fx>
+    <input type="hidden" name="focus_y" value="{{ (img_brouillon or img_courante).focus_y if (img_brouillon or img_courante) else 50 }}" data-img-fy>
+    <input type="hidden" name="zoom" value="{{ (img_brouillon or img_courante).zoom if (img_brouillon or img_courante) else 100 }}" data-img-zoom-hidden>
+    <input type="hidden" name="focus_x_mobile" value="{{ (img_brouillon or img_courante).focus_x_mobile if (img_brouillon or img_courante) else 50 }}" data-img-fx-m>
+    <input type="hidden" name="focus_y_mobile" value="{{ (img_brouillon or img_courante).focus_y_mobile if (img_brouillon or img_courante) else 50 }}" data-img-fy-m>
+    <input type="hidden" name="zoom_mobile" value="{{ (img_brouillon or img_courante).zoom_mobile if (img_brouillon or img_courante) else 100 }}" data-img-zoom-m-hidden>
+
+    <div class="img-switch-row">
+      <label class="img-switch">
+        <input type="checkbox" name="enabled" value="1" {{ 'checked' if reglages.enabled }}>
+        <span class="img-switch-track" aria-hidden="true"></span>
+        <span>
+          <strong>Afficher la bannière sur la page d'accueil</strong>
+          <span class="img-hint">Décochez pour revenir à l'accueil sans bannière, sans perdre l'image.</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="img-grid2">
+      <div class="field">
+        <label for="title">Titre principal</label>
+        <input id="title" name="title" type="text" maxlength="120" value="{{ reglages.title }}"
+               placeholder="Ex. Apprenez les TIC, autrement." data-img-live="title">
+      </div>
+      <div class="field">
+        <label for="subtitle">Sous-titre</label>
+        <input id="subtitle" name="subtitle" type="text" maxlength="240" value="{{ reglages.subtitle }}"
+               placeholder="Une phrase courte pour présenter la plateforme" data-img-live="subtitle">
+      </div>
+      <div class="field">
+        <label for="button_label">Texte du bouton</label>
+        <input id="button_label" name="button_label" type="text" maxlength="40" value="{{ reglages.button_label }}"
+               placeholder="Ex. Découvrir la plateforme">
+      </div>
+      <div class="field">
+        <label for="button_url">Lien du bouton</label>
+        <input id="button_url" name="button_url" type="text" maxlength="300" value="{{ reglages.button_url }}"
+               placeholder="/decouvrir">
+        <p class="img-hint">Commence par « / » (page du site) ou « https:// » (site externe).</p>
+      </div>
+      <div class="field">
+        <label for="text_color">Couleur du texte</label>
+        <input id="text_color" name="text_color" type="color" value="{{ reglages.text_color }}">
+      </div>
+      <div class="field">
+        <label for="text_position">Position du texte</label>
+        <select id="text_position" name="text_position">
+          {% for valeur, libelle in positions %}
+          <option value="{{ valeur }}" {{ 'selected' if reglages.text_position == valeur }}>{{ libelle }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="overlay">Superposition sur l'image</label>
+        <select id="overlay" name="overlay">
+          {% for valeur, libelle in superpositions.items() %}
+          <option value="{{ valeur }}" {{ 'selected' if reglages.overlay == valeur }}>{{ libelle }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="height">Hauteur sur ordinateur (px)</label>
+        <input id="height" name="height" type="number" min="180" max="900" step="10" value="{{ reglages.height }}">
+      </div>
+      <div class="field">
+        <label for="height_mobile">Hauteur sur téléphone (px)</label>
+        <input id="height_mobile" name="height_mobile" type="number" min="180" max="900" step="10" value="{{ reglages.height_mobile }}">
+      </div>
+    </div>
+
+    <div class="img-actions">
+      <button type="submit" class="btn btn-primary">{{ icon('check', 16) }} Enregistrer les réglages</button>
+      <a class="btn btn-outline" href="{{ url_for('images.apercu') }}" target="_blank" rel="noopener">{{ icon('eye', 16) }} Voir l'aperçu réel</a>
+      <span class="img-hint">Les réglages restent en brouillon jusqu'à publication.</span>
+    </div>
+  </form>
+</section>
+
+{# ===================== 4. APERÇU DIRECT =============================== #}
+<section class="img-panel">
+  <div class="img-section-head">
+    <h3>{{ icon('eye', 17) }} Aperçu</h3>
+    <span class="img-hint">Rendu réel de la bannière, avec les valeurs du brouillon.</span>
+  </div>
+  {% if apercu %}
+  <div class="img-live-preview">
+    {% with hero = apercu, apercu_brouillon = true %}{% include "partials/hero_banner.html" %}{% endwith %}
+  </div>
+  {% else %}
+  <p class="img-empty">{{ icon('eye', 18) }} Aperçu disponible dès qu'une image existe et que la bannière est activée.</p>
+  {% endif %}
+</section>
+
+{# ===================== 5. IMAGES PRÉCÉDENTES ========================== #}
+<section class="img-panel" id="historique">
+  <div class="img-section-head">
+    <h3>{{ icon('history', 17) }} Images précédentes</h3>
+    <span class="img-hint">{{ etat.archives|length }} archive{{ accord(etat.archives|length) }} · restaurer ou supprimer</span>
+  </div>
+
+  {% if etat.archives %}
+  <ul class="img-history">
+    {% for ancienne in etat.archives %}
+    <li class="img-history-item">
+      <img src="{{ url_for('images.image_apercu', image_id=ancienne.id) }}"
+           alt="Bannière publiée le {{ ancienne.published_at.strftime('%d/%m/%Y') if ancienne.published_at else '—' }}"
+           loading="lazy" decoding="async" width="160" height="90">
+      <div class="img-history-txt">
+        <strong>{{ ancienne.published_at.strftime('%d/%m/%Y à %H:%M') if ancienne.published_at else ancienne.created_at.strftime('%d/%m/%Y à %H:%M') }}</strong>
+        <span class="img-hint">{{ ancienne.width }}×{{ ancienne.height }} · {{ (ancienne.size / 1024)|round(0)|int }} Ko · {{ ancienne.filename or 'image' }}</span>
+      </div>
+      <div class="img-history-actions">
+        <form method="post" action="{{ url_for('images.restaurer', image_id=ancienne.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline btn-sm">{{ icon('refresh', 14) }} Restaurer</button>
+        </form>
+        <form method="post" action="{{ url_for('images.supprimer', image_id=ancienne.id) }}" class="inline-form"
+              data-confirm="Supprimer définitivement cette archive ? L'image en ligne n'est pas concernée.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-sm img-danger" aria-label="Supprimer cette archive">{{ icon('trash', 14) }}</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="img-empty">{{ icon('history', 18) }} Aucune image précédente : les archives apparaîtront à la première publication.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/images-admin.js') }}" defer></script>
+{% endblock %}

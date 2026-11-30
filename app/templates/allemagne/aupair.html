@@ -1,0 +1,133 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Parcours Au Pair · Deutsch für Au-pairs{% endblock %}
+{% block page_title %}Deutsch für Au-pairs ❤️{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Le parcours spécial famille d'accueil et enfants.</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <div class="de-carte-surtitre" style="color:var(--de-rouge)">
+    <span class="de-carte-puce" aria-hidden="true"></span> Parcours Au Pair
+  </div>
+  <h2 class="de-hero-titre">Deutsch für <span class="de-or">Au-pairs</span> ❤️</h2>
+  <p class="de-hero-desc">Neuf modules pour arriver chez une famille d'accueil en sachant quoi dire :
+    se présenter, parler des enfants, comprendre les consignes et réussir l'entretien.</p>
+
+  <div class="de-barre de-barre--or" role="progressbar" aria-valuenow="{{ niveau.part }}"
+       aria-valuemin="0" aria-valuemax="100" aria-label="Progression du parcours Au Pair">
+    <span style="width:{{ niveau.part }}%"></span>
+  </div>
+  <div class="de-barre-legend"><span>{{ niveau.part }} % du parcours Au Pair</span>
+    <span>{{ niveau.faites }}/{{ niveau.total }} modules</span></div>
+
+  {% if not niveau.ouvert %}
+  <div class="de-etat" style="margin-top:1rem;border-style:solid;border-color:rgba(217,131,36,.42)">
+    <span class="de-etat-ic" aria-hidden="true">🔒</span>
+    <strong>Ce parcours s'ouvre bientôt</strong>
+    <span>Il se déverrouille à 50 % du niveau A1 : de quoi savoir te présenter et tenir une
+      première conversation avant de parler des enfants.</span>
+    <a class="de-btn de-btn--or" href="{{ url_for('allemagne.mes_cours') }}">Continuer le niveau A1</a>
+  </div>
+  {% endif %}
+</section>
+
+<section>
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Les 9 modules</h2>
+    <span class="text-sm">{{ niveau.faites }}/{{ niveau.total }} terminés</span>
+  </div>
+  <div class="de-grille">
+    {% for item in lecons %}
+    <article class="de-bloc" style="min-width:0">
+      <div class="de-niveau-tete" style="align-items:flex-start">
+        <span class="de-niveau-sigle de-niveau-sigle--aup" style="width:38px;height:38px;font-size:.8rem">
+          {{ '%02d'|format(item.lecon.ordre) }}
+        </span>
+        <div class="de-niveau-titre">
+          <h3 style="font-size:.9rem">{{ item.lecon.titre }}</h3>
+          <p>{{ item.lecon.minutes }} min</p>
+        </div>
+      </div>
+      <p class="de-texte-fr" style="margin:.6rem 0 .7rem">{{ item.lecon.objectif }}</p>
+      {% if item.faite %}
+      <span class="de-niveau-etat de-niveau-etat--ouvert">Terminé · {{ item.score }} %</span>
+      <a class="de-btn de-btn--sm de-btn--bloc" style="margin-top:.6rem"
+         href="{{ url_for('allemagne.lecon', cle=item.lecon.cle) }}">Revoir le module</a>
+      {% elif item.disponible %}
+      <a class="de-btn de-btn--or de-btn--sm de-btn--bloc"
+         href="{{ url_for('allemagne.lecon', cle=item.lecon.cle) }}">{{ icon('play', 15) }} Commencer</a>
+      {% else %}
+      <span class="de-niveau-etat de-niveau-etat--verrou">{{ icon('lock', 12) }} Verrouillé</span>
+      <p class="de-texte-fr" style="margin:.5rem 0 0;font-size:.72rem">Termine le module précédent.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# --------------- Les conditions réelles du départ (vérifiées) --------------- #}
+<section id="conditions" style="scroll-margin-top:1rem">
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Les conditions réelles, avant de rêver</h2>
+    <a class="text-sm" href="{{ url_for('allemagne.demarches_page') }}">Le dossier complet →</a>
+  </div>
+  <div class="de-grille">
+    <article class="de-bloc" style="min-width:0">
+      <div class="de-bloc-titre" style="margin-bottom:.4rem"><span aria-hidden="true">🎂</span> Qui peut partir</div>
+      <ul class="de-puces" style="margin:0 0 0 1.1rem;font-size:.82rem">
+        <li><strong>18 à 26 ans</strong> au dépôt de la demande.</li>
+        <li>Séjour de <strong>6 à 12 mois</strong>, sans prolongation possible.</li>
+        <li>Allemand <strong>A1 minimum</strong>, certificat à l'appui.</li>
+        <li>Aucun lien de parenté avec la famille.</li>
+      </ul>
+    </article>
+    <article class="de-bloc" style="min-width:0">
+      <div class="de-bloc-titre" style="margin-bottom:.4rem"><span aria-hidden="true">🏡</span> La famille d'accueil</div>
+      <ul class="de-puces" style="margin:0 0 0 1.1rem;font-size:.82rem">
+        <li>Au moins un enfant de <strong>moins de 18 ans</strong>.</li>
+        <li>L'allemand est la <strong>langue maternelle</strong> d'un parent.</li>
+        <li>Chambre, repas et <strong>assurance</strong> à sa charge.</li>
+        <li>Elle paie <strong>70 €/mois</strong> de cours + les trajets.</li>
+      </ul>
+    </article>
+    <article class="de-bloc" style="min-width:0">
+      <div class="de-bloc-titre" style="margin-bottom:.4rem"><span aria-hidden="true">💶</span> Ce que tu reçois</div>
+      <ul class="de-puces" style="margin:0 0 0 1.1rem;font-size:.82rem">
+        <li><strong>280 €/mois</strong> minimum d'argent de poche.</li>
+        <li><strong>30 h/semaine</strong>, 6 h par jour au plus.</li>
+        <li><strong>1,5 jour libre</strong> par semaine, dont un dimanche par mois.</li>
+        <li><strong>4 semaines</strong> de congés pour 12 mois.</li>
+      </ul>
+    </article>
+    <article class="de-bloc" style="min-width:0;border-color:rgba(217,58,74,.35)">
+      <div class="de-bloc-titre" style="margin-bottom:.4rem"><span aria-hidden="true">🛂</span> Le visa</div>
+      <ul class="de-puces" style="margin:0 0 0 1.1rem;font-size:.82rem">
+        <li><strong>75 €</strong> en espèces, en ariary.</li>
+        <li>Traitement <strong>8 à 12 semaines</strong>.</li>
+        <li>Rendez-vous par <strong>liste d'attente</strong> : à prendre très tôt.</li>
+        <li>15 pièces à réunir — <a href="{{ url_for('allemagne.demarches_page') }}#dossier">la liste ici</a>.</li>
+      </ul>
+      <a class="de-btn de-btn--sm de-btn--bloc" style="margin-top:.6rem"
+         href="{{ url_for('allemagne.demarches_page') }}#calendrier">Calculer mon calendrier</a>
+    </article>
+  </div>
+  <p class="de-source">Chiffres officiels relus le {{ maj_affichee }} — Bundesagentur für Arbeit et ambassade d'Allemagne à Antananarivo.</p>
+</section>
+
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">💡</span> Comment travailler ce parcours</div>
+  <ul class="de-aupair-liste">
+    <li>Écoute chaque phrase allemande à voix haute, puis répète-la deux fois.</li>
+    <li>Recopie les phrases qui te servent vraiment dans la bibliothèque de phrases (favoris).</li>
+    <li>Rejoue les exercices : le score garde toujours ton meilleur résultat.</li>
+  </ul>
+  <div class="de-hero-actions">
+    <a class="de-btn" href="{{ url_for('allemagne.phrases') }}">Bibliothèque de phrases</a>
+    <a class="de-btn" href="{{ url_for('allemagne.vocabulaire') }}">Flashcards</a>
+    <a class="de-btn de-btn--or" href="{{ url_for('allemagne.demarches_page') }}">Préparer mon visa {{ icon('arrow-right', 16) }}</a>
+  </div>
+</section>
+
+{% endblock %}

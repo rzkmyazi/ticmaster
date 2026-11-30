@@ -1,0 +1,26 @@
+{# ------------------------------------------------------------------
+   Palette de commandes (V3.4) — ouverte par Ctrl/⌘ + K ou par le
+   bouton loupe de la barre supérieure. Tout le filtrage est fait côté
+   serveur : on ne peut atteindre que ce à quoi on a droit.
+   ------------------------------------------------------------------ #}
+<div class="cmdk-backdrop" data-cmdk-close></div>
+  <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-labelledby="cmdk-title">
+    <h2 class="sr-only" id="cmdk-title">Recherche et navigation rapides</h2>
+    <div class="cmdk-field">
+      <span class="cmdk-field-ic" aria-hidden="true">{{ icon('search', 18) }}</span>
+      <input type="text" id="cmdk-input" class="cmdk-input" autocomplete="off" autocapitalize="none"
+             spellcheck="false" enterkeyhint="go" aria-controls="cmdk-list" aria-expanded="false"
+             role="combobox" aria-autocomplete="list"
+             placeholder="Aller à une page, un cours, une leçon, une personne…">
+      <button type="button" class="cmdk-esc" data-cmdk-close title="Fermer (Échap)" aria-label="Fermer">Échap</button>
+    </div>
+    <div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Résultats">
+      <div class="cmdk-empty">Tapez pour rechercher…</div>
+    </div>
+    <div class="cmdk-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span>
+      <span><kbd>↵</kbd> ouvrir</span>
+      <span><kbd>Échap</kbd> fermer</span>
+      <span class="cmdk-foot-brand">{% if etudiant_deutsch is defined and etudiant_deutsch %}Deutsch by Aupairworld MADA{% else %}TIC MASTER · Aupairworld MADA{% endif %}</span>
+    </div>
+  </div>

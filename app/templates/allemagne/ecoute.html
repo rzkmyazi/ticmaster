@@ -1,0 +1,74 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Compréhension orale · Deutsch{% endblock %}
+{% block page_title %}Compréhension orale{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Écoute d'abord, lis ensuite : c'est ainsi qu'on progresse vraiment.</p>{% endblock %}
+
+{% block de_contenu %}
+<section class="de-hero">
+  <h2 class="de-hero-titre">Hören und <span class="de-or">verstehen</span></h2>
+  <p class="de-hero-desc">Chaque dialogue est lu avec la voix allemande de ton appareil. Lance la
+    lecture, écoute sans regarder le texte, puis affiche la transcription pour vérifier.</p>
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🎧</span>
+      <strong>{{ dialogues|length }}</strong> dialogues</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🔊</span>
+      Voix&nbsp;: <strong>{{ current_user.get_pref('deutsch_voix', 'de-DE') }}</strong></span>
+    <a class="de-chip" href="{{ url_for('allemagne.parametres') }}">Changer la vitesse →</a>
+  </div>
+  <p class="de-texte-fr" style="margin:.8rem 0 0;font-size:.78rem">
+    Si ton appareil n'a pas de voix allemande installée, le bouton le signale : rien n'est simulé.</p>
+</section>
+
+<section>
+  <div class="de-grille de-grille--2">
+    {% for dialogue in dialogues %}
+    <article class="de-bloc" id="d-{{ dialogue.cle }}" style="min-width:0">
+      <div class="de-lecon-entete" style="margin-bottom:.4rem">
+        <span class="de-puce">{{ dialogue.niveau }}</span>
+        <span class="de-puce">{{ icon('clock', 12) }} {{ dialogue.minutes }} min</span>
+      </div>
+      <h3 style="font-size:.95rem;margin:0 0 .2rem">{{ dialogue.titre }}</h3>
+      <p class="de-texte-fr" style="margin:0 0 .7rem">{{ dialogue.objectif }}</p>
+
+      <div class="de-flash-outils" style="margin-top:0">
+        <button type="button" class="de-btn de-btn--sm de-btn--or"
+                data-de-dialogue="d-{{ dialogue.cle }}">{{ icon('play', 14) }} Écouter le dialogue</button>
+        <button type="button" class="de-btn de-btn--sm"
+                data-de-voir-transcript="t-{{ dialogue.cle }}">Transcription</button>
+        <a class="de-btn de-btn--sm de-btn--fantome"
+           href="{{ url_for('allemagne.lecon', cle=dialogue.cle) }}">La leçon</a>
+      </div>
+
+      <div id="t-{{ dialogue.cle }}" hidden style="margin-top:.7rem">
+        {% for ligne in dialogue.phrases %}
+        <div class="de-mot" data-de-ligne="{{ ligne[0] }}">
+          <div style="min-width:0">
+            <div class="de-mot-de" style="font-size:.85rem">{{ ligne[0] }}</div>
+            <div class="de-mot-fr">{{ ligne[1] }}</div>
+          </div>
+          <button type="button" class="de-son" data-dit="{{ ligne[0] }}"
+                  aria-label="Écouter cette réplique">{{ icon('play', 13) }}</button>
+        </div>
+        {% endfor %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">🎯</span> Pour bien travailler l'écoute</div>
+  <ul class="de-aupair-liste">
+    <li>Première écoute : sans le texte. Note ce que tu as reconnu.</li>
+    <li>Deuxième écoute : avec la transcription, en suivant des yeux.</li>
+    <li>Troisième écoute : répète chaque phrase à voix haute juste après la voix.</li>
+  </ul>
+  <div class="de-hero-actions">
+    <a class="de-btn" href="{{ url_for('allemagne.vocabulaire') }}">Réviser les mots</a>
+    <a class="de-btn" href="{{ url_for('allemagne.exercices') }}">Passer aux exercices</a>
+  </div>
+</section>
+
+{% endblock %}

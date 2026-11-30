@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Réglages des notifications{% endblock %}
+{% block page_title %}Veille intelligente{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">Vous décidez de ce que vous recevez, et à quelle heure</p>
+{% endblock %}
+
+{% block content %}
+<div class="veille-grille">
+
+  <section class="card">
+    <h2 class="card-title">{{ icon('sliders', 18) }} Ce que je veux recevoir</h2>
+
+    <form method="post" action="{{ url_for('notifications.reglages') }}" class="veille-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="veille-interrupteur">
+        <label class="veille-case veille-case--forte">
+          <input type="checkbox" name="actif" value="1" {{ 'checked' if prefs.actif }}>
+          <span><strong>Activer la veille</strong><br>
+            <small class="muted">Décochez pour ne plus recevoir aucun rappel automatique.</small></span>
+        </label>
+      </div>
+
+      <fieldset class="veille-regles">
+        <legend>Règles</legend>
+
+        <label class="veille-case">
+          <input type="checkbox" name="echeance" value="1" {{ 'checked' if prefs.echeance }}>
+          <span><strong>Rappels d'échéance de devoir</strong><br>
+            <small class="muted">{{ libelles.echeance }}</small></span>
+        </label>
+
+        <label class="veille-case">
+          <input type="checkbox" name="cours" value="1" {{ 'checked' if prefs.cours }}>
+          <span><strong>Rappels de cours</strong><br>
+            <small class="muted">{{ libelles.cours }}</small></span>
+        </label>
+
+        <label class="veille-case">
+          <input type="checkbox" name="nouveaute" value="1" {{ 'checked' if prefs.nouveaute }}>
+          <span><strong>Nouvelles ressources de la bibliothèque</strong><br>
+            <small class="muted">Désactivée par défaut. {{ libelles.nouveaute }}</small></span>
+        </label>
+
+        <label class="veille-case">
+          <input type="checkbox" name="resume" value="1" {{ 'checked' if prefs.resume }}>
+          <span><strong>Résumé du jour</strong><br>
+            <small class="muted">{{ libelles.resume }}</small></span>
+        </label>
+      </fieldset>
+
+      <fieldset class="veille-regles">
+        <legend>Quand ?</legend>
+
+        <div class="veille-duo veille-duo--chiffres">
+          <label class="field"><span>Heures calmes — de</span>
+            <input type="number" name="calme_debut" min="0" max="23" value="{{ prefs.calme_debut }}">
+          </label>
+          <label class="field"><span>à</span>
+            <input type="number" name="calme_fin" min="0" max="23" value="{{ prefs.calme_fin }}">
+          </label>
+        </div>
+        <p class="text-sm muted" style="margin:-4px 0 8px">
+          Pendant ces heures, aucune alerte n'est créée — sauf une échéance de
+          devoir à moins de {{ 3 }} heures.
+        </p>
+
+        <div class="veille-duo">
+          <label class="field"><span>Rappel d'échéance</span>
+            <select name="avance_heures">
+              {% for h in (3, 6, 12, 24, 48, 72) %}
+              <option value="{{ h }}" {{ 'selected' if prefs.avance_heures == h }}>
+                {{ h }} h avant
+              </option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field"><span>Rappel de cours</span>
+            <select name="preavis_minutes">
+              {% for m in (15, 30, 60, 120) %}
+              <option value="{{ m }}" {{ 'selected' if prefs.preavis_minutes == m }}>
+                {{ m }} min avant
+              </option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <label class="field"><span>Plafond : nombre d'alertes par jour</span>
+          <input type="number" name="max_par_jour" min="1" max="20" value="{{ prefs.max_par_jour }}">
+          <small class="muted">La veille s'arrête au plafond : elle ne noie pas la cloche.</small>
+        </label>
+      </fieldset>
+
+      <button class="btn" type="submit">{{ icon('save', 16) }} Enregistrer mes réglages</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ icon('info', 18) }} Comment ça marche</h2>
+    <p class="text-sm">
+      TIC MASTER applique <strong>quatre règles simples</strong>, écrites à l'avance,
+      sur vos données réelles : devoirs, emploi du temps et bibliothèque.
+      <strong>Aucune intelligence artificielle n'est utilisée</strong> : pas de modèle,
+      pas d'API externe, aucune donnée envoyée à un tiers.
+    </p>
+    <ul class="veille-liste">
+      <li>{{ icon('clock', 14) }}<span>une échéance donne <strong>un seul rappel par jour</strong> ;</span></li>
+      <li>{{ icon('calendar', 14) }}<span>un créneau donne <strong>un seul rappel</strong> avant le cours ;</span></li>
+      <li>{{ icon('sparkles', 14) }}<span>le résumé du jour n'arrive <strong>qu'une fois</strong>, et seulement s'il y a quelque chose à dire ;</span></li>
+      <li>{{ icon('ban', 14) }}<span>rien la nuit, sauf une échéance imminente.</span></li>
+    </ul>
+    <p class="text-sm muted">
+      La veille s'exécute à votre première visite de la journée, puis au plus une
+      fois toutes les 10 minutes. Aucun robot externe n'est nécessaire.
+    </p>
+    <p><a class="btn btn-ghost btn-sm" href="{{ url_for('notifications.index') }}">
+      {{ icon('bell', 15) }} Retour aux notifications
+    </a></p>
+  </section>
+</div>
+{% endblock %}

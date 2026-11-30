@@ -1,0 +1,73 @@
+{% extends "base_public.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Demande enregistrée · {{ demande.reference }}{% endblock %}
+
+{% block content %}
+{% include "public/_styles_inscription.html" %}
+<div class="ins-wrap ins-confirm">
+  <div class="ins-confirm-top">
+    <span class="ins-confirm-ic" aria-hidden="true">{{ icon('check-circle', 34) }}</span>
+    <p class="ins-eyebrow">Demande enregistrée</p>
+    <h1>Merci {{ (demande.prenom or demande.nom_complet.split(' ')[0]) }} !</h1>
+    <p class="ins-chapeau">
+      Ta demande est partie. Elle est en attente de vérification par l'administration :
+      <strong>elle ne crée pas encore de compte</strong>, c'est normal et c'est voulu.
+    </p>
+  </div>
+
+  <div class="ins-dossier">
+    <span class="text-xs text-muted">Numéro de dossier — note-le, il sert à toute correspondance</span>
+    <strong class="ins-dossier-num">{{ demande.reference }}</strong>
+    <span class="text-xs text-muted">Déposé le {{ demande.cree_le.strftime('%d/%m/%Y à %H:%M') }}</span>
+  </div>
+
+  {# Build 1.042.3 — le pseudo choisi EST l'identifiant de connexion ; l'e-mail
+     reste accepté aussi (décision du fondateur : « pseudo ou e-mail »). #}
+  <div class="ins-dossier" style="background:rgba(21,128,61,.08);border-color:rgba(21,128,61,.35)">
+    <span class="text-xs text-muted">Ton pseudo — c'est ton identifiant de connexion, note-le avec ton mot de passe</span>
+    <strong class="ins-dossier-num">{{ demande.pseudo or demande.identifiant_souhaite or demande.email }}</strong>
+    <span class="text-xs text-muted">
+      Ou simplement ton e-mail : {{ demande.email }}. Les deux fonctionnent.
+    </span>
+  </div>
+
+  <ol class="ins-suite">
+    <li>
+      <strong>Vérification — sous 3 jours ouvrés.</strong>
+      L'équipe relit ton dossier et peut te joindre au {{ demande.telephone }}
+      (WhatsApp) si un papier manque.
+    </li>
+    <li>
+      <strong>Ton accès, dès l'acceptation.</strong>
+      Le mot de passe que tu viens de choisir est le tien : personne d'autre ne le
+      connaît, et rien ne te sera transmis à recopier. Tu entreras avec ton pseudo
+      <strong>{{ demande.pseudo or demande.identifiant_souhaite or '—' }}</strong>
+      (ou ton e-mail <strong>{{ demande.email }}</strong>) et ce mot de passe.
+    </li>
+    <li>
+      <strong>La classe d'allemand.</strong>
+      Ton niveau déclaré ({{ demande.niveau_allemand|upper }}) sert au test de placement :
+      on te corrige si besoin, sans frais.
+    </li>
+  </ol>
+
+  <div class="ins-rappel">
+    <p><strong>À faire dès maintenant</strong> — pendant l'attente, deux choses accélèrent tout :</p>
+    <ul>
+      <li>rassembler passeport (validité ≥ 6 mois après le retour) et acte de naissance ;</li>
+      <li>relire les 15 pièces du dossier sur les repères du visa.</li>
+    </ul>
+    <div class="ins-hero-actions">
+      <a class="btn btn--primary" href="{{ url_for('public.inscription_allemagne') }}#reperes">
+        Revoir les repères du visa</a>
+      <a class="btn btn--ghost" href="{{ url_for('public.discover') }}">Découvrir la plateforme</a>
+    </div>
+  </div>
+
+  <p class="text-xs text-muted ins-confirm-pied">
+    Une erreur dans ce que tu as écrit ? Ne renvoie pas un second dossier :
+    écris-nous en rappelant <strong>{{ demande.reference }}</strong>, l'équipe corrige.
+  </p>
+</div>
+{% endblock %}

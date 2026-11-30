@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Personnaliser {{ theme.name }}{% endblock %}
+{% block page_title %}{{ theme.emoji }} {{ theme.name }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Personnalisation et aperçu en direct</p>{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evenements-admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="evt-head-actions">
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('evenements.index') }}">{{ icon('arrow-left', 15) }} Tous les univers</a>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('evenements.apercu', key=key) }}">{{ icon('eye', 15) }} Aperçu plein écran</a>
+  {% if not est_actif %}
+  <form method="post" action="{{ url_for('evenements.activer') }}" class="inline-form"
+        data-confirm="Activer {{ theme.name }} pour TOUTE la plateforme maintenant ?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ url_for('evenements.personnaliser', key=key) }}">
+    <input type="hidden" name="key" value="{{ key }}">
+    <button class="btn btn-primary btn-sm" type="submit">{{ icon('play', 14) }} Activer maintenant</button>
+  </form>
+  {% else %}
+  <span class="evt-pill evt-pill--live"><span class="evt-dot"></span> En ligne</span>
+  {% endif %}
+</div>
+
+<div class="evt-edit-layout">
+  {# ------------------------------ FORMULAIRE ------------------------------ #}
+  <div class="evt-edit-form">
+    <form method="post" class="evt-panel" data-evt-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="evt-section-head"><h3>{{ icon('sliders', 17) }} Identité</h3></div>
+      <div class="evt-form-row">
+        <div class="field">
+          <label for="evt-name">Nom</label>
+          <input id="evt-name" type="text" name="name" maxlength="80" value="{{ theme.name }}" data-evt-name>
+        </div>
+        <div class="field evt-field-emoji">
+          <label for="evt-emoji">Icône</label>
+          <input id="evt-emoji" type="text" name="emoji" maxlength="8" value="{{ theme.emoji }}" data-evt-emoji>
+        </div>
+      </div>
+      <div class="field">
+        <label for="evt-tagline">Accroche</label>
+        <input id="evt-tagline" type="text" name="tagline" maxlength="140" value="{{ theme.tagline }}">
+      </div>
+
+      <div class="evt-section-head"><h3>{{ icon('image', 17) }} Couleurs</h3></div>
+      <div class="evt-color-grid">
+        <div class="field">
+          <label for="evt-accent">Principale</label>
+          <input id="evt-accent" type="color" name="accent" value="{{ theme.palette.accent }}" data-evt-var="--accent">
+        </div>
+        <div class="field">
+          <label for="evt-accent2">Secondaire</label>
+          <input id="evt-accent2" type="color" name="accent_2" value="{{ theme.palette.accent_2 }}" data-evt-var="--accent-2">
+        </div>
+        <div class="field">
+          <label for="evt-grad">Boutons</label>
+          <input id="evt-grad" type="color" name="grad_start" value="{{ theme.palette.accent }}" data-evt-grad>
+        </div>
+        <div class="field">
+          <label for="evt-bg">Arrière-plan</label>
+          <input id="evt-bg" type="color" name="bg" value="{{ theme.palette.bg }}" data-evt-var="--bg" data-evt-bg>
+        </div>
+        <div class="field">
+          <label for="evt-text">Texte</label>
+          <input id="evt-text" type="color" name="text" value="{{ theme.palette.text }}" data-evt-var="--text">
+        </div>
+        <div class="field">
+          <label for="evt-onaccent">Texte des boutons</label>
+          <input id="evt-onaccent" type="color" name="on_accent" value="{{ theme.palette.on_accent }}" data-evt-var="--on-accent">
+        </div>
+      </div>
+
+      <div class="evt-section-head"><h3>{{ icon('layers', 17) }} Formes et ambiance</h3></div>
+      <div class="evt-form-row">
+        <div class="field">
+          <label for="evt-font">Typographie</label>
+          <select id="evt-font" name="font" data-evt-font>
+            {% for cle, infos in fonts.items() %}
+            <option value="{{ cle }}" {{ 'selected' if theme.palette.font == infos[1] }}>{{ infos[0] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="evt-radius">Bordures</label>
+          <select id="evt-radius" name="radius" data-evt-radius>
+            {% for cle, valeur in radius_choices.items() %}
+            <option value="{{ cle }}" {{ 'selected' if theme.palette.radius == valeur ~ 'px' }}>{{ cle|capitalize }} · {{ valeur }} px</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="evt-form-row">
+        <div class="field">
+          <label for="evt-shadow">Ombres</label>
+          <select id="evt-shadow" name="shadow">
+            {% set ombre_actuelle = (theme.options.shadow or 1.0)|float %}
+          {% for cle, intensite in shadow_choices.items() %}
+            <option value="{{ cle }}" {{ 'selected' if ombre_actuelle == (intensite|float) }}>{{ cle|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="evt-opacity">Opacité de l'image de fond</label>
+          <div class="row" style="gap:.5rem;align-items:center">
+            <input id="evt-opacity" type="range" name="background_opacity" min="0" max="100" step="1"
+                   value="{{ theme.options.background_opacity }}" data-evt-opacity>
+            <strong data-opacity-label>{{ theme.options.background_opacity }} %</strong>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="evt-switch">
+          <input type="checkbox" name="motion" value="1" {{ 'checked' if theme.options.motion }} data-evt-motion>
+          <span>Animations du thème (décochez pour les téléphones fragiles)</span>
+        </label>
+      </div>
+
+      <div class="evt-form-actions">
+        <button class="btn btn-primary" type="submit">{{ icon('save', 15) }} Enregistrer les personnalisations</button>
+        <span class="evt-hint">L'aperçu de droite se met à jour en direct, avant l'enregistrement.</span>
+      </div>
+    </form>
+
+    {# ------------------------------ IMAGES ------------------------------ #}
+    <div class="evt-two">
+      <form method="post" action="{{ url_for('evenements.image', key=key) }}" enctype="multipart/form-data" class="evt-panel">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="role" value="bg">
+        <div class="evt-section-head"><h3>{{ icon('image', 16) }} Image de fond du thème</h3></div>
+        {% if url_fond %}<div class="evt-fond-thumb" style="background-image:url('{{ url_fond }}')"></div>{% endif %}
+        <div class="field">
+          <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+          <span class="hint">PNG, JPG ou WEBP · 2 Mo max.</span>
+        </div>
+        <div class="evt-form-actions">
+          <button class="btn btn-outline btn-sm" type="submit">{{ icon('upload', 14) }} Envoyer</button>
+        </div>
+      </form>
+
+      <form method="post" action="{{ url_for('evenements.image', key=key) }}" enctype="multipart/form-data" class="evt-panel">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="role" value="icon">
+        <div class="evt-section-head"><h3>{{ icon('sparkles', 16) }} Icône (facultatif)</h3></div>
+        <p class="evt-hint">Par défaut, l'emoji suffit. Une petite image PNG remplace l'emoji dans le catalogue.</p>
+        <div class="field">
+          <input type="file" name="image" accept="image/png,image/webp">
+          <span class="hint">96 × 96 px recommandé · 2 Mo max.</span>
+        </div>
+        <div class="evt-form-actions">
+          <button class="btn btn-outline btn-sm" type="submit">{{ icon('upload', 14) }} Envoyer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# ------------------------------ APERÇU ------------------------------ #}
+  <aside class="evt-preview">
+    <div class="evt-preview-bar">
+      <span class="evt-preview-title">{{ icon('eye', 15) }} Aperçu en direct</span>
+      <span class="evt-preview-devices">
+        <button type="button" class="evt-device is-on" data-device="phone">{{ icon('user', 14) }} Téléphone</button>
+        <button type="button" class="evt-device" data-device="desktop">{{ icon('grid', 14) }} Ordinateur</button>
+      </span>
+    </div>
+    <div class="evt-preview-stage" data-stage="phone">
+      <iframe id="evt-preview-frame" title="Aperçu du thème sur la page d'accueil de l'espace"
+              src="{{ url_for('user.profile', evenement=key) }}" loading="lazy"></iframe>
+    </div>
+    <p class="evt-hint">
+      L'aperçu est la <strong>vraie page</strong> avec le thème appliqué : rien n'est simulé.
+      Seul le membre connecté peut voir un thème non activé.
+    </p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var cadre = document.getElementById('evt-preview-frame');
+  var etage = document.querySelector('.evt-preview-stage');
+  var patch = {};
+
+  function iframeDoc() {
+    try { return cadre && cadre.contentDocument ? cadre.contentDocument : null; } catch (e) { return null; }
+  }
+
+  function poser(nom, valeur) {
+    var doc = iframeDoc();
+    if (!doc || !doc.documentElement) return;
+    doc.documentElement.style.setProperty(nom, valeur);
+  }
+
+  function appliquerTout() {
+    Object.keys(patch).forEach(function (nom) { poser(nom, patch[nom]); });
+  }
+
+  document.querySelectorAll('[data-evt-var]').forEach(function (input) {
+    var nom = input.getAttribute('data-evt-var');
+    input.addEventListener('input', function () {
+      patch[nom] = input.value;
+      poser(nom, input.value);
+      if (nom === '--bg') {
+        var fond = document.querySelector('[data-evt-bg]');
+        if (fond) {
+          patch['--bg-2'] = input.value;
+          poser('--bg-2', input.value);
+        }
+      }
+    });
+  });
+
+  var bouton = document.querySelector('[data-evt-grad]');
+  var accent = document.querySelector('[data-evt-var="--accent"]');
+  var secondaire = document.querySelector('[data-evt-var="--accent-2"]');
+  function majDegrade() {
+    var a = accent ? accent.value : '#22d3ee';
+    var b = secondaire ? secondaire.value : '#7dd3fc';
+    var c = bouton ? bouton.value : a;
+    var valeur = 'linear-gradient(135deg, ' + c + ' 0%, ' + a + ' 55%, ' + b + ' 100%)';
+    patch['--grad'] = valeur;
+    poser('--grad', valeur);
+  }
+  [bouton, accent, secondaire].forEach(function (el) {
+    if (el) el.addEventListener('input', majDegrade);
+  });
+
+  var police = document.querySelector('[data-evt-font]');
+  if (police) police.addEventListener('change', function () {
+    var valeur = police.options[police.selectedIndex].textContent;
+    var doc = iframeDoc();
+    if (doc && doc.documentElement) doc.documentElement.style.setProperty('--font', valeur);
+  });
+
+  var rayon = document.querySelector('[data-evt-radius]');
+  if (rayon) rayon.addEventListener('change', function () {
+    var px = parseInt(rayon.value === 'net' ? '8' : rayon.value === 'doux' ? '14' : rayon.value === 'arrondi' ? '20' : '26', 10);
+    poser('--radius', px + 'px');
+    poser('--radius-sm', Math.max(4, px - 5) + 'px');
+    poser('--radius-lg', (px + 6) + 'px');
+  });
+
+  var opacite = document.querySelector('[data-evt-opacity]');
+  if (opacite) opacite.addEventListener('input', function () {
+    var label = document.querySelector('[data-opacity-label]');
+    if (label) label.textContent = opacite.value + ' %';
+    poser('--evt-bg-opacity', (opacite.value / 100).toFixed(2));
+  });
+
+  var mouvement = document.querySelector('[data-evt-motion]');
+  if (mouvement) mouvement.addEventListener('change', function () {
+    var doc = iframeDoc();
+    if (!doc || !doc.documentElement) return;
+    if (mouvement.checked) doc.documentElement.removeAttribute('data-evt-motion');
+    else doc.documentElement.setAttribute('data-evt-motion', 'off');
+  });
+
+  cadre.addEventListener('load', appliquerTout);
+
+  document.querySelectorAll('[data-device]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('[data-device]').forEach(function (b) { b.classList.remove('is-on'); });
+      btn.classList.add('is-on');
+      etage.setAttribute('data-stage', btn.getAttribute('data-device'));
+    });
+  });
+})();
+</script>
+{% endblock %}

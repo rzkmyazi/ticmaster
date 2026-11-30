@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Mes devoirs{% endblock %}
+{% block page_title %}Mes devoirs{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Travaux à rendre, dépôts en attente de correction et notes reçues</p>{% endblock %}
+
+{% block content %}
+<div class="stats-grid mb-2">
+  <div class="stat"><span class="stat-label">À faire</span><div class="stat-value">{{ a_faire|length }}</div>{{ icon('clipboard', 'stat-icon') }}</div>
+  <div class="stat"><span class="stat-label">Déposés</span><div class="stat-value">{{ rendus|length }}</div>{{ icon('upload', 'stat-icon') }}</div>
+  <div class="stat"><span class="stat-label">Corrigés</span><div class="stat-value">{{ notes|length }}</div>{{ icon('award', 'stat-icon') }}</div>
+</div>
+
+{% if total == 0 %}
+<section class="card">
+  <p class="empty-state">{{ icon('clipboard', 28) }} Aucun devoir pour l'instant. Vos professeurs préviennent ici dès qu'un travail est publié.</p>
+</section>
+{% endif %}
+
+{# ---------- À faire ---------- #}
+{% if a_faire %}
+<section class="card mb-2">
+  <h2 class="card-title">{{ icon('clipboard', 18) }} À faire ({{ a_faire|length }})</h2>
+  <div class="devoir-liste">
+    {% for ligne in a_faire %}
+    <a class="devoir-item" href="{{ url_for('devoirs.detail', devoir_id=ligne.devoir.id) }}">
+      <div class="devoir-item-corps">
+        <strong>{{ ligne.devoir.title }}</strong>
+        <small>{{ ligne.devoir.module.title if ligne.devoir.module else '' }}</small>
+      </div>
+      <div class="devoir-item-meta">
+        <span class="devoir-echeance {{ 'devoir-echeance--bientot' if ligne.echeance.urgence }}">{{ ligne.echeance.texte }}</span>
+        {% if not ligne.ouvert %}<span class="badge badge-warning">Dépôt fermé</span>
+        {% else %}<span class="badge badge-info">Barème /{{ ligne.devoir.max_score }}</span>{% endif %}
+      </div>
+      <span class="devoir-item-fleche">{{ icon('arrow-right', 16) }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Déposés, en attente de correction ---------- #}
+{% if rendus %}
+<section class="card mb-2">
+  <h2 class="card-title">{{ icon('upload', 18) }} Déposés — en attente de correction</h2>
+  <div class="devoir-liste">
+    {% for ligne in rendus %}
+    <a class="devoir-item" href="{{ url_for('devoirs.detail', devoir_id=ligne.devoir.id) }}">
+      <div class="devoir-item-corps">
+        <strong>{{ ligne.devoir.title }}</strong>
+        <small>Déposé le {{ fmt_dt(ligne.rendu.submitted_at) }}{% if ligne.rendu.late %} · en retard{% endif %}</small>
+      </div>
+      <div class="devoir-item-meta"><span class="badge badge-warning">En correction</span></div>
+      <span class="devoir-item-fleche">{{ icon('arrow-right', 16) }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Corrigés ---------- #}
+{% if notes %}
+<section class="card">
+  <h2 class="card-title">{{ icon('award', 18) }} Corrigés ({{ notes|length }})</h2>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Devoir</th><th>Cours</th><th>Note</th><th>Appréciation</th><th>Corrigé le</th><th></th></tr></thead>
+      <tbody>
+        {% for ligne in notes %}
+        <tr>
+          <td><strong>{{ ligne.devoir.title }}</strong></td>
+          <td class="text-sm">{{ ligne.devoir.module.title if ligne.devoir.module else '—' }}</td>
+          <td><span class="note-pastille">{{ ligne.rendu.score|round(1) }}/{{ ligne.devoir.max_score }}</span></td>
+          <td class="text-sm devoir-appreciation">{{ (ligne.rendu.feedback or '—')|truncate(80) }}</td>
+          <td class="text-sm">{{ fmt_dt(ligne.rendu.graded_at) }}</td>
+          <td><a class="btn btn-sm btn-ghost" href="{{ url_for('devoirs.detail', devoir_id=ligne.devoir.id) }}">Voir</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

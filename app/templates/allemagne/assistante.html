@@ -1,0 +1,132 @@
+{# ==========================================================================
+   ASSISTANTE VIRTUELLE « Aupairworld Mada » — build 1.041.6
+   --------------------------------------------------------------------------
+   Une page de conversation, et un widget flottant présent sur toutes les pages
+   de l'espace (voir partials/assistante_widget.html).
+
+   Tout se joue côté serveur : le navigateur envoie la question, le serveur
+   répond avec les fiches vérifiées. Aucun modèle de langage, aucune donnée
+   envoyée à un tiers.
+   ========================================================================== #}
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Aupairworld Mada · l'assistante · Aller en Allemagne{% endblock %}
+{% block page_title %}Aupairworld Mada 💬{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Une question sur la plateforme, ton compte, les cours, ou le départ en Allemagne ? Elle répond avec des fiches vérifiées.</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <div class="de-carte-surtitre" style="color:var(--de-rouge)">
+    <span class="de-carte-puce" aria-hidden="true"></span> Fiches relues le {{ maj_assistante }}
+  </div>
+  <h2 class="de-hero-titre">Pose ta question, <span class="de-or">elle y répond</span></h2>
+  <p class="de-hero-desc">
+    Je suis <strong>Aupairworld Mada</strong>, l'assistante de la plateforme. Je réponds sur
+    <strong>le site</strong> (fonctions, compte, cours, exercices, bulletin, Battle) et sur
+    <strong>le départ en Allemagne</strong> (allemand, Au Pair, visa, démarches). Je ne suis pas
+    un GPT : je travaille avec des fiches vérifiées, et si je ne sais pas, je te le dis.
+  </p>
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🗂️</span>
+      <strong>{{ nb_questions }}</strong> questions d'exemple</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">📚</span>
+      <strong>{{ nb_fiches }}</strong> fiches sourcées</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🔒</span>
+      rien ne sort du site</span>
+  </div>
+</section>
+
+{# ------------------------------ Conversation ------------------------------ #}
+<section class="de-bloc de-chat" data-de-chat
+         data-url="{{ url_for('allemagne.api_assistante') }}">
+  <div class="de-chat-tete">
+    <span class="de-chat-avatar" aria-hidden="true">🦘</span>
+    <div>
+      <strong>Aupairworld Mada</strong>
+      <span class="de-chat-statut"><span class="de-chat-point" aria-hidden="true"></span> en ligne · réponses vérifiées</span>
+    </div>
+  </div>
+
+  <div class="de-chat-fil" data-de-fil role="log" aria-live="polite" aria-label="Conversation">
+    {# Le message d'accueil est du markdown léger (**gras**) : il est converti
+       par le JS, exactement comme les réponses du serveur, jamais avec |safe. #}
+    <div class="de-msg de-msg--bot" data-de-accueil="{{ accueil }}">
+      <span class="de-msg-avatar" aria-hidden="true">🦘</span>
+      <div class="de-msg-bulle"></div>
+    </div>
+  </div>
+
+  <div class="de-chat-suggestions" data-de-suggestions>
+    {% for s in suggestions %}
+    <button type="button" class="de-puce-suggestion" data-de-suggestion="{{ s.question }}">{{ s.question }}</button>
+    {% endfor %}
+  </div>
+
+  <form class="de-chat-form" data-de-form>
+    <label class="de-sr" for="de-chat-input">Ta question</label>
+    <input class="de-saisie de-chat-input" id="de-chat-input" type="text" maxlength="400"
+           autocomplete="off" placeholder="Ex. : qui es-tu ? · quelles sont les fonctions du site ?" data-de-champ>
+    <button type="submit" class="de-btn de-btn--or de-chat-envoyer" data-de-envoyer>
+      {{ icon('send', 17) }}<span class="de-sr">Envoyer</span>
+    </button>
+  </form>
+  <p class="de-chat-note">
+    Pas de réponse ? L'assistante n'invente pas. Pour un compte ou une note, c'est
+    l'administration qui tranche ; pour le visa, c'est l'ambassade.
+    <a href="{{ url_for('allemagne.demarches_page') }}">Visa &amp; démarches</a> ·
+    <a href="{{ url_for('allemagne.aupair') }}">Parcours Au Pair</a>
+  </p>
+</section>
+
+{# --------------------------- Questions d'exemple -------------------------- #}
+<section>
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Ce qu'on me demande le plus</h2>
+    <span class="text-sm">clique pour poser la question</span>
+  </div>
+  <div class="de-grille de-grille--questions">
+    {% for s in suggestions %}
+    <button type="button" class="de-bloc de-question-carte" data-de-suggestion="{{ s.question }}">
+      <span aria-hidden="true">💬</span> {{ s.question }}
+    </button>
+    {% endfor %}
+  </div>
+  <details class="de-bloc de-accordeon" style="margin-top:.9rem">
+    <summary class="de-accordeon-tete">
+      <span class="de-accordeon-num">?</span>
+      <span class="de-accordeon-titres">
+        <span class="de-accordeon-titre">Toutes les questions d'exemple</span>
+        <span class="de-accordeon-resume">plateforme et Allemagne — clique pour poser</span>
+      </span>
+      <span class="de-accordeon-fleche" aria-hidden="true">▾</span>
+    </summary>
+    <div class="de-accordeon-corps">
+      <div class="de-chat-suggestions">
+        {% for q in toutes_les_questions %}
+        <button type="button" class="de-puce-suggestion" data-de-suggestion="{{ q }}">{{ q }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+</section>
+
+{# ------------------------------- Sources --------------------------------- #}
+<section class="de-bloc de-sources">
+  <div class="de-bloc-titre"><span aria-hidden="true">🔗</span> Sur quoi je m'appuie</div>
+  <p class="de-texte-fr" style="margin:-.2rem 0 .8rem">
+    Sur la plateforme elle-même (ses pages, ses rôles, ses fonctions), et sur les sites officiels
+    allemands pour le départ. Si une règle change, c'est la source qui a raison, pas moi.
+  </p>
+  <ul class="de-puces" style="margin-left:1.1rem">
+    {% for s in sources %}
+    <li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.nom }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% endblock %}
+
+{# Note : assistante.js est déjà chargé par _base.html — ne pas le charger deux
+   fois, le code s'exécuterait en double (deux conversations pour une). #}

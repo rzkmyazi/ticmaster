@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+
+{% block title %}Mes cours{% endblock %}
+{% block page_title %}{{ subject.name if subject else 'Mes cours' }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{% if subject %}{{ total_visible }} cours dans cette matière{% else %}Choisissez une matière, puis une sous-catégorie{% endif %}</p>{% endblock %}
+
+{% block content %}
+{# V3.3 — sans niveau, l'élève ne voit que les cours ouverts à tous : on le lui dit #}
+{% if not mon_niveau and not current_user.is_admin %}
+<section class="card mb-2 level-banner">
+  <div class="card-body text-sm">
+    <strong>{{ icon('award') }} Votre niveau n'est pas encore renseigné.</strong>
+    Vous ne voyez pour l'instant que les cours ouverts à <em>tous les niveaux</em>.
+    Demandez à votre professeur (ou au super administrateur) de vous placer dans votre
+    niveau — 6ème, 5ème, 4ème, 3ème, 2nde, 1ère ou Terminale — pour retrouver les cours
+    de votre classe.
+  </div>
+</section>
+{% endif %}
+
+{# =====================================================================
+   V3.5 — Explorateur de cours : deux menus déroulants successifs
+   (matière → sous-catégorie) qui fonctionnent sans JavaScript, et une
+   recherche qui conserve les deux choix. Chaque option affiche son icône
+   et le nombre réel de cours qu'elle contient.
+   ===================================================================== #}
+<section class="explorer card mb-2" aria-label="Explorateur de cours">
+  <div class="explorer-bar">
+    <details class="dd" data-dd id="dd-matiere">
+      <summary class="dd-btn" aria-haspopup="listbox">
+        <span class="dd-ic" aria-hidden="true">{% if subject %}{{ matiere_icone(subject, 18) }}{% else %}{{ icon('grid', 18) }}{% endif %}</span>
+        <span class="dd-txt">
+          <span class="dd-label">Matière</span>
+          <strong>{% if subject %}{{ subject.name }}{% else %}Toutes les matières{% endif %}</strong>
+        </span>
+        {{ icon('arrow-right', 14, 'dd-chevron') }}
+      </summary>
+      <div class="dd-panel" role="listbox" aria-label="Choisir une matière">
+        <a class="dd-item{{ ' is-active' if not subject }}" role="option"
+           aria-selected="{{ 'true' if not subject else 'false' }}"
+           href="{{ url_for('learning.catalog', q=q or none) }}">
+          <span class="dd-ic">{{ icon('grid', 16) }}</span>
+          <span class="dd-name">Toutes les matières</span>
+          <span class="dd-count">{{ total_matieres }}</span>
+          {% if not subject %}<span class="dd-check">{{ icon('check', 14) }}</span>{% endif %}
+        </a>
+        {% for m in subjects %}
+        <a class="dd-item{{ ' is-active' if subject and subject.id == m.id }}{{ ' is-vide' if not comptes_matieres.get(m.id) }}" role="option"
+           aria-selected="{{ 'true' if subject and subject.id == m.id else 'false' }}"
+           href="{{ url_for('learning.catalog', matiere=m.slug, q=q or none) }}">
+          <span class="dd-ic">{{ matiere_icone(m, 16) }}</span>
+          <span class="dd-name">{{ m.name }}</span>
+          <span class="dd-count">{{ comptes_matieres.get(m.id, 0) }}</span>
+          {% if subject and subject.id == m.id %}<span class="dd-check">{{ icon('check', 14) }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </details>
+
+    <details class="dd" data-dd id="dd-categorie">
+      <summary class="dd-btn" aria-haspopup="listbox">
+        <span class="dd-ic" aria-hidden="true">
+          {%- if cat %}{{ categorie_icone(categories|selectattr('slug', 'equalto', cat)|first, 18) }}
+          {%- else %}{{ icon('layers', 18) }}{% endif -%}
+        </span>
+        <span class="dd-txt">
+          <span class="dd-label">Sous-catégorie</span>
+          <strong>{% if cat %}{{ (categories|selectattr('slug', 'equalto', cat)|first).name }}{% else %}Toutes{% endif %}</strong>
+        </span>
+        {{ icon('arrow-right', 14, 'dd-chevron') }}
+      </summary>
+      <div class="dd-panel" role="listbox" aria-label="Choisir une sous-catégorie">
+        <a class="dd-item{{ ' is-active' if not cat }}" role="option"
+           aria-selected="{{ 'true' if not cat else 'false' }}"
+           href="{{ url_for('learning.catalog', matiere=matiere or none, q=q or none) }}">
+          <span class="dd-ic">{{ icon('layers', 16) }}</span>
+          <span class="dd-name">Toutes les sous-catégories</span>
+          <span class="dd-count">{{ total_matieres }}</span>
+          {% if not cat %}<span class="dd-check">{{ icon('check', 14) }}</span>{% endif %}
+        </a>
+        {% for c in categories %}
+        <a class="dd-item{{ ' is-active' if cat == c.slug }}{{ ' is-vide' if not comptes_categories.get(c.id) }}" role="option"
+           aria-selected="{{ 'true' if cat == c.slug else 'false' }}"
+           href="{{ url_for('learning.catalog', matiere=matiere or none, cat=c.slug, q=q or none) }}">
+          <span class="dd-ic">{{ categorie_icone(c, 16) }}</span>
+          <span class="dd-name">{{ c.name }}</span>
+          <span class="dd-count">{{ comptes_categories.get(c.id, 0) }}</span>
+          {% if cat == c.slug %}<span class="dd-check">{{ icon('check', 14) }}</span>{% endif %}
+        </a>
+        {% endfor %}
+        {% if not categories %}
+        <p class="dd-empty">Aucune sous-catégorie pour cette matière.</p>
+        {% endif %}
+      </div>
+    </details>
+
+    <form method="get" class="explorer-search" role="search">
+      {% if matiere %}<input type="hidden" name="matiere" value="{{ matiere }}">{% endif %}
+      {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+      <div class="quick-search">
+        {{ icon('search') }}
+        <label class="sr-only" for="q">Rechercher un cours</label>
+        <input id="q" type="search" name="q" value="{{ q }}" placeholder="Rechercher un cours…" enterkeyhint="search">
+      </div>
+      <button class="btn btn-primary" type="submit" aria-label="Rechercher">{{ icon('search', 16) }}</button>
+    </form>
+  </div>
+
+  {% if q or cat or subject %}
+  <div class="explorer-filters">
+    <span class="text-xs text-muted">Filtres actifs :</span>
+    {% if subject %}<span class="chip-filter">{{ matiere_icone(subject, 13) }} {{ subject.name }}</span>{% endif %}
+    {% if cat %}<span class="chip-filter">{{ icon('layers', 13) }} {{ (categories|selectattr('slug', 'equalto', cat)|first).name }}</span>{% endif %}
+    {% if q %}<span class="chip-filter">{{ icon('search', 13) }} « {{ q }} »</span>{% endif %}
+    <a class="explorer-reset" href="{{ url_for('learning.catalog') }}">{{ icon('x', 13) }} Tout effacer</a>
+  </div>
+  {% endif %}
+</section>
+
+{% if mon_niveau %}
+<p class="text-xs text-muted mb-1">{{ icon('award') }} Cours de <strong>{{ mon_niveau }}</strong>
+  et cours ouverts à tous les niveaux.</p>
+{% endif %}
+
+{% if modules %}
+<p class="catalog-summary">{{ icon('layers', 14) }}
+  <strong>{{ total_visible }}</strong> cours
+  {%- if subject %} en {{ subject.name }}{% endif %}
+  {%- if cat %} · sous-catégorie affichée{% endif %}
+</p>
+
+{# V3.5 — les cours sont rangés par sous-catégorie ; chaque groupe se replie
+   d'un appui (l'état est retenu d'une visite à l'autre). #}
+<div class="catalog-groups">
+  {% for groupe in groupes %}
+  <section class="catalog-group" data-cat-group="{{ groupe.cle }}">
+    <button type="button" class="catalog-group-head" aria-expanded="true" aria-controls="grp-{{ groupe.cle }}">
+      <span class="catalog-group-ic" aria-hidden="true">
+        {%- if groupe.categorie %}{{ categorie_icone(groupe.categorie, 18) }}
+        {%- elif groupe.matiere %}{{ matiere_icone(groupe.matiere, 18) }}
+        {%- else %}{{ icon('layers', 18) }}{% endif -%}
+      </span>
+      <span class="catalog-group-txt">
+        <strong>{% if groupe.categorie %}{{ groupe.categorie.name }}{% elif groupe.matiere %}{{ groupe.matiere.name }}{% else %}Autres cours{% endif %}</strong>
+        {% set nb_sous = groupe.cours|map(attribute='category')|selectattr('name')|map(attribute='name')|unique|list|length %}
+        <small>
+          {{ groupe.cours|length }} cours{% if nb_sous > 1 %} · {{ nb_sous }} sous-catégories{% elif nb_sous == 1 %} · 1 sous-catégorie{% endif %}
+        </small>
+      </span>
+      <span class="catalog-group-bar" aria-hidden="true">
+        <span style="width: {{ (groupe.cours|length * 100 / total_visible)|round(0) }}%"></span>
+      </span>
+      {{ icon('arrow-right', 15, 'catalog-group-chevron') }}
+    </button>
+    <div class="catalog-group-body" id="grp-{{ groupe.cle }}">
+      <div class="module-grid">
+        {% for module in groupe.cours %}
+        {% set prog = progresses[module.id] %}
+        <a class="module-card card-link reveal" style="animation-delay: {{ loop.index0 * 40 }}ms"
+           href="{{ url_for('learning.module_detail', slug=module.slug) }}">
+          <div class="module-cover">
+            <span class="module-num">{{ "%02d"|format(module.order_index) }}</span>
+            {{ icone(module, 20) }}
+          </div>
+          <div class="module-body">
+            <div class="row-between">
+              <h3>{{ module.title }}</h3>
+              {% if prog.total and prog.done == prog.total %}<span class="badge badge-success">Terminé</span>{% endif %}
+            </div>
+            <p>{{ module.summary }}</p>
+            <div class="module-meta">
+              <span>{{ icon('layers') }} {{ prog.total }} leçons</span>
+              <span>{{ icon('clock') }} {{ module.estimated_minutes }} min</span>
+              <span>{{ icon('target') }} {{ module.level_label }}</span>
+            </div>
+            <div class="mt-1">
+              {{ progress_bar(prog.percent, prog.done ~ ' / ' ~ prog.total ~ ' leçons terminées') }}
+            </div>
+          </div>
+          <div class="module-foot row-between">
+            <span class="text-xs text-muted">
+              {%- if module.category %}{{ categorie_icone(module.category, 13) }} {{ module.category.name }}
+              {%- elif module.subject %}{{ module.subject.name }}
+              {%- else %}Général{% endif -%}
+            </span>
+            <span class="text-xs module-open">Ouvrir {{ icon('arrow-right') }}</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="card-body">
+  <div class="empty">
+    <div class="empty-icon">{{ icon('search') }}</div>
+    <h3>Aucun cours trouvé</h3>
+    <p>{% if subject or q or cat %}Aucun cours ne correspond à ces choix. Essayez une autre matière ou une autre sous-catégorie.{% else %}Aucun cours n'est encore publié pour votre niveau.{% endif %}</p>
+    <a class="btn btn-outline mt-2" href="{{ url_for('learning.catalog') }}">Réinitialiser</a>
+  </div>
+</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{# Build 1.031.0 — niveau du titre, décidé une seule fois pour tout le gabarit :
+   `h2` quand la bannière est montrée en APERÇU dans une page qui a déjà son
+   propre titre de niveau 1, `h1` sur la page publique où elle est le titre
+   principal. #}
+{% set niveau_titre = 'h2' if apercu_brouillon else 'h1' %}
+
+{# ==========================================================================
+   BANNIÈRE D'ACCUEIL — V3.6 build 1.005.7 (Aupairworld MADA)
+   Le même gabarit sert la page publique et l'aperçu du fondateur : ce qu'il
+   voit avant publication est exactement ce que verront les visiteurs.
+   Aucune image n'est téléchargée si la bannière est désactivée : la variable
+   `hero` vaut alors None et tout le bloc disparaît.
+   ========================================================================== #}
+{% if hero %}
+{% set img = hero.image %}
+<section class="hero-banner hero-banner--{{ hero.overlay }}"
+         style="--hero-h: {{ hero.height }}px;
+                --hero-h-mobile: {{ hero.height_mobile }}px;
+                --hero-fx: {{ img.focus_x }}%; --hero-fy: {{ img.focus_y }}%;
+                --hero-zoom: {{ (img.zoom / 100) }};
+                --hero-fx-m: {{ img.focus_x_mobile }}%; --hero-fy-m: {{ img.focus_y_mobile }}%;
+                --hero-zoom-m: {{ (img.zoom_mobile / 100) }};
+                --hero-text: {{ hero.text_color }};"
+         aria-labelledby="hero-title">
+  {% if apercu_brouillon %}
+  <p class="hero-apercu" role="status">
+    {{ icon('eye', 14) }} Aperçu du brouillon — cette bannière n'est pas encore visible par les visiteurs
+  </p>
+  {% endif %}
+
+  <div class="hero-media">
+    <img class="hero-img"
+         src="{{ img.url }}"
+         alt="{{ img.alt }}"
+         {% if img.width %}width="{{ img.width }}" height="{{ img.height }}"{% endif %}
+         loading="eager" fetchpriority="high" decoding="async" data-hero-img>
+  </div>
+
+  {% if hero.overlay != 'none' %}<span class="hero-scrim" aria-hidden="true"></span>{% endif %}
+
+  {% if hero.title or hero.subtitle or (hero.button_label and hero.button_url) %}
+  <div class="hero-text hero-text--{{ hero.text_position }}">
+    {# Build 1.031.0 — en aperçu dans une page d'administration, la bannière
+       apportait un SECOND titre de niveau 1 : elle passe alors en niveau 2.
+       Sur la page publique, elle reste le titre principal. #}
+    {% if hero.title %}<{{ niveau_titre }} class="hero-title" id="hero-title">{{ hero.title }}</{{ niveau_titre }}>{% endif %}
+    {% if hero.subtitle %}<p class="hero-soustitre">{{ hero.subtitle }}</p>{% endif %}
+    {% if hero.button_label and hero.button_url %}
+    <a class="btn btn-primary hero-cta" href="{{ hero.button_url }}">{{ hero.button_label }}</a>
+    {% endif %}
+  </div>
+  {% else %}
+  <{{ niveau_titre }} class="sr-only" id="hero-title">TIC MASTER — plateforme éducative</{{ niveau_titre }}>
+  {% endif %}
+</section>
+{% endif %}

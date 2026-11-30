@@ -1,0 +1,60 @@
+{# ==========================================================================
+   Widget de l'assistante « Aupairworld Mada » — build 1.041.6
+   --------------------------------------------------------------------------
+   Présent sur toutes les pages de l'espace Allemagne (inclus dans _base.html).
+   Il ne charge rien au chargement de la page : le panneau reste `hidden`
+   jusqu'au premier clic, et les réponses viennent du serveur.
+   ========================================================================== #}
+<div class="de-assistante" data-assistante
+     data-url="{{ url_for('allemagne.api_assistante') }}"
+     data-accueil="{{ accueil_assistante }}">
+
+  <button type="button" class="de-assistante-bouton" data-assistante-bouton
+          aria-expanded="false" aria-controls="de-assistante-panneau"
+          title="Poser une question à Aupairworld Mada">
+    <span class="de-assistante-ic" aria-hidden="true">🦘</span>
+    <span class="de-assistante-libelle">Une question ?</span>
+  </button>
+
+  <section class="de-assistante-panneau" id="de-assistante-panneau"
+           data-assistante-panneau hidden aria-label="Assistante Aupairworld Mada">
+    <header class="de-assistante-tete">
+      <span class="de-chat-avatar" aria-hidden="true">🦘</span>
+      <div class="de-assistante-titres">
+        <strong>Aupairworld Mada</strong>
+        <span>Assistante de la plateforme</span>
+      </div>
+      <button type="button" class="de-assistante-fermer" data-assistante-fermer
+              aria-label="Fermer l'assistante">✕</button>
+    </header>
+
+    <div class="de-assistante-fil" data-assistante-fil role="log" aria-live="polite">
+      <div class="de-assistante-suggestions">
+        <button type="button" class="de-puce-suggestion"
+                data-assistante-suggestion="Quelles sont les fonctions de la plateforme ?">Les fonctions du site</button>
+        <button type="button" class="de-puce-suggestion"
+                data-assistante-suggestion="Comment voir mon bulletin ?">Mon bulletin</button>
+        <button type="button" class="de-puce-suggestion"
+                data-assistante-suggestion="Quels documents faut-il pour le visa au-pair ?">Le dossier de visa</button>
+        <button type="button" class="de-puce-suggestion"
+                data-assistante-suggestion="Combien gagne un au-pair en Allemagne ?">L'argent de poche</button>
+        <button type="button" class="de-puce-suggestion"
+                data-assistante-suggestion="Combien de temps prend le visa ?">Les délais</button>
+        <button type="button" class="de-puce-suggestion"
+                data-assistante-suggestion="Quel niveau d'allemand faut-il ?">Le niveau d'allemand</button>
+      </div>
+    </div>
+
+    <form class="de-assistante-form" data-assistante-form>
+      <label class="de-sr" for="de-assistante-champ">Ta question</label>
+      <input class="de-saisie" id="de-assistante-champ" type="text" maxlength="400"
+             autocomplete="off" placeholder="Ta question…" data-assistante-champ>
+      <button type="submit" class="de-btn de-btn--or de-btn--sm" aria-label="Envoyer la question">
+        ➤
+      </button>
+    </form>
+    <p class="de-assistante-note">
+      <a href="{{ url_for('allemagne.assistante_page') }}">Ouvrir la page complète</a>
+    </p>
+  </section>
+</div>

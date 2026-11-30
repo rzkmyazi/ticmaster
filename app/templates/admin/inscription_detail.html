@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Dossier {{ demande.reference }}{% endblock %}
+{% block page_title %}Dossier {{ demande.reference }}{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub"><a href="{{ url_for('admin.inscriptions_allemagne') }}">← Toutes les demandes</a></p>
+{% endblock %}
+
+{% block content %}
+<style>
+  .di-grille { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .di-item { padding: .55rem .7rem; border-radius: 10px; border: 1px solid var(--line, rgba(148,178,230,.2));
+    min-width: 0; }
+  .di-item dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-2, #667085); margin: 0 0 .18rem; font-weight: 700; }
+  .di-item dd { margin: 0; font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .di-item.di-large { grid-column: 1 / -1; }
+  .di-item dd.est-vide { color: var(--text-2, #667085); font-style: italic; }
+  .di-motif { white-space: pre-wrap; }
+  .di-pwd { font-family: ui-monospace, monospace; font-size: 1.05rem; font-weight: 700;
+    letter-spacing: .05em; padding: .5rem .7rem; border-radius: 8px;
+    background: rgba(21,128,61,.12); border: 1px solid rgba(21,128,61,.4); display: inline-block; }
+  .di-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-start; }
+</style>
+
+{% if temporaire %}
+{# Dossier déposé AVANT le build 1.042.2 : pas de mot de passe choisi, donc un
+   mot de passe temporaire a dû être créé. Affiché une seule fois. #}
+<div class="alert alert-success mb-2">
+  {{ icon('key') }}
+  <div>
+    <strong>Compte créé — mot de passe provisoire, affiché une seule fois :</strong>
+    <div class="di-pwd">{{ temporaire }}</div>
+    <span style="display:block;margin-top:.4rem">
+      Transmettez-le à {{ demande.nom_affichage }} par WhatsApp ou téléphone
+      ({{ demande.telephone }}). Il ne sera plus affiché après avoir quitté cette page.
+      La personne devra le changer à sa première connexion.
+    </span>
+  </div>
+</div>
+{% endif %}
+
+<section class="card mb-2">
+  <div class="card-head" style="flex-wrap:wrap;gap:.5rem">
+    <h2 class="card-title">{{ icon('user') }} {{ demande.nom_affichage }}</h2>
+    {% if demande.pseudo %}<span class="badge" title="Identifiant de connexion">
+      {{ icon('key', 12) }} {{ demande.pseudo }}</span>{% endif %}
+    <div class="row" style="gap:.4rem;flex-wrap:wrap">
+      {% if demande.statut == 'en_attente' %}<span class="badge badge--warn">En attente de décision</span>
+      {% elif demande.statut == 'approuvee' %}<span class="badge badge--ok">Approuvée</span>
+      {% elif demande.statut == 'refusee' %}<span class="badge badge--danger">Refusée</span>
+      {% else %}<span class="badge">{{ demande.statut_label }}</span>{% endif %}
+      <span class="badge">{{ demande.age }} ans</span>
+      <span class="badge">{{ (demande.niveau_allemand or '—')|upper }}</span>
+    </div>
+  </div>
+  <p class="text-xs text-muted">
+    Déposé le {{ demande.cree_le.strftime('%d/%m/%Y à %H:%M') if demande.cree_le else '—' }}
+    {% if demande.ip_depose %}· adresse IP {{ demande.ip_depose }}{% endif %}
+    {% if demande.decide_le %}· décidé le {{ demande.decide_le.strftime('%d/%m/%Y à %H:%M') }}{% endif %}
+  </p>
+</section>
+
+{# Toutes les informations du dossier, dans l'ordre du formulaire. Aucune
+   valeur n'est inventée : un champ vide affiche « non renseigné ». #}
+{% for groupe in groupes %}
+<section class="card mb-2">
+  <div class="card-head"><h2 class="card-title">{{ groupe.icone }} {{ groupe.titre }}</h2></div>
+  <dl class="di-grille">
+    {% for champ in groupe.champs %}
+      {% set brut = demande|attr(champ.nom) %}
+      <div class="di-item{{ ' di-large' if champ.type == 'zone' }}">
+        <dt>{{ champ.libelle }}</dt>
+        {% if champ.type == 'case' %}
+          <dd>{{ 'Oui' if brut else 'Non' }}</dd>
+        {% elif champ.type == 'choix' and brut %}
+          <dd>{{ libelle(champ.nom, brut) }}</dd>
+        {% elif brut %}
+          <dd class="{{ 'di-motif' if champ.type == 'zone' }}">{{ brut }}</dd>
+        {% else %}
+          <dd class="est-vide">non renseigné</dd>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </dl>
+</section>
+{% endfor %}
+
+{% if demande.note_admin %}
+<section class="card mb-2">
+  <div class="card-head"><h2 class="card-title">{{ icon('message') }} Motif de la décision</h2></div>
+  <p class="di-motif">{{ demande.note_admin }}</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head"><h2 class="card-title">{{ icon('sliders') }} Décider</h2></div>
+
+  {# Build 1.042.3 — prénom, nom et pseudo. Les dossiers déposés avant ce build
+     arrivent **vides** : l'administration les complète ici avant d'approuver.
+     Le pseudo est l'identifiant de connexion du futur compte. #}
+  {% if demande.statut == 'en_attente' %}
+  <form method="post" action="{{ url_for('admin.inscription_identite', demande_id=demande.id) }}"
+        style="margin-bottom:1rem;padding:0 0 .9rem;border-bottom:1px solid var(--line, rgba(148,178,230,.2))">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="text-sm" style="margin-bottom:.55rem">
+      <strong>Identité et identifiant de connexion</strong>
+      {% if not demande.identite_complete %}
+        <span class="badge badge--warn">à compléter</span>
+      {% endif %}
+    </p>
+    <div class="di-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem">
+      <label class="text-sm">Prénom
+        <input type="text" name="prenom" maxlength="80" required
+               value="{{ demande.prenom or '' }}" style="width:100%">
+      </label>
+      <label class="text-sm">Nom de famille
+        <input type="text" name="nom" maxlength="80" required
+               value="{{ demande.nom or '' }}" style="width:100%">
+      </label>
+      <label class="text-sm">Pseudo (identifiant)
+        <input type="text" name="pseudo" maxlength="32" required
+               value="{{ demande.pseudo or '' }}" autocomplete="off"
+               placeholder="prenom.nom" style="width:100%">
+      </label>
+    </div>
+    <p class="text-xs text-muted" style="margin:.4rem 0 .55rem">
+      3 à 32 caractères : lettres, chiffres, point, tiret ou souligné. Ce pseudo
+      sera l'identifiant du compte créé à l'approbation — il doit être unique.
+    </p>
+    <button type="submit" class="btn btn--ghost btn--sm">
+      {{ icon('check', 14) }} Enregistrer l'identité
+    </button>
+  </form>
+  {% endif %}
+
+  {% if demande.statut == 'en_attente' %}
+  <p class="text-sm">
+    <strong>Approuver</strong> crée immédiatement un compte élève Deutsch
+    (<code>{{ demande.email }}</code> → identifiant dérivé), niveau
+    <strong>{{ (demande.niveau_allemand or 'A1')|upper }}</strong>.
+    {% if demande.mot_de_passe_hash %}
+      <strong>Rien à transmettre :</strong> la personne a choisi son mot de passe
+      en s'inscrivant. Elle se connectera avec son <strong>pseudo</strong>
+      <code>{{ demande.pseudo or demande.identifiant_souhaite }}</code> ou son e-mail
+      (<code>{{ demande.email }}</code>), et ce mot de passe.
+    {% else %}
+      <span class="text-muted">Dossier déposé avant la 1.042.2 (pas de mot de passe
+      choisi) : un mot de passe provisoire sera généré, à changer à la première
+      connexion.</span>
+    {% endif %}
+  </p>
+  <form method="post" class="di-actions"
+        action="{{ url_for('admin.inscription_approuver', demande_id=demande.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn--primary">
+      {{ icon('check', 15) }} Approuver et créer le compte
+    </button>
+  </form>
+
+  <hr class="my-2">
+  <form method="post" action="{{ url_for('admin.inscription_refuser', demande_id=demande.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="note" class="text-sm" style="display:block;margin-bottom:.3rem">
+      Motif du refus <span class="text-muted">(obligatoire, au moins 10 caractères —
+      la personne a le droit de le connaître)</span>
+    </label>
+    <textarea id="note" name="note" rows="3" style="width:100%;box-sizing:border-box"
+              placeholder="Exemple : le dossier ne contient pas d'accord de famille d'accueil ; réécris-nous quand ce sera fait."></textarea>
+    <div class="mt-1">
+      <button type="submit" class="btn btn--ghost">{{ icon('x', 15) }} Refuser ce dossier</button>
+    </div>
+  </form>
+
+  {% else %}
+  <p class="text-sm">
+    Décision prise
+    {% if demande.decide_par %}par le compte n°{{ demande.decide_par }}{% endif %}
+    le {{ demande.decide_le.strftime('%d/%m/%Y à %H:%M') if demande.decide_le else '—' }}.
+    Aucune seconde décision n'est possible sur ce dossier : l'historique reste lisible.
+  </p>
+  {% endif %}
+
+  {% if current_user.is_super_admin and not demande.compte_cree_id %}
+  {# Droit à l'effacement — réservé au super administrateur, sans retour. #}
+  <form method="post" style="margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line, rgba(148,178,230,.2))"
+        action="{{ url_for('admin.inscription_supprimer', demande_id=demande.id) }}"
+        onsubmit="return confirm('Effacer définitivement le dossier {{ demande.reference }} ? Cette action est sans retour.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn--ghost btn--sm" style="color:#b3261e">
+      {{ icon('trash', 14) }} Effacer définitivement ce dossier
+    </button>
+    <span class="text-xs text-muted" style="display:block;margin-top:.3rem">
+      Suppression sans retour des données personnelles. Réservé au super administrateur.
+    </span>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

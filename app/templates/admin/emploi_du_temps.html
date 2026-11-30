@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Emploi du temps{% endblock %}
+{% block page_title %}Emploi du temps — gestion{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">{{ total }} créneau{{ 'x' if total > 1 else '' }} · aucun chevauchement accepté pour un même niveau</p>
+{% endblock %}
+
+{% block content %}
+<div class="biblio-admin-grille">
+  <section class="card">
+    <h2 class="card-title">{{ icon('plus', 18) }} Nouveau créneau</h2>
+    {% if not modules %}
+      <p class="muted">Aucun cours dont vous avez la responsabilité : créez un cours d'abord.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('emploi_du_temps.admin_creer') }}" class="devoir-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field"><span>Cours</span>
+        <select name="module_id" required>
+          {% for module in modules %}<option value="{{ module.id }}">{{ module.title }}</option>{% endfor %}
+        </select>
+      </label>
+
+      <label class="field"><span>Jour</span>
+        <select name="weekday" required>
+          {% for numero in range(7) %}
+          <option value="{{ numero }}">{{ jours[numero] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div class="biblio-duo">
+        <label class="field"><span>Début</span>
+          <input type="time" name="start" value="08:00" required min="06:00" max="22:00">
+        </label>
+        <label class="field"><span>Fin</span>
+          <input type="time" name="end" value="10:00" required min="06:00" max="22:00">
+        </label>
+      </div>
+
+      <div class="biblio-duo">
+        <label class="field"><span>Niveau</span>
+          {# Build 1.017.0 — liste fermée : le niveau enregistré est toujours
+             l'écriture officielle, donc les élèves concernés le voient. #}
+          <select name="level">
+            <option value="">Tous les niveaux</option>
+            {% for valeur in niveaux %}
+            <option value="{{ valeur }}">{{ valeur }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>Salle</span>
+          <input type="text" name="room" maxlength="60" placeholder="Salle informatique">
+        </label>
+      </div>
+
+      <label class="field"><span>Note <small class="muted">(facultative)</small></span>
+        <input type="text" name="note" maxlength="190" placeholder="Apporter une clé USB">
+      </label>
+
+      <button class="btn" type="submit">{{ icon('save', 16) }} Ajouter le créneau</button>
+    </form>
+
+    <p class="text-sm muted" style="margin-top:12px">
+      <a href="{{ url_for('emploi_du_temps.admin_export') }}">{{ icon('download', 14) }} Export CSV</a>
+      · <a href="{{ url_for('emploi_du_temps.export_ics') }}">{{ icon('calendar', 14) }} Export .ics</a>
+      · <a href="{{ url_for('emploi_du_temps.index') }}">{{ icon('eye', 14) }} Vue élève</a>
+    </p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ icon('calendar', 18) }} Semaine ({{ total }})</h2>
+    <div class="edt-semaine edt-semaine--admin">
+      {% for jour in semaine %}
+      <section class="edt-jour {{ 'edt-jour--vide' if not jour.creneaux }}">
+        <h3 class="edt-jour-titre">{{ jour.libelle }}</h3>
+        {% for creneau in jour.creneaux %}
+        <article class="edt-creneau">
+          <span class="edt-horaire">{{ creneau.debut }} – {{ creneau.fin }}</span>
+          <strong class="edt-cours">{{ creneau.module.title if creneau.module else 'Cours' }}</strong>
+          <ul class="edt-meta">
+            {% if creneau.room %}<li>{{ icon('pin', 12) }} {{ creneau.room }}</li>{% endif %}
+            <li>{{ icon('users', 12) }} {{ creneau.level or 'Tous' }}</li>
+          </ul>
+          <form method="post" action="{{ url_for('emploi_du_temps.admin_supprimer', creneau_id=creneau.id) }}"
+                onsubmit="return confirm('Supprimer ce créneau ?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-ghost" type="submit">{{ icon('trash', 13) }} Retirer</button>
+          </form>
+        </article>
+        {% else %}
+        <p class="edt-vide">—</p>
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

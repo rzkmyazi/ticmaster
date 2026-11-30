@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }}{% endblock %}
+{% block page_title %}{{ item.title }}{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">
+  {{ item.libelle_type }}
+  {% if item.subject %} · {{ item.subject.name }}{% endif %}
+  · {{ item.downloads or 0 }} téléchargement{{ 's' if (item.downloads or 0) > 1 else '' }}
+  {% if item.est_publie %}<span class="badge badge-success">Publiée</span>
+  {% else %}<span class="badge badge-warning">Brouillon</span>{% endif %}
+</p>
+{% endblock %}
+
+{% block content %}
+<div class="biblio-admin-grille">
+  <section class="card">
+    <h2 class="card-title">{{ icon('edit', 18) }} Modifier la fiche</h2>
+    <form method="post" action="{{ url_for('bibliotheque.admin_modifier', item_id=item.id) }}"
+          enctype="multipart/form-data" class="devoir-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field"><span>Titre</span>
+        <input type="text" name="title" value="{{ item.title }}" required minlength="3" maxlength="190">
+      </label>
+
+      <label class="field"><span>Description</span>
+        <textarea name="summary" rows="4">{{ item.summary or '' }}</textarea>
+      </label>
+
+      <div class="biblio-duo">
+        <label class="field"><span>Type</span>
+          <select name="kind">
+            {% for cle, info in types.items() %}
+            <option value="{{ cle }}" {{ 'selected' if item.kind == cle }}>{{ info.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>Niveau</span>
+          <input type="text" name="level" value="{{ item.level or '' }}" maxlength="32" placeholder="vide = tous">
+        </label>
+      </div>
+
+      <div class="biblio-duo">
+        <label class="field"><span>Matière</span>
+          <select name="subject_id">
+            <option value="">— Aucune —</option>
+            {% for m in matieres %}
+            <option value="{{ m.id }}" {{ 'selected' if item.subject_id == m.id }}>{{ m.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>Cours</span>
+          <select name="module_id">
+            <option value="">— Aucun —</option>
+            {% for module in modules %}
+            <option value="{{ module.id }}" {{ 'selected' if item.module_id == module.id }}>{{ module.title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <label class="field"><span>Étiquettes</span>
+        <input type="text" name="tags" value="{{ item.tags or '' }}" maxlength="190">
+      </label>
+
+      <label class="field"><span>Lien externe</span>
+        <input type="url" name="url" value="{{ item.url or '' }}" maxlength="500" placeholder="https://…">
+      </label>
+
+      <label class="field"><span>Remplacer le fichier <small class="muted">(facultatif)</small></span>
+        <input type="file" name="fichier">
+        {% if item.file_name %}
+        <small class="muted">Actuel : {{ item.file_name }} ({{ human_size(item.file_size) }})</small>
+        {% endif %}
+      </label>
+
+      <button class="btn" type="submit">{{ icon('save', 16) }} Enregistrer</button>
+    </form>
+
+    <div class="devoir-actions devoir-actions--bas">
+      <form method="post" action="{{ url_for('bibliotheque.admin_statut', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if item.est_publie %}
+        <button class="btn btn-ghost" name="action" value="depublier" type="submit">{{ icon('eye-off', 16) }} Dépublier</button>
+        {% else %}
+        <button class="btn" name="action" value="publier" type="submit">{{ icon('send', 16) }} Publier</button>
+        {% endif %}
+      </form>
+
+      <a class="btn btn-ghost" href="{{ url_for('bibliotheque.detail', item_id=item.id) }}">{{ icon('eye', 16) }} Voir la fiche</a>
+
+      {% if item.a_un_fichier %}
+      <a class="btn btn-ghost" href="{{ url_for('bibliotheque.fichier', item_id=item.id) }}">{{ icon('download', 16) }} Télécharger</a>
+      {% endif %}
+
+      {% if current_user.role == 'super_admin' %}
+      <form method="post" action="{{ url_for('bibliotheque.admin_supprimer', item_id=item.id) }}"
+            onsubmit="return confirm('Supprimer définitivement cette ressource et son fichier ?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit">{{ icon('trash', 16) }} Supprimer</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">{{ icon('info', 18) }} Détails</h2>
+    <ul class="biblio-infos">
+      <li>{{ icon('file', 15) }} <span>Fichier</span> <strong>{{ item.file_name or '—' }}</strong></li>
+      <li>{{ icon('database', 15) }} <span>Taille</span> <strong>{{ human_size(item.file_size) if item.file_size else '—' }}</strong></li>
+      <li>{{ icon('link', 15) }} <span>Adresse</span> <strong>{{ item.url or '—' }}</strong></li>
+      <li>{{ icon('clock', 15) }} <span>Créée le</span> <strong>{{ fmt_dt(item.created_at) }}</strong></li>
+      <li>{{ icon('refresh', 15) }} <span>Mise à jour</span> <strong>{{ fmt_dt(item.updated_at) }}</strong></li>
+      <li>{{ icon('user', 15) }} <span>Auteur</span> <strong>{{ item.author.full_name or item.author.username if item.author else '—' }}</strong></li>
+    </ul>
+    <p class="text-sm muted">
+      Le fichier n'est jamais public : il est servi uniquement aux personnes
+      autorisées, toujours en pièce jointe.
+    </p>
+  </section>
+</div>
+
+<p><a class="btn btn-ghost btn-sm" href="{{ url_for('bibliotheque.admin_index') }}">{{ icon('arrow-left', 16) }} Retour à la gestion</a></p>
+{% endblock %}

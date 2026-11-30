@@ -1,0 +1,69 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Paramètres · Deutsch{% endblock %}
+{% block page_title %}Paramètres de l'espace allemand{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Voix, vitesse et affichage : tes réglages restent sur ton compte.</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Einstellungen <span class="de-or">⚙️</span></h2>
+  <p class="de-hero-desc">Ces réglages ne concernent que l'espace allemand : le reste de la plateforme
+    garde ses propres préférences.</p>
+</section>
+
+<form method="post" action="{{ url_for('allemagne.parametres') }}" class="de-bloc">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="de-bloc-titre"><span aria-hidden="true">🔊</span> Prononciation</div>
+
+  <label class="de-texte-fr" for="de-voix" style="display:block;margin-bottom:.3rem">Voix utilisée pour la lecture</label>
+  <select name="voix" id="de-voix" class="de-saisie" style="margin-bottom:.9rem">
+    <option value="de-DE" {{ 'selected' if prefs.get('deutsch_voix', 'de-DE') == 'de-DE' }}>Allemand standard (Allemagne) · de-DE</option>
+    <option value="de-AT" {{ 'selected' if prefs.get('deutsch_voix') == 'de-AT' }}>Allemand d'Autriche · de-AT</option>
+    <option value="de-CH" {{ 'selected' if prefs.get('deutsch_voix') == 'de-CH' }}>Allemand de Suisse · de-CH</option>
+  </select>
+
+  <label class="de-texte-fr" for="de-vitesse" style="display:block;margin-bottom:.3rem">
+    Vitesse de lecture : <strong id="de-vitesse-val">{{ '%.1f'|format(prefs.get('deutsch_vitesse', 0.9)) }}×</strong>
+  </label>
+  <input type="range" name="vitesse" id="de-vitesse" min="0.5" max="1.5" step="0.1"
+         value="{{ prefs.get('deutsch_vitesse', 0.9) }}" style="width:100%;accent-color:var(--de-or);margin-bottom:.9rem">
+
+  <button type="button" class="de-btn de-btn--sm" id="de-apercu-voix" data-de-apercu-voix>
+    {{ icon('play', 15) }} Écouter un exemple
+  </button>
+  <p class="de-texte-fr" style="margin:.5rem 0 0;font-size:.75rem">
+    L'exemple utilise les réglages déjà enregistrés. Enregistre, puis réécoute pour entendre le changement.</p>
+
+  <hr style="border:none;border-top:1px solid var(--line);margin:1.2rem 0">
+
+  <div class="de-bloc-titre"><span aria-hidden="true">👀</span> Affichage</div>
+  <label class="de-texte-fr" style="display:flex;gap:.5rem;align-items:flex-start;cursor:pointer">
+    <input type="checkbox" name="masquer_fr" {{ 'checked' if prefs.get('deutsch_masquer_fr') }}
+           style="accent-color:var(--de-or);margin-top:.25rem">
+    <span>Masquer la traduction française par défaut dans la bibliothèque de phrases.
+      Le bouton « Traduction » de chaque phrase reste disponible.</span>
+  </label>
+
+  <div class="de-hero-actions" style="margin-top:1.2rem">
+    <button type="submit" class="de-btn de-btn--or">{{ icon('save', 16) }} Enregistrer</button>
+    <a class="de-btn" href="{{ url_for('allemagne.phrases') }}">Voir les phrases</a>
+  </div>
+</form>
+
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">🔒</span> Tes données</div>
+  <p class="de-texte-fr" style="margin:0 0 .6rem">Leçons terminées, scores, mots appris et phrases en
+    favori sont enregistrés sur ton compte. Personne d'autre ne voit ces données : elles sont liées à
+    ta seule session.</p>
+  <div class="de-chips" style="margin-top:0">
+    <span class="de-chip">Leçons&nbsp;: <strong>{{ etat.faites }}</strong></span>
+    <span class="de-chip">Mots&nbsp;: <strong>{{ etat.mots }}</strong></span>
+    <span class="de-chip">Favoris&nbsp;: <strong>{{ etat.favoris|length }}</strong></span>
+    <span class="de-chip">XP&nbsp;: <strong>{{ etat.fiche.xp }}</strong></span>
+  </div>
+</section>
+
+{% endblock %}

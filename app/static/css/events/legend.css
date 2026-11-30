@@ -1,0 +1,53 @@
+/* ==========================================================================
+   🏆 LEGEND MODE — effets (TIC MASTER · GLOBAL THEME EVENTS)
+   Or, éclats, prestige : des animations rares et lentes.
+   ========================================================================== */
+
+/* Poussière d'or qui flotte très lentement. */
+html[data-event="legend"] .evt-layer::before {
+  inset: -100% -20% -20%;
+  background-image:
+    radial-gradient(1.6px 1.6px at 40px 60px, rgba(253, 230, 138, .9) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 160px 140px, rgba(245, 196, 81, .8) 50%, transparent 51%),
+    radial-gradient(2px 2px at 90px 220px, rgba(255, 236, 179, .75) 50%, transparent 51%);
+  background-size: 300px 300px, 340px 340px, 380px 380px;
+  background-repeat: repeat;
+  animation: evt-or 90s linear infinite;
+  will-change: transform;
+  opacity: .8;
+}
+@keyframes evt-or {
+  from { transform: translate3d(0, 18%, 0); }
+  to { transform: translate3d(0, -18%, 0); }
+}
+
+/* Éclat lumineux qui traverse l'écran de temps en temps. */
+html[data-event="legend"] .evt-layer::after {
+  inset: -20% -60%;
+  background: linear-gradient(104deg, transparent 44%, rgba(253, 230, 138, .14) 50%, transparent 56%);
+  animation: evt-eclat 14s ease-in-out infinite;
+}
+@keyframes evt-eclat {
+  0%, 70% { transform: translate3d(-40%, 0, 0); opacity: 0; }
+  78% { opacity: 1; }
+  100% { transform: translate3d(40%, 0, 0); opacity: 0; }
+}
+
+/* Cadres dorés : liseré fin et ombre chaude. */
+html[data-event="legend"] .card {
+  border-color: rgba(245, 196, 81, .30);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(245, 196, 81, .08);
+}
+html[data-event="legend"] .card:hover {
+  box-shadow: var(--shadow), 0 0 28px -12px var(--glow), inset 0 0 0 1px rgba(245, 196, 81, .16);
+}
+html[data-event="legend"] .btn-primary {
+  box-shadow: 0 12px 30px -14px var(--glow), inset 0 0 0 1px rgba(255, 236, 179, .35);
+}
+html[data-event="legend"] .section-title,
+html[data-event="legend"] .page-title {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

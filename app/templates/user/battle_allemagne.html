@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Battle Allemagne{% endblock %}
+{% block page_title %}Battle Allemagne{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Affrontez-vous en allemand, du A1 au parcours Au Pair</p>{% endblock %}
+
+{% block head_extra %}
+<style>
+  .de-battle-hero { position: relative; overflow: hidden; }
+  .de-battle-hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(120deg, rgba(221, 0, 0, .10), transparent 42%, rgba(251, 191, 36, .12));
+  }
+  .de-battle-hero > * { position: relative; z-index: 1; }
+  .de-niveau-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
+  .de-niveau-pastille {
+    display: flex; align-items: center; gap: .5rem; padding: .45rem .7rem;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+    font-size: .82rem; color: var(--text-2);
+  }
+  .de-niveau-pastille strong { color: var(--text); font-size: .86rem; }
+  .de-niveau-pastille.is-hors-jeu { opacity: .55; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "user/_battle_arenes.html" %}
+
+<section class="battle-hero de-battle-hero mb-2">
+  <h2><span aria-hidden="true">🇩🇪</span> Le Battle de l'allemand</h2>
+  <p class="section-sub mt-1">
+    Même règle que le Battle Étudiants — {{ required }} questions, 20 secondes chacune, 1 point par
+    bonne réponse — mais les questions sortent directement du parcours
+    <strong>Aller en Allemagne</strong> : {{ resume.total }} questions en réserve sur
+    {{ resume.lecons }} leçons, de A1 à Au Pair.
+  </p>
+
+  <div class="field mt-1">
+    <label for="battle-niveau">{{ icon('grid', 15) }} Niveau de la battle</label>
+    <select id="battle-niveau" class="battle-subject-select">
+      <option value="">Tous les niveaux (A1 → Au Pair)</option>
+      {% for niveau in niveaux %}
+      <option value="{{ niveau.cle }}" {{ 'disabled' if not niveau.jouable }}>
+        {{ niveau.nom }} — {{ niveau.questions }} question{{ accord(niveau.questions) }}{% if not niveau.jouable %} (pas assez pour jouer){% endif %}
+      </option>
+      {% endfor %}
+    </select>
+    <span class="hint">Un niveau est jouable à partir de {{ required }} questions.</span>
+  </div>
+
+  <div class="de-niveau-choix mt-1">
+    {% for niveau in niveaux %}
+    <span class="de-niveau-pastille {{ 'is-hors-jeu' if not niveau.jouable }}">
+      <strong>{{ niveau.cle }}</strong> {{ niveau.questions }} question{{ accord(niveau.questions) }}
+    </span>
+    {% endfor %}
+  </div>
+
+  <div class="alert alert-info mt-1" style="margin-bottom:0">
+    {{ icon('shield') }}
+    <span>Comme dans l'arène Étudiants, chaque demande est validée par un administrateur avant de pouvoir démarrer.</span>
+  </div>
+
+  <div class="mode-grid" id="battle-launcher" data-universe="allemagne">
+    <div class="mode-card">
+      <h3>{{ icon('user') }} Battle solo</h3>
+      <p>Votre nom de battle correspond à votre nom d'utilisateur : <strong>{{ current_user.full_name or current_user.username }}</strong>.</p>
+      <button class="btn btn-primary btn-sm mt-1" type="button" data-battle-create="solo">
+        {{ icon('play') }} Démarrer en solo
+      </button>
+    </div>
+
+    <div class="mode-card">
+      <h3>{{ icon('users') }} Battle en groupe</h3>
+      <p>Créez un groupe, partagez le code à 6 caractères, puis lancez la partie.</p>
+      <div class="field">
+        <label for="group-name">Nom du groupe</label>
+        <input type="text" id="group-name" placeholder="Ex. Die Deutschfreunde" maxlength="120">
+      </div>
+      <button class="btn btn-primary btn-sm" type="button" data-battle-create="group">
+        {{ icon('plus') }} Créer le groupe
+      </button>
+    </div>
+
+    <div class="mode-card">
+      <h3>{{ icon('key') }} Rejoindre</h3>
+      <p>Saisissez le code communiqué par le créateur de la battle.</p>
+      <div class="field">
+        <label for="join-code">Code de la battle</label>
+        <input type="text" id="join-code" placeholder="ABC123" maxlength="6" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.18em;font-family:var(--font-mono)">
+      </div>
+      <button class="btn btn-outline btn-sm" type="button" data-battle-join>
+        {{ icon('arrow-right') }} Rejoindre
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="card mb-2">
+  <div class="card-body row-between" style="gap:.75rem;flex-wrap:wrap">
+    <div>
+      <strong>{{ icon('book') }} Réviser avant de jouer</strong>
+      <div class="text-xs text-muted">Les questions viennent du cours : relisez les leçons, les exercices et l'écoute.</div>
+    </div>
+    <div class="row">
+      <a class="btn btn-sm btn-outline" href="{{ url_for('allemagne.dashboard') }}">{{ icon('book') }} Le parcours</a>
+      <a class="btn btn-sm btn-outline" href="{{ url_for('allemagne.exercices') }}">{{ icon('check-circle') }} Les exercices</a>
+    </div>
+  </div>
+</section>
+
+{% if pending %}
+<section class="card mb-2" style="border-color:rgba(251,191,36,.45)">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('hourglass') }} Demandes en attente de validation</h2>
+    <span class="badge badge-warning">{{ pending|length }}</span>
+  </div>
+  <div class="card-body">
+    <div class="stack" style="gap:.5rem">
+      {% for room in pending %}
+      <div class="row-between" style="gap:.6rem;flex-wrap:wrap">
+        <div>
+          <strong>{{ room.name }}</strong>
+          <div class="text-xs text-muted">{{ 'Solo' if room.mode == 'solo' else 'Groupe' }} · Allemagne {{ niveaux_salles.get(room.id) or 'tous niveaux' }} · code {{ room.code }} · déposée {{ time_ago(room.created_at) }}</div>
+        </div>
+        <span class="badge badge-warning">{{ icon('clock', 14) }} Attente admin</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="text-xs text-muted mt-2" style="margin-bottom:0">Dès l'accord de l'administration, la battle passe en « Salon ouvert » et le bouton Démarrer apparaît.</p>
+  </div>
+</section>
+{% endif %}
+
+{% if refused %}
+<section class="card mb-2" style="border-color:rgba(248,113,113,.45)">
+  <div class="card-head"><h2 class="card-title">{{ icon('ban') }} Demandes refusées</h2></div>
+  <div class="card-body">
+    <div class="stack" style="gap:.45rem">
+      {% for room in refused %}
+      <div class="row-between" style="gap:.6rem;flex-wrap:wrap">
+        <div>
+          <strong>{{ room.name }}</strong>
+          <div class="text-xs text-muted">{{ 'Solo' if room.mode == 'solo' else 'Groupe' }} · Allemagne {{ niveaux_salles.get(room.id) or 'tous niveaux' }} · {{ time_ago(room.created_at) }}</div>
+        </div>
+        <span class="badge badge-danger">Refusée</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if my_rooms %}
+<section class="card mb-2">
+  <div class="card-head"><h2 class="card-title">{{ icon('clock') }} Mes battles d'allemand</h2></div>
+  <div class="card-body">
+    <div class="grid grid-3">
+      {% for room in my_rooms %}
+      <a class="lesson-item" href="{{ url_for('social.battle_room', code=room.code) }}">
+        <span class="lesson-num">🇩🇪</span>
+        <span class="lesson-item-txt">
+          <strong>{{ room.name }}</strong>
+          <small>
+            {{ 'Solo' if room.mode == 'solo' else 'Groupe' }} ·
+            Allemagne {{ niveaux_salles.get(room.id) or 'tous niveaux' }} ·
+            {% if room.status == 'pending' %}<span class="badge badge-warning">En attente de validation</span>
+            {% elif room.status == 'refused' %}<span class="badge badge-danger">Refusée</span>
+            {% elif room.status == 'finished' %}<span class="badge badge-neutral">Terminée</span>
+            {% elif room.status == 'running' %}<span class="badge badge-success">En cours</span>
+            {% else %}<span class="badge badge-info">Salon ouvert</span>{% endif %}
+          </small>
+        </span>
+        {{ icon('arrow-right') }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# Build 1.040.0 — §4 : « classements entre étudiants autorisés ».
+   Points cumulés dans l'arène Allemagne uniquement (jamais ceux de l'arène
+   Étudiants). Les comptes suspendus et le personnel n'y figurent pas. #}
+<section class="card mb-2" id="classement">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('trophy') }} Classement — Allemagne</h2>
+    <span class="badge badge-neutral">{{ classement|length }} étudiant{{ accord(classement|length) }}</span>
+  </div>
+  <div class="card-body">
+    {% if classement %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th scope="col">Rang</th><th scope="col">Étudiant</th>
+              <th scope="col">Niveau</th><th scope="col">Parties</th>
+              <th scope="col" class="ta-right">Points</th></tr>
+        </thead>
+        <tbody>
+          {% for ligne in classement %}
+          <tr>
+            <td><strong>{{ loop.index }}</strong></td>
+            <td>{{ ligne.full_name or ligne.username }}</td>
+            <td>{% if ligne.deutsch_level %}<span class="badge badge-info">🇩🇪 {{ ligne.deutsch_level }}</span>{% else %}—{% endif %}</td>
+            <td>{{ ligne.parties }}</td>
+            <td class="ta-right"><strong>{{ ligne.points }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">🏆</div>
+      <h3>Pas encore de classement</h3>
+      <p>Le classement apparaît dès que des battles d'allemand ont été jouées et
+        que les scores sont enregistrés.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2 class="card-title">{{ icon('users') }} Groupes ouverts (allemand)</h2></div>
+  <div class="card-body">
+    {% if open_rooms %}
+    <div class="grid grid-2">
+      {% for room in open_rooms %}
+      <div class="person">
+        {{ avatar(room.owner, 'sm') }}
+        <div class="person-txt">
+          <strong>{{ room.name }}</strong>
+          <small>{{ 'Solo' if room.mode == 'solo' else 'Groupe' }} · Allemagne {{ niveaux_salles.get(room.id) or 'tous niveaux' }} · code {{ room.code }} · {{ room.members|length }} joueur{{ accord(room.members|length) }}</small>
+        </div>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('social.battle_room', code=room.code) }}">Ouvrir</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">🇩🇪</div>
+      <h3>Aucune battle d'allemand ouverte</h3>
+      <p>Créez la première et invitez vos camarades avec le code de la salle.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/battle.js') }}" defer></script>
+{% endblock %}

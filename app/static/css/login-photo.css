@@ -1,0 +1,736 @@
+/* =====================================================================
+   31. Connexion « photographie » — build 1.025.0
+   ---------------------------------------------------------------------
+   La photo fournie par le fondateur devient la page de connexion :
+   étudiante photographiée devant le bâtiment TIC MASTER, logo en haut,
+   vagues et signature en bas.
+
+   * Le panneau dessiné dans la photo (titre, champs, bouton) est
+     RECOUVERT par un verre bleu nuit — il n'est jamais effacé, donc
+     aucun ancien texte ne peut réapparaître ni se dédoubler.
+   * Les champs, la case, le lien et le bouton sont de VRAIS éléments
+     HTML, branchés sur l'authentification existante.
+   * Deux compositions distinctes (pas un simple étirement) :
+       – téléphone / tablette : photo plein écran, panneau en bas ;
+       – ordinateur : photo à droite, panneau vitré à gauche.
+
+   Mesures de la photo (852 × 1846) :
+     logo   y 0    → 6,0 %      vagues  y 89 % → 100 %
+     titre  y 49,2 → 56,8 %     panneau y 49 % → 96 %
+     champs y 59,7 → 66,2 %  et  66,2 → 72,8 %
+     options y 73 → 75 %        bouton  y 78,2 → 86 %
+     mention y 84,8 %           signature à droite, y 95 → 99 %
+   ===================================================================== */
+
+/* Le document entier : la photo occupe la page. */
+.login-page {
+  --tic-blue: #1668ff;
+  --tic-cyan: #22d3ee;
+  --tic-deep: #041634;
+  overflow-x: hidden;
+}
+.login-page .public-header,
+.login-page .public-footer { display: none; }
+.login-page .public-main { padding: 0; }
+.login-page .public-wrap { display: none; }
+html:has(.login-page) { background: #041634; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.login-page) { scroll-behavior: smooth; }
+}
+
+/* ---------------------------------------------------------------------
+   31.1 Composition téléphone (par défaut) : photo plein écran
+   --------------------------------------------------------------------- */
+.login-scene {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 8px)
+    clamp(10px, 3vw, 22px)
+    calc(env(safe-area-inset-bottom, 0px) + 5.4svh);
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(22, 104, 255, .55) 0%, transparent 60%),
+    radial-gradient(100% 80% at 90% 100%, rgba(10, 60, 160, .6) 0%, transparent 60%),
+    #041634;
+  overflow: hidden;
+}
+
+/* La photographie : elle couvre le fond sans jamais être déformée. */
+.login-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.login-photo-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+/* voile : renforce la lisibilité du panneau, sans assombrir le visage */
+.login-photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 16, 44, 0) 42%, rgba(4, 20, 52, .55) 58%, rgba(4, 16, 44, .88) 100%),
+    radial-gradient(120% 70% at 50% 0%, rgba(0, 0, 0, 0) 40%, rgba(2, 10, 30, .18) 100%);
+}
+
+.login-top {
+  position: absolute;
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7px);
+  left: clamp(10px, 3vw, 20px);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .42rem .8rem .42rem .5rem;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 700;
+  color: #eaf4ff;
+  text-decoration: none;
+  background: rgba(4, 18, 46, .48);
+  border: 1px solid rgba(150, 210, 255, .35);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  transition: background .18s ease, border-color .18s ease;
+}
+.login-top:hover { background: rgba(10, 40, 96, .72); border-color: rgba(150, 220, 255, .7); }
+.login-top:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+.login-top .ic { width: 14px; height: 14px; }
+
+/* ---------------------------------------------------------------------
+   31.2 Le panneau vitré
+   --------------------------------------------------------------------- */
+.login-panel {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 430px);
+  margin: 0 auto;
+  padding: clamp(.9rem, 3.6vw, 1.2rem) clamp(1rem, 4.5vw, 1.5rem) clamp(.95rem, 3.6vw, 1.15rem);
+  border-radius: 26px;
+  background:
+    linear-gradient(168deg, rgba(12, 44, 104, .74) 0%, rgba(6, 26, 66, .82) 52%, rgba(4, 18, 48, .88) 100%);
+  border: 1.5px solid rgba(120, 205, 255, .5);
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, .16) inset,
+    0 26px 60px -26px rgba(0, 8, 26, .95),
+    0 0 46px -14px rgba(34, 211, 238, .45);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  animation: lp-in .55s cubic-bezier(.2, .8, .3, 1) both;
+}
+@keyframes lp-in { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+
+/* reflet supérieur du verre */
+.login-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 44%;
+  border-radius: 26px 26px 40% 40% / 26px 26px 22% 22%;
+  background: linear-gradient(180deg, rgba(150, 220, 255, .16), transparent 78%);
+  pointer-events: none;
+}
+
+/* --- titre --- */
+.login-head { position: relative; text-align: center; margin-bottom: .7rem; }
+.login-head h1 {
+  margin: 0;
+  font-size: clamp(1.15rem, 5.1vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 10, 30, .55);
+}
+.login-head h1 .lm-brand {
+  display: block;
+  margin-top: .1em;
+  font-size: 1.5em;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: linear-gradient(92deg, #7cc4ff 0%, #35b3ff 38%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(34, 211, 238, .45));
+}
+.login-head p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  margin: .38rem 0 0;
+  font-size: clamp(.74rem, 3.1vw, .86rem);
+  white-space: nowrap;
+  font-weight: 500;
+  color: #cfe6ff;
+}
+.login-head p::before,
+.login-head p::after {
+  content: "";
+  width: clamp(10px, 5vw, 32px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(140, 215, 255, .85));
+}
+.login-head p::after { background: linear-gradient(90deg, rgba(140, 215, 255, .85), transparent); }
+
+/* --- corps / formulaire --- */
+.login-form { position: relative; display: grid; gap: .58rem; }
+
+.lf { position: relative; }
+.lf-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: clamp(48px, 12.6vw, 56px);
+}
+
+/* champs vitrés : bordures cyan, fond transparent */
+.lf-box input[type="text"],
+.lf-box input[type="password"],
+.lf-box input[type="email"] {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 3.1rem 0 3.05rem;
+  font-size: clamp(15px, 4.3vw, 16.5px);
+  font-weight: 500;
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(10, 40, 96, .52), rgba(6, 26, 66, .44));
+  border: 1.5px solid rgba(110, 205, 255, .62);
+  border-radius: 15px;
+  box-shadow: inset 0 1px 0 rgba(160, 225, 255, .18);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.lf-box input::placeholder { color: #d3e6fb; opacity: 1; font-weight: 400; }
+.lf-box input:hover { border-color: rgba(140, 225, 255, .85); }
+.lf-box input:focus {
+  outline: none;
+  border-color: #22d3ee;
+  background: linear-gradient(180deg, rgba(12, 52, 118, .62), rgba(8, 34, 82, .55));
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .28), inset 0 1px 0 rgba(190, 235, 255, .24);
+}
+.lf-box input:focus-visible { outline: none; }
+.lf-box input[aria-invalid="true"] { border-color: #ff8fa3; box-shadow: 0 0 0 3px rgba(255, 120, 145, .2); }
+.lf-box input:-webkit-autofill,
+.lf-box input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  -webkit-box-shadow: 0 0 0 60px rgba(8, 32, 76, .96) inset;
+  caret-color: #fff;
+}
+
+.lf-ic {
+  position: absolute;
+  left: .95rem;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(120, 210, 255, .55));
+  pointer-events: none;
+}
+.lf-ic svg { width: 100%; height: 100%; }
+
+/* bouton œil */
+.lf-eye {
+  position: absolute;
+  right: .55rem;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #dff2ff;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.lf-eye:hover { background: rgba(120, 205, 255, .16); color: #fff; }
+.lf-eye:focus-visible { outline: 2px solid #22d3ee; outline-offset: 1px; }
+.lf-eye svg { width: 22px; height: 22px; }
+
+/* --- options --- */
+.lf-opt .login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  margin: .1rem 0 0;
+  font-size: clamp(.78rem, 3.4vw, .88rem);
+}
+.lf-opt .remember {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 38px;
+  font-size: inherit;
+  font-weight: 500;
+  color: #ffffff;
+  cursor: pointer;
+}
+.lf-opt .remember input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.lf-opt .remember-box {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 6px;
+  border: 1.5px solid rgba(140, 215, 255, .8);
+  background: rgba(8, 34, 82, .6);
+  color: transparent;
+  box-shadow: inset 0 1px 0 rgba(170, 230, 255, .2);
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.lf-opt .remember input:checked + .remember-box {
+  background: linear-gradient(150deg, #2a7dff, #1668ff 55%, #0b4bd6);
+  border-color: #7ee0ff;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(34, 211, 238, .55);
+}
+.lf-opt .remember input:focus-visible + .remember-box { box-shadow: 0 0 0 3px rgba(34, 211, 238, .45); }
+.lf-opt .login-help {
+  color: #35d8f2;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  padding: .4rem .1rem;
+  white-space: nowrap;
+}
+.lf-opt .login-help:hover { text-decoration: underline; }
+.lf-opt .login-help:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+
+/* ---------------------------------------------------------------------
+   31.3 LE BOUTON — le cœur de la refonte
+   --------------------------------------------------------------------- */
+.lf-go { margin-top: .15rem; }
+
+.login-page .lf-go .login-submit,
+.login-page .lf-go .btn--primary.login-submit {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  width: 100%;
+  height: clamp(52px, 13.6vw, 60px);
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: clamp(1rem, 4.9vw, 1.18rem);
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 20, 60, .45);
+  cursor: pointer;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 180% at 50% 120%, #4fd8ff 0%, rgba(79, 216, 255, 0) 55%),
+    linear-gradient(180deg, #2a7dff 0%, #1266ff 42%, #0b4bd6 74%, #0a3ec0 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(140, 235, 255, .85),
+    0 0 18px rgba(34, 211, 238, .55),
+    0 0 42px rgba(22, 104, 255, .55),
+    0 18px 34px -16px rgba(4, 40, 130, .95),
+    inset 0 1px 0 rgba(200, 240, 255, .5),
+    inset 0 -10px 24px -12px rgba(80, 220, 255, .75);
+  transition: transform .18s cubic-bezier(.2, .8, .3, 1), box-shadow .22s ease, filter .18s ease;
+  animation: lp-btn-in .6s cubic-bezier(.2, .8, .3, 1) backwards, lp-pulse 3.6s ease-in-out .6s infinite;
+}
+@keyframes lp-btn-in {
+  from { opacity: 0; transform: translateY(12px) scale(.97) }
+  to { opacity: 1; transform: none }
+}
+/* pulsation lumineuse continue, très douce */
+@keyframes lp-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1.5px rgba(140, 235, 255, .8),
+      0 0 16px rgba(34, 211, 238, .5),
+      0 0 38px rgba(22, 104, 255, .5),
+      0 18px 34px -16px rgba(4, 40, 130, .95),
+      inset 0 1px 0 rgba(200, 240, 255, .5),
+      inset 0 -10px 24px -12px rgba(80, 220, 255, .7);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(170, 245, 255, .95),
+      0 0 26px rgba(34, 211, 238, .8),
+      0 0 58px rgba(22, 104, 255, .8),
+      0 18px 34px -16px rgba(4, 40, 130, .95),
+      inset 0 1px 0 rgba(220, 248, 255, .6),
+      inset 0 -12px 26px -12px rgba(90, 230, 255, .85);
+  }
+}
+/* reflet qui traverse périodiquement le bouton */
+.login-page .lf-go .login-submit::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -60%;
+  bottom: -60%;
+  left: -40%;
+  width: 38%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .12) 35%, rgba(255, 255, 255, .62) 50%, rgba(255, 255, 255, .12) 65%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: lp-sheen 5.2s ease-in-out 1.1s infinite;
+  pointer-events: none;
+}
+@keyframes lp-sheen {
+  0%, 58% { transform: translateX(-160%) skewX(-18deg) }
+  86%, 100% { transform: translateX(360%) skewX(-18deg) }
+}
+/* second reflet, plus fin, à contre-temps */
+.login-page .lf-go .login-submit::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -60%;
+  bottom: -60%;
+  left: -20%;
+  width: 12%;
+  background: linear-gradient(100deg, transparent, rgba(190, 240, 255, .45), transparent);
+  transform: translateX(-200%) skewX(-18deg);
+  animation: lp-sheen-2 7.4s ease-in-out 2.6s infinite;
+  pointer-events: none;
+}
+@keyframes lp-sheen-2 {
+  0%, 62% { transform: translateX(-200%) skewX(-18deg) }
+  88%, 100% { transform: translateX(500%) skewX(-18deg) }
+}
+
+.login-page .lf-go .login-submit .btn-label,
+.login-page .lf-go .login-submit .login-submit-ic { position: relative; z-index: 1; }
+.login-page .lf-go .login-submit .btn-label { white-space: nowrap; }
+.login-page .lf-go .login-submit .login-submit-ic {
+  display: grid;
+  place-items: center;
+  transition: transform .18s ease;
+}
+.login-page .lf-go .login-submit .login-submit-ic svg { width: 24px; height: 24px; }
+/* l'icône de connexion passe à GAUCHE, comme sur le modèle */
+.login-page .lf-go .login-submit { flex-direction: row; }
+.login-page .lf-go .login-submit .login-submit-ic { order: -1; }
+
+/* survol : halo renforcé + léger agrandissement */
+.login-page .lf-go .login-submit:hover {
+  transform: translateY(-1px) scale(1.018);
+  filter: saturate(1.08) brightness(1.05);
+  animation-play-state: paused;
+  box-shadow:
+    0 0 0 2px rgba(190, 248, 255, 1),
+    0 0 30px rgba(34, 211, 238, .95),
+    0 0 70px rgba(22, 104, 255, .95),
+    0 20px 40px -14px rgba(4, 40, 130, 1),
+    inset 0 1px 0 rgba(230, 250, 255, .7),
+    inset 0 -12px 26px -12px rgba(110, 235, 255, .95);
+}
+.login-page .lf-go .login-submit:hover .login-submit-ic { transform: translateX(3px); }
+/* clic : enfoncement franc + retour visuel */
+.login-page .lf-go .login-submit:active {
+  transform: translateY(2px) scale(.985);
+  filter: brightness(.94) saturate(1.1);
+  transition-duration: .06s;
+}
+.login-page .lf-go .login-submit:focus-visible {
+  outline: 3px solid #a5f3fc;
+  outline-offset: 3px;
+}
+
+/* état « connexion en cours » */
+.login-page .lf-go .login-submit.is-loading,
+.login-page .lf-go .login-submit[disabled] {
+  opacity: 1;
+  cursor: progress;
+  animation: lp-pulse 2.2s ease-in-out infinite;
+  filter: saturate(.96) brightness(.98);
+}
+.login-page .lf-go .login-submit.is-loading::before,
+.login-page .lf-go .login-submit.is-loading::after { animation: none; opacity: 0; }
+.login-page .lf-go .login-submit.is-loading .login-submit-ic { visibility: hidden; }
+.login-page .lf-go .login-submit.is-loading .btn-label::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -.14em;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: .6em;
+  border: 2.5px solid rgba(255, 255, 255, .95);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: lp-spin .7s linear infinite;
+}
+@keyframes lp-spin { to { transform: rotate(360deg) } }
+
+/* ---------------------------------------------------------------------
+   31.4 Mention « Votre espace, votre réussite » + retour accueil
+   --------------------------------------------------------------------- */
+.login-motto {
+  position: relative;
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  margin: .8rem 0 0;
+  font-size: clamp(.78rem, 3.4vw, .92rem);
+  font-weight: 600;
+  font-style: italic;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 1px 10px rgba(0, 12, 36, .6);
+}
+.login-motto::before,
+.login-motto::after {
+  content: "";
+  width: clamp(16px, 9vw, 56px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(190, 235, 255, .9));
+}
+.login-motto::after { background: linear-gradient(90deg, rgba(190, 235, 255, .9), transparent); }
+.login-motto svg { width: 19px; height: 19px; flex: none; color: #7ee0ff; filter: drop-shadow(0 0 8px rgba(34, 211, 238, .8)); }
+
+/* bandeau d'erreur / information */
+.login-alert {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  gap: .5rem;
+  align-items: flex-start;
+  width: min(100%, 430px);
+  margin: 0 auto .7rem;
+  padding: .65rem .8rem;
+  border-radius: 14px;
+  font-size: .82rem;
+  line-height: 1.4;
+  color: #fff;
+  background: rgba(6, 20, 48, .88);
+  border: 1px solid rgba(160, 220, 255, .28);
+  box-shadow: 0 16px 36px -22px rgba(0, 8, 26, .9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: lp-alert .32s cubic-bezier(.2, .8, .3, 1) both;
+}
+@keyframes lp-alert { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: none } }
+.login-alert .ic { flex: none; margin-top: .1rem; }
+.login-alert strong { display: block; font-weight: 800; }
+.login-alert small { display: block; margin-top: .14rem; opacity: .85; font-size: .95em; }
+.login-alert--error { border-color: rgba(255, 150, 170, .6); }
+.login-alert--error .ic { color: #ffb3c1; }
+.login-alert--ok { border-color: rgba(120, 230, 200, .55); }
+.login-alert--ok .ic { color: #7ff0c9; }
+
+.login-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  display: grid;
+}
+
+/* repli si la photo ne se charge pas */
+.login-scene--repli .login-photo-frame { display: none; }
+
+/* ---------------------------------------------------------------------
+   31.5 Version ORDINATEUR : composition paysage (≠ simple étirement)
+   --------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  .login-scene {
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 0 0 clamp(2.5vw, 6vw, 7rem);
+    min-height: 100vh;
+    background:
+      linear-gradient(100deg, #04122f 0%, #062353 42%, #072a63 60%, #04122f 100%);
+  }
+  /* la photo devient un panneau à droite : cadrage dédié, sans le panneau dessiné */
+  .login-photo-frame {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 54%;
+    overflow: hidden;
+    border-radius: 0;
+  }
+  .login-photo-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(90deg, #06214f 0%, rgba(6, 33, 79, .55) 14%, rgba(6, 33, 79, 0) 38%);
+  }
+  .login-photo-frame::after {
+    background: linear-gradient(90deg, rgba(4, 18, 47, .5) 0%, transparent 30%),
+                linear-gradient(180deg, rgba(4, 16, 44, .18) 0%, transparent 40%);
+  }
+  .login-photo { object-position: 50% 22%; }
+
+  /* le verre ne recouvre que la moitié gauche : pas de panneau sur le visage */
+  .login-scene::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 1;
+    width: 48%;
+    background:
+      radial-gradient(90% 70% at 10% 10%, rgba(22, 104, 255, .38), transparent 62%),
+      radial-gradient(80% 60% at 0% 100%, rgba(34, 211, 238, .18), transparent 60%);
+    pointer-events: none;
+  }
+
+  .login-shell {
+    margin: 0;
+    max-width: 400px;
+    animation: lp-slide .6s cubic-bezier(.2, .8, .3, 1) both;
+  }
+  @keyframes lp-slide { from { opacity: 0; transform: translateX(-18px) } to { opacity: 1; transform: none } }
+
+  .login-panel {
+    padding: 1.6rem 1.7rem 1.7rem;
+    border-radius: 24px;
+  }
+  .login-head h1 { font-size: 1.32rem; }
+  .login-head h1 .lm-brand { font-size: 1.62em; }
+  .login-head p { font-size: .8rem; }
+  .login-motto { font-size: .86rem; }
+  .lf-box { height: 54px; }
+  .lf-box input[type="text"], .lf-box input[type="password"] { font-size: 16px; }
+  .login-page .lf-go .login-submit { height: 62px; font-size: 1.12rem; }
+  .login-motto { font-size: .9rem; }
+  .login-alert { max-width: 400px; margin-left: 0; }
+  .login-top { top: calc(env(safe-area-inset-top, 0px) + 22px); bottom: auto; font-size: .8rem; }
+}
+
+/* écran large : un peu plus d'air */
+@media (min-width: 1440px) {
+  .login-scene { padding-left: 8rem; }
+  .login-shell { max-width: 420px; }
+  .login-panel { padding: 1.8rem 2rem 1.9rem; }
+  .login-photo-frame { width: 52%; }
+}
+
+/* ---------------------------------------------------------------------
+   31.6 Accessibilité : mouvement réduit
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .login-panel, .login-alert, .login-shell { animation: none; }
+  .login-page .lf-go .login-submit { animation: none; }
+  .login-page .lf-go .login-submit::before,
+  .login-page .lf-go .login-submit::after { animation: none; opacity: 0; }
+  .login-page .lf-go .login-submit:hover { transform: none; }
+  .login-page .lf-go .login-submit.is-loading .btn-label::before { animation-duration: 1.4s; }
+}
+
+/* ---------------------------------------------------------------------
+   31.7 Confort : écrans courts (paysage téléphone)
+   --------------------------------------------------------------------- */
+@media (max-height: 700px) and (max-width: 899px) {
+  .login-panel { padding-top: .85rem; padding-bottom: .95rem; border-radius: 20px; }
+  .login-head { margin-bottom: .6rem; }
+  .login-head h1 { font-size: 1.05rem; }
+  .login-head h1 .lm-brand { font-size: 1.35em; }
+  .login-form { gap: .55rem; }
+  .lf-box { height: 46px; }
+  .login-page .lf-go .login-submit { height: 50px; font-size: .98rem; }
+  .login-motto { margin-top: .75rem; font-size: .78rem; }
+}
+
+/* ---------------------------------------------------------------------
+   42. « Créer un compte — Aller en Allemagne » (build 1.042.0)
+   ---------------------------------------------------------------------
+   Placé sous le formulaire, dans le même panneau vitré : c'est le seul
+   point d'entrée public, et il ne crée aucun compte à lui seul.
+   --------------------------------------------------------------------- */
+.login-inscription {
+  position: relative;
+  margin-top: 1rem;
+  padding-top: .9rem;
+  border-top: 1px solid rgba(150, 220, 255, .26);
+  text-align: center;
+}
+.login-inscription-titre {
+  margin: 0 0 .5rem;
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: rgba(226, 246, 255, .82);
+}
+.login-inscription-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  width: 100%;
+  min-height: 44px;              /* cible tactile confortable */
+  padding: .6rem .9rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 210, 74, .55);
+  background: rgba(255, 210, 74, .1);
+  color: #ffe08a;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.login-inscription-btn:hover,
+.login-inscription-btn:focus-visible {
+  background: rgba(255, 210, 74, .2);
+  border-color: rgba(255, 210, 74, .9);
+  color: #fff6d6;
+  transform: translateY(-1px);
+}
+.login-inscription-btn:focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
+.login-inscription-note {
+  margin: .5rem 0 0;
+  font-size: .72rem;
+  line-height: 1.4;
+  color: rgba(214, 234, 255, .68);
+}
+@media (max-width: 420px) {
+  .login-inscription-btn { font-size: .84rem; padding: .55rem .7rem; }
+  .login-inscription-note { font-size: .68rem; }
+}
+
+/* Écrans courts (petits téléphones) : le panneau arrive au ras du lien
+   « Découvrir la plateforme ». Ce bloc se resserre, et sa phrase
+   d'explication — reprise en grand sur la page d'inscription — s'efface
+   plutôt que de faire déborder le panneau. */
+@media (max-height: 700px) {
+  .login-inscription { margin-top: .5rem; padding-top: .5rem; }
+  .login-inscription-titre { margin-bottom: .3rem; }
+  .login-inscription-note { display: none; }
+  .login-inscription-btn { min-height: 40px; padding: .45rem .6rem; font-size: .82rem; }
+  /* Le lien « Découvrir la plateforme » est en bas à gauche sur téléphone :
+     sur un écran court, il passait SOUS le panneau vitré. On lui redonne
+     sa place en haut de l'écran, là où il ne croise plus rien. */
+  .login-top { top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; }
+
+  /* La photographie contient un panneau dessiné (« Se connecter », « Votre
+     espace, votre réussite ») que le verre doit recouvrir. Avec le bloc
+     d'inscription, le panneau grandit : sur un écran court, le dessin
+     dépassait en dessous. Il descend donc jusqu'au bord de l'écran — et
+     comme le lien « Découvrir » est désormais en haut, la place est libre. */
+  .login-scene { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .login-panel { border-radius: 22px 22px 0 0; }
+}

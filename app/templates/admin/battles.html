@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Battles à valider{% endblock %}
+{% block page_title %}Battles{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Validez les demandes de battle des élèves (solo ou groupe)</p>{% endblock %}
+
+{% block content %}
+<div class="alert alert-info mb-2">
+  {{ icon('shield') }}
+  <div>
+    <strong>Votre rôle : valider, jamais jouer.</strong>
+    <span style="display:block">
+      Le super administrateur et les administrateurs ne participent pas aux battles
+      (ni solo, ni groupe) : ils <strong>acceptent ou refusent</strong> la demande de
+      l'élève, puis <strong>choisissent, modifient ou ajoutent les questions</strong> avant
+      le démarrage. Une battle demandée par un élève reste bloquée jusqu'à votre décision.
+    </span>
+  </div>
+</div>
+
+<section class="card mb-2">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('hourglass') }} Demandes en attente</h2>
+    <span class="badge badge-{{ 'warning' if pending else 'neutral' }}">{{ pending|length }} en attente</span>
+  </div>
+  {% if pending %}
+  {# --- Téléphone : une carte par demande, décision sous le pouce --- #}
+  <div class="battle-cards">
+    {% for room in pending %}
+    <article class="battle-card">
+      <div class="battle-card-head">
+        <strong>{{ room.name }}</strong>
+        <span class="badge badge-{{ 'info' if room.mode == 'solo' else 'accent' }}">{{ 'Solo' if room.mode == 'solo' else 'Groupe' }}</span>
+      </div>
+      <div class="battle-card-meta">
+        <span>{{ icon('user', 13) }} {{ room.owner.full_name or room.owner.username }}</span>
+        <span>{{ icon('users', 13) }} {{ room.members|length }} participant{{ 's' if room.members|length > 1 }}</span>
+        <span class="mono">{{ room.code }}</span>
+        {% if (room.universe or 'etudiants') == 'allemagne' %}<span class="badge badge-neutral">🇩🇪 Allemagne</span>{% endif %}
+      </div>
+      <div class="battle-card-meta">
+        <span>{{ icon('clock', 13) }} {{ fmt_dt(room.created_at) }}</span>
+        <a class="badge badge-info" href="{{ url_for('admin.battle_questions', battle_id=room.id) }}">
+          {{ icon('layers', 13) }} {{ room.question_count }} question{{ 's' if room.question_count > 1 }}
+        </a>
+      </div>
+      <div class="battle-card-actions">
+        <form method="post" action="{{ url_for('admin.battle_accept', battle_id=room.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary btn-sm btn-block" type="submit">{{ icon('check', 15) }} Accepter</button>
+        </form>
+        <form method="post" action="{{ url_for('admin.battle_refuse', battle_id=room.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-sm btn-block" type="submit">{{ icon('ban', 15) }} Refuser</button>
+        </form>
+      </div>
+      {% if (room.universe or 'etudiants') != 'allemagne' %}
+      <a class="battle-card-link" href="{{ url_for('admin.battle_questions', battle_id=room.id) }}">
+        {{ icon('edit', 14) }} Modifier ou ajouter des questions
+      </a>
+      {% else %}
+      <span class="battle-card-link">{{ icon('layers', 14) }} Questions tirées du parcours d'allemand</span>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="table-wrap battle-table">
+    <table class="data">
+      <thead><tr><th>Battle</th><th>Mode</th><th>Demandée par</th><th>Code</th><th>Questions</th><th>Date</th><th class="ta-right">Décision</th></tr></thead>
+      <tbody>
+        {% for room in pending %}
+        <tr>
+          <td>
+            <div class="cell-user">
+              <span class="battle-icon" aria-hidden="true">{{ icon('zap', 16) }}</span>
+              <div><strong>{{ room.name }}</strong><small>{{ room.members|length }} participant{{ 's' if room.members|length > 1 }}</small></div>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:.3rem;flex-wrap:wrap">
+              <span class="badge badge-{{ 'info' if room.mode == 'solo' else 'accent' }}">{{ 'Solo' if room.mode == 'solo' else 'Groupe' }}</span>
+              {% if (room.universe or 'etudiants') == 'allemagne' %}<span class="badge badge-neutral">🇩🇪 Allemagne</span>{% endif %}
+            </div>
+          </td>
+          <td class="text-sm">{{ room.owner.full_name or room.owner.username }}<br><small class="text-muted">@{{ room.owner.username }}</small></td>
+          <td><code>{{ room.code }}</code></td>
+          <td>
+            <a class="badge badge-info" href="{{ url_for('admin.battle_questions', battle_id=room.id) }}"
+               title="Choisir ou créer les questions">{{ icon('layers', 13) }} {{ room.question_count }}</a>
+          </td>
+          <td class="text-xs text-muted">{{ fmt_dt(room.created_at) }}</td>
+          <td class="ta-right">
+            <div class="row" style="justify-content:flex-end;gap:.35rem;flex-wrap:wrap">
+              <form method="post" action="{{ url_for('admin.battle_accept', battle_id=room.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-primary btn-sm" type="submit">{{ icon('check', 15) }} Accepter</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.battle_refuse', battle_id=room.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger btn-sm" type="submit">{{ icon('ban', 15) }} Refuser</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body">
+    <p class="text-sm text-muted" style="margin:0">{{ icon('check-circle', 15) }} Aucune demande en attente pour le moment.</p>
+  </div>
+  {% endif %}
+</section>
+
+{% if active %}
+<section class="card mb-2">
+  <div class="card-head"><h2 class="card-title">{{ icon('play') }} Battles ouvertes</h2></div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Battle</th><th>Mode</th><th>Statut</th><th>Code</th><th>Questions</th><th>Participants</th><th>Créée</th></tr></thead>
+      <tbody>
+        {% for room in active %}
+        <tr>
+          <td><strong>{{ room.name }}</strong></td>
+          <td>{{ 'Solo' if room.mode == 'solo' else 'Groupe' }}</td>
+          <td><span class="badge badge-{{ 'success' if room.status == 'running' else 'info' }}">{{ 'En cours' if room.status == 'running' else 'Salon ouvert' }}</span></td>
+          <td><code>{{ room.code }}</code></td>
+          <td>
+            {% if room.status == 'lobby' %}
+            <a class="badge badge-info" href="{{ url_for('admin.battle_questions', battle_id=room.id) }}"
+               title="Choisir ou créer les questions">{{ icon('layers', 13) }} {{ room.question_count }}</a>
+            {% else %}
+            <span class="badge badge-neutral">{{ icon('layers', 13) }} {{ room.question_count }}</span>
+            {% endif %}
+          </td>
+          <td>{{ room.members|length }}</td>
+          <td class="text-xs text-muted">{{ fmt_dt(room.created_at) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if history %}
+<section class="card">
+  <div class="card-head"><h2 class="card-title">{{ icon('history') }} Historique récent</h2></div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Battle</th><th>Mode</th><th>Résultat</th><th>Code</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for room in history %}
+        <tr>
+          <td><strong>{{ room.name }}</strong></td>
+          <td>{{ 'Solo' if room.mode == 'solo' else 'Groupe' }}</td>
+          <td>
+            {% if room.status == 'finished' %}<span class="badge badge-success">Terminée</span>
+            {% else %}<span class="badge badge-danger">Refusée</span>{% endif %}
+          </td>
+          <td><code>{{ room.code }}</code></td>
+          <td class="text-xs text-muted">{{ fmt_dt(room.created_at) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

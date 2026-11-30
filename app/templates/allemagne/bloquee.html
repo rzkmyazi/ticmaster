@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/deutsch.css') }}">
+{% endblock %}
+
+{% block title %}Cours verrouillé · Deutsch{% endblock %}
+{% block page_title %}Cours verrouillé{% endblock %}
+
+{# Build 1.040.0 — message exact demandé par le fondateur.
+   Cette page n'est jamais décorative : le serveur répond 403 et n'envoie
+   aucun contenu de la leçon. #}
+{% block content %}
+<div class="de-shell">
+<section class="de-hero">
+  <div class="de-etat de-etat--verrou" style="border-style:solid;border-color:rgba(221,0,0,.45)">
+    <span class="de-etat-ic" aria-hidden="true">🔒</span>
+    <strong style="font-size:1.35rem">🔒 Dieser Kurs ist gesperrt !</strong>
+    <span style="max-width:46rem">
+      <strong>Ce cours est verrouillé !</strong><br>
+      Tu n'as pas encore l'autorisation d'accéder à ce niveau.
+      Contacte ton administrateur pour obtenir un accès.
+    </span>
+    <div class="de-hero-actions" style="justify-content:center">
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.espace') }}">Mon espace Deutsch</a>
+      <a class="de-btn" href="{{ url_for('allemagne.mes_cours') }}">Mes cours autorisés</a>
+    </div>
+  </div>
+</section>
+
+<p class="de-note" style="text-align:center;margin-top:1rem">
+  Leçon demandée : <strong>{{ contenu.titre }}</strong> · niveau <strong>{{ niveau }}</strong>
+</p>
+</div>
+{% endblock %}

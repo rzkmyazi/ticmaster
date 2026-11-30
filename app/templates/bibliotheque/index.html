@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Bibliothèque{% endblock %}
+{% block page_title %}Bibliothèque numérique{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">
+  {{ total }} ressource{{ 's' if total > 1 else '' }} publiée{{ 's' if total > 1 else '' }}
+  · fiches, documents, vidéos et liens de vos cours
+</p>
+{% endblock %}
+
+{% block content %}
+<form class="biblio-filtres" method="get" action="{{ url_for('bibliotheque.index') }}" role="search">
+  <label class="biblio-recherche">
+    <span class="sr-only">Rechercher dans la bibliothèque</span>
+    {{ icon('search', 16) }}
+    <input type="search" name="q" value="{{ q }}" placeholder="Titre, mot-clé, étiquette…" maxlength="120">
+  </label>
+
+  <select name="matiere" aria-label="Matière">
+    <option value="">Toutes les matières</option>
+    {% for m in matieres %}
+    <option value="{{ m.id }}" {{ 'selected' if matiere == m.id }}>{{ m.name }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="type" aria-label="Type de ressource">
+    <option value="">Tous les types</option>
+    {% for cle, info in types.items() %}
+    <option value="{{ cle }}" {{ 'selected' if type_ == cle }}>{{ info.label }}</option>
+    {% endfor %}
+  </select>
+
+  {% if niveaux %}
+  <select name="niveau" aria-label="Niveau">
+    <option value="">Tous les niveaux</option>
+    {% for n in niveaux %}
+    <option value="{{ n }}" {{ 'selected' if niveau == n }}>{{ n }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+
+  <select name="tri" aria-label="Tri">
+    {% for cle, donnees in tris.items() %}
+    <option value="{{ cle }}" {{ 'selected' if tri == cle }}>{{ donnees[0] }}</option>
+    {% endfor %}
+  </select>
+
+  <button class="btn btn-sm" type="submit">{{ icon('filter', 15) }} Filtrer</button>
+  {% if q or matiere or niveau or type_ %}
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('bibliotheque.index') }}">{{ icon('x', 15) }} Réinitialiser</a>
+  {% endif %}
+</form>
+
+{% if items %}
+<p class="biblio-compte">{{ nombre }} résultat{{ 's' if nombre > 1 else '' }}{% if q %} pour « {{ q }} »{% endif %}</p>
+<div class="biblio-grille">
+  {% for item in items %}
+  <article class="biblio-carte">
+    <a class="biblio-carte-visuel biblio-type--{{ item.kind }}" href="{{ url_for('bibliotheque.detail', item_id=item.id) }}">
+      {{ icon(types[item.kind].icone if item.kind in types else 'file', 34) }}
+      <span class="biblio-carte-ext">{{ item.extension|upper if item.extension else (item.kind|upper) }}</span>
+      {% if not item.est_publie %}<span class="biblio-badge-brouillon">Brouillon</span>{% endif %}
+    </a>
+    <div class="biblio-carte-corps">
+      <h3 class="biblio-carte-titre">
+        <a href="{{ url_for('bibliotheque.detail', item_id=item.id) }}">{{ item.title }}</a>
+      </h3>
+      <p class="biblio-carte-resume">{{ (item.summary or 'Aucune description.')|truncate(110) }}</p>
+      <ul class="biblio-meta">
+        {% if item.subject %}<li>{{ icon('book', 13) }} {{ item.subject.name }}</li>{% endif %}
+        {% if item.level %}<li>{{ icon('users', 13) }} {{ item.level }}</li>{% endif %}
+        <li>{{ icon('download', 13) }} {{ item.downloads or 0 }}</li>
+      </ul>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="card">
+  <p class="empty-state">
+    {{ icon('book-open', 30) }}
+    {% if q or matiere or niveau or type_ %}
+      Aucune ressource ne correspond à ces filtres.
+      <a href="{{ url_for('bibliotheque.index') }}">Voir toute la bibliothèque</a>.
+    {% else %}
+      La bibliothèque est encore vide. Les professeurs y déposent leurs fiches,
+      documents et vidéos : ils apparaîtront ici dès leur publication.
+    {% endif %}
+  </p>
+</section>
+{% endif %}
+{% endblock %}

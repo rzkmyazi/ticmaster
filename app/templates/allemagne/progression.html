@@ -1,0 +1,108 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Ma progression · Deutsch{% endblock %}
+{% block page_title %}Ma progression{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ etat.faites }}/{{ etat.total }} leçons · {{ etat.part_globale }} % du parcours.</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Dein <span class="de-or">Fortschritt</span></h2>
+  <p class="de-hero-desc">Tout ce qui suit vient de la base de données : ta progression est enregistrée
+    à chaque leçon terminée et reste intacte après une déconnexion.</p>
+
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">📊</span>
+      Progression globale&nbsp;: <strong>{{ etat.part_globale }} %</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">✅</span>
+      Leçons terminées&nbsp;: <strong>{{ etat.faites }}/{{ etat.total }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🧠</span>
+      Mots appris&nbsp;: <strong>{{ etat.mots }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">⭐</span>
+      XP&nbsp;: <strong>{{ etat.fiche.xp }}</strong></span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🔥</span>
+      Série en cours&nbsp;: <strong>{{ etat.fiche.serie_jours }}</strong> {{ pluriel(etat.fiche.serie_jours, 'jour') }}</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🏅</span>
+      Meilleure série&nbsp;: <strong>{{ etat.fiche.meilleure_serie }}</strong> {{ pluriel(etat.fiche.meilleure_serie, 'jour') }}</span>
+  </div>
+
+  <div class="de-barre de-barre--or" role="progressbar" aria-valuenow="{{ etat.part_globale }}"
+       aria-valuemin="0" aria-valuemax="100" aria-label="Progression globale">
+    <span style="width:{{ etat.part_globale }}%"></span>
+  </div>
+  <div class="de-barre-legend"><span>Parcours complet</span><span>{{ etat.faites }}/{{ etat.total }}</span></div>
+</section>
+
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">📈</span> Détail par niveau</div>
+  <div class="de-jauge">
+    {% for niveau in etat.niveaux %}
+    <div>
+      <div class="de-jauge-ligne">
+        <span class="de-jauge-nom">{{ niveau.meta.cle }} · {{ niveau.meta.nom }}</span>
+        <span class="de-puce">{{ niveau.faites }}/{{ niveau.total }} · {{ niveau.part }} %</span>
+      </div>
+      <div class="de-barre"><span style="width:{{ niveau.part }}%"></span></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="de-bloc">
+  <div class="de-bloc-titre"><span aria-hidden="true">🏆</span> Badges
+    <span class="de-compte">{{ etat.badges|selectattr('obtenu')|list|length }}/{{ etat.badges|length }}</span></div>
+  <div class="de-badges">
+    {% for b in etat.badges %}
+    <span class="de-badge{{ ' is-obtenu' if b.obtenu }}">
+      <span class="de-badge-emoji" aria-hidden="true">{{ b.emoji if b.obtenu else '🔒' }}</span>
+      <span>{{ b.nom }}<small>{{ b.condition }}</small></span>
+      {% if b.obtenu %}<span class="de-badge-emoji" aria-label="obtenu">✓</span>{% endif %}
+    </span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="de-grille de-grille--2">
+  <div class="de-bloc">
+    <div class="de-bloc-titre"><span aria-hidden="true">🎯</span> Prochain objectif</div>
+    {% set ns = namespace(obj=None) %}
+    {% for niveau in etat.niveaux %}
+      {% if ns.obj is none and niveau.ouvert and niveau.prochaine %}
+        {% set ns.obj = niveau.prochaine %}
+      {% endif %}
+    {% endfor %}
+    {% if ns.obj %}
+    <p class="de-texte-de" style="margin:0 0 .2rem">{{ ns.obj.lecon.titre }}</p>
+    <p class="de-texte-fr" style="margin:0 0 .7rem">{{ ns.obj.lecon.objectif }}</p>
+    <a class="de-btn de-btn--or" href="{{ url_for('allemagne.lecon', cle=ns.obj.lecon.cle) }}">
+      {{ icon('play', 15) }} Continuer
+    </a>
+    {% else %}
+    <p class="de-texte-fr" style="margin:0">Toutes les leçons ouvertes sont terminées.
+      Rejoue-les pour battre ton meilleur score, ou révise les phrases en favori.</p>
+    <a class="de-btn" href="{{ url_for('allemagne.phrases') }}">Mes phrases</a>
+    {% endif %}
+  </div>
+
+  <div class="de-bloc">
+    <div class="de-bloc-titre"><span aria-hidden="true">📚</span> Scores enregistrés</div>
+    {% if etat.terminees %}
+    <div class="de-jauge">
+      {% for niveau in etat.niveaux %}
+        {% for item in niveau.lecons if item.faite %}
+        <div class="de-jauge-ligne">
+          <span class="de-jauge-nom" style="font-size:.78rem">{{ item.lecon.titre }}</span>
+          <span class="de-puce">{{ item.score }} %</span>
+        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="de-texte-fr" style="margin:0">Aucune leçon terminée pour l'instant : les scores
+      apparaîtront ici dès la première leçon enregistrée.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

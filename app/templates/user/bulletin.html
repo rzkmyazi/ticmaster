@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar, progress %}
+
+{% block title %}Mon bulletin{% endblock %}
+{% block page_title %}Mon bulletin{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">
+  {%- if b.note is not none %}Moyenne générale {{ '%.2f'|format(b.moyenne_generale) }}/20
+    · {{ b.mention[0] }}{% if b.rang %} · rang {{ b.rang }} sur {{ b.effectif }}{% endif %}
+  {%- else %}Aucune note enregistrée pour le moment{% endif -%}
+</p>
+{% endblock %}
+
+{% block content %}
+<div class="page-actions no-print">
+  <a class="btn btn-ghost" href="{{ url_for('learning.results') }}">{{ icon('chart', 16) }} Mes résultats</a>
+  <a class="btn btn-ghost" href="{{ url_for('user.my_progress') }}">{{ icon('activity', 16) }} Ma progression</a>
+  <button class="btn btn-primary" type="button" data-print>{{ icon('download', 16) }} Imprimer / PDF</button>
+</div>
+
+<article class="card bulletin-sheet" id="bulletin">
+
+  {# ---------- En-tête officiel ---------- #}
+  <header class="bulletin-head">
+    <div class="bulletin-id">
+      {{ avatar(b.user, 'lg') }}
+      <div>
+        <div class="bulletin-school">
+          <strong>TIC MASTER</strong> <a class="brand-by" href="{{ url_for('public.about') }}">Aupairworld MADA</a>
+        </div>
+        <h2 class="bulletin-title">Bulletin de notes</h2>
+        <p class="bulletin-sub">
+          Année scolaire {{ school_year }} · {{ b.user.class_label or 'Classe non renseignée' }}
+        </p>
+      </div>
+    </div>
+    <div class="bulletin-seal">
+      {% if b.note is not none %}
+      <div class="ring ring--{{ 'good' if b.note >= 14 else ('mid' if b.note >= 10 else 'low') }}"
+           style="--p:{{ (b.note * 5)|round(1) }}">
+        <span class="ring-text">{{ '%.2f'|format(b.moyenne_generale) }}<small>/20</small></span>
+      </div>
+      {% else %}
+      <div class="ring ring--low" style="--p:0"><span class="ring-text">—<small>/20</small></span></div>
+      {% endif %}
+    </div>
+  </header>
+
+  {# ---------- Identité ---------- #}
+  <section class="bulletin-identity">
+    <div><span>Élève</span><strong>{{ b.user.display_name }}</strong></div>
+    <div><span>Identifiant</span><strong class="mono">{{ b.user.username }}</strong></div>
+    <div><span>Classe</span><strong>{{ b.user.class_label or '—' }}</strong></div>
+    <div><span>N° de classe</span><strong>{{ b.user.class_number or '—' }}</strong></div>
+    <div><span>Niveau</span><strong>{{ b.user.study_level or '—' }}</strong></div>
+    <div><span>Matières évaluées</span><strong>{{ b.matieres_evaluees }} / {{ b.matieres_total }}</strong></div>
+  </section>
+
+  {# ---------- Bilan général ---------- #}
+  <section class="bulletin-summary">
+    <div class="sum-item">
+      <span class="sum-label">Moyenne générale</span>
+      <span class="sum-value">{{ '%.2f'|format(b.moyenne_generale) if b.moyenne_generale is not none else '—' }}<small>/20</small></span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">Mention</span>
+      <span class="badge badge--mention-{{ b.mention[1] }}">{{ b.mention[0] }}</span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">Rang</span>
+      <span class="sum-value">
+        {% if b.rang %}{{ b.rang }}<small> / {{ b.effectif }}</small>{% else %}—{% endif %}
+      </span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">Copies remises</span>
+      <span class="sum-value">{{ b.copies }}</span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">Leçons terminées</span>
+      <span class="sum-value">{{ b.lecons_faites }}<small> / {{ b.lecons_total }}</small></span>
+    </div>
+    <div class="sum-item">
+      <span class="sum-label">Épreuves réussies</span>
+      <span class="sum-value">{{ b.exercices_reussis }}</span>
+    </div>
+  </section>
+
+  {# ---------- Notes par matière ---------- #}
+  <section class="bulletin-block">
+    <h3 class="bulletin-h3">{{ icon('layers', 16) }} Résultats par matière</h3>
+    {% if b.lignes %}
+    <div class="table-wrap">
+      <table class="data data--cards bulletin-table">
+        <thead>
+          <tr>
+            <th>Matière</th>
+            <th class="num">Exercices</th>
+            <th class="num">Examens</th>
+            <th class="num">Réussis</th>
+            <th class="num">Moyenne</th>
+            <th>Mention</th>
+            <th>Appréciation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ligne in b.lignes %}
+          <tr>
+            <td data-label="Matière">
+              <span class="cell-name">
+                {% if ligne.subject %}{{ matiere_icone(ligne.subject, 15) }}{% endif %} {{ ligne.nom }}
+              </span>
+            </td>
+            <td class="num" data-label="Exercices">{{ ligne.exercices }}</td>
+            <td class="num" data-label="Examens">{{ ligne.examens }}</td>
+            <td class="num" data-label="Réussis">{{ ligne.reussis }}</td>
+            <td class="num" data-label="Moyenne">
+              {% if ligne.note is not none %}
+              <span class="note note--{{ 'good' if ligne.note >= 14 else ('mid' if ligne.note >= 10 else 'low') }}">{{ ligne.note }}</span><small>/20</small>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+            <td data-label="Mention">
+              <span class="badge badge--mention-{{ ligne.mention[1] }}">{{ ligne.mention[0] }}</span>
+            </td>
+            <td data-label="Appréciation" class="cell-appreciation">{{ ligne.appreciation }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th>Moyenne générale</th>
+            <td colspan="3" class="num text-muted">{{ b.copies }} copie{{ accord(b.copies) }} au total</td>
+            <td class="num">
+              <strong>{{ '%.2f'|format(b.moyenne_generale) if b.moyenne_generale is not none else '—' }}</strong>
+            </td>
+            <td><span class="badge badge--mention-{{ b.mention[1] }}">{{ b.mention[0] }}</span></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">Aucune évaluation enregistrée : passez un exercice pour voir votre première note.</p>
+    {% endif %}
+  </section>
+
+  {# ---------- Trimestres ---------- #}
+  {% if b.trimestres %}
+  <section class="bulletin-block">
+    <h3 class="bulletin-h3">{{ icon('calendar', 16) }} Moyennes par trimestre (examens)</h3>
+    <table class="data data--cards bulletin-table">
+      <thead><tr><th>Trimestre</th><th class="num">Examens</th><th class="num">Moyenne</th><th class="num">Note /20</th></tr></thead>
+      <tbody>
+        {% for t in b.trimestres %}
+        <tr>
+          <td data-label="Trimestre"><span class="cell-name">{{ t.term }}</span></td>
+          <td class="num" data-label="Examens">{{ t.count }}</td>
+          <td class="num" data-label="Moyenne">{{ t.average }} %</td>
+          <td class="num" data-label="Note">
+            <span class="note note--{{ 'good' if t.note >= 14 else ('mid' if t.note >= 10 else 'low') }}">{{ t.note }}</span><small>/20</small>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {# ---------- Progression par cours ---------- #}
+  {% if b.modules %}
+  <section class="bulletin-block">
+    <h3 class="bulletin-h3">{{ icon('book', 16) }} Cours suivis et progression</h3>
+    <table class="data data--cards bulletin-table">
+      <thead><tr><th>Cours</th><th class="num">Leçons</th><th>Progression</th><th class="num">Épreuves</th><th class="num">Moyenne</th></tr></thead>
+      <tbody>
+        {% for item in b.modules %}
+        <tr>
+          <td data-label="Cours"><span class="cell-name">{{ item.module.title }}</span></td>
+          <td class="num" data-label="Leçons">{{ item.lessons_done }} / {{ item.lessons_total }}</td>
+          <td data-label="Progression">{{ progress(item.progress) }}</td>
+          <td class="num" data-label="Épreuves">{{ item.attempts }}</td>
+          <td class="num" data-label="Moyenne">
+            {% if item.note is not none %}
+            <span class="note note--{{ 'good' if item.note >= 14 else ('mid' if item.note >= 10 else 'low') }}">{{ item.note }}</span><small>/20</small>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {# ---------- Appréciation et signatures ---------- #}
+  <section class="bulletin-block bulletin-appreciation">
+    <h3 class="bulletin-h3">{{ icon('message', 16) }} Appréciation générale</h3>
+    <p>{{ b.appreciation }}</p>
+    <div class="bulletin-signs">
+      <div><span>Le professeur</span></div>
+      <div><span>La direction</span></div>
+      <div><span>Les parents</span></div>
+    </div>
+  </section>
+
+  <footer class="bulletin-foot">
+    <span>Édité le {{ today }}</span>
+    <span>TIC MASTER — <a class="brand-by" href="{{ url_for('public.about') }}">Aupairworld MADA</a></span>
+  </footer>
+</article>
+
+<p class="text-xs text-muted mt-2 no-print">
+  {{ icon('info', 13) }} Ce bulletin ne contient que vos propres résultats. Aucune note n'est
+  inventée : une matière sans copie remise apparaît avec « — ».
+</p>
+{% endblock %}

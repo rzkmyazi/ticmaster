@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Étudiants Deutsch{% endblock %}
+{% block page_title %}Étudiants — Deutsch 🇩🇪{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ stats.total }} compte{{ accord(stats.total) }} · niveau, autorisations et progression</p>{% endblock %}
+
+{% block content %}
+<style>
+  /* Vue « cartes » sur téléphone : la même information, sans tableau coupé. */
+  .deu-admin-cards { display: none; }
+  @media (max-width: 780px) {
+    .deu-admin-table { display: none; }
+    .deu-admin-cards { display: grid; gap: .75rem; }
+  }
+  .deu-card {
+    border: 1px solid var(--line, rgba(148,178,230,.14)); border-radius: var(--radius, 16px);
+    padding: .85rem .95rem; background: var(--surface, #fff); min-width: 0;
+  }
+  .deu-card-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+  .deu-card-row { display: flex; flex-wrap: wrap; gap: .4rem .9rem; margin-top: .35rem; font-size: .85rem; color: var(--text-2, #667085); }
+  .deu-card-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .6rem; }
+
+  /* Menu « Gérer » : les actions du §6 de la spécification, groupées pour ne
+     pas déborder du tableau. Purement visuel — chaque lien mène à une action
+     réellement appliquée par le serveur. */
+  .deu-more { position: relative; }
+  .deu-more > summary { list-style: none; cursor: pointer; }
+  .deu-more > summary::-webkit-details-marker { display: none; }
+  .deu-more-menu {
+    position: absolute; z-index: 30; right: 0; top: calc(100% + .3rem); min-width: 15rem;
+    display: grid; gap: .15rem; padding: .4rem; border-radius: 12px;
+    background: var(--surface, #fff); border: 1px solid var(--line, rgba(148,178,230,.22));
+    box-shadow: 0 18px 40px rgba(15,23,42,.16);
+  }
+  .deu-more-menu a {
+    display: flex; align-items: center; gap: .45rem; padding: .45rem .55rem;
+    border-radius: 8px; font-size: .88rem; text-decoration: none; color: inherit;
+  }
+  .deu-more-menu a:hover, .deu-more-menu a:focus-visible { background: var(--surface-2, rgba(148,178,230,.12)); }
+  @media (max-width: 780px) {
+    .deu-more-menu { position: static; box-shadow: none; min-width: 0; }
+  }
+</style>
+{# Build 1.040.0 — PANNEAU SUPER ADMIN « 🇩🇪 Gestion des étudiants — Deutsch ».
+   Chaque chiffre et chaque ligne vient de la base : aucun exemple fictif. #}
+<div class="alert alert-info mb-2">
+  {{ icon('shield') }}
+  <div>
+    <strong>Vous seul attribuez les rôles et les accès allemands.</strong>
+    <span style="display:block">
+      Un étudiant Deutsch ne voit que son niveau (A1, A2, B1 ou B2). Les accès
+      supplémentaires — un niveau entier ou un chapitre précis — se donnent
+      ci-dessous, sont datés, signés de votre nom et révocables à tout moment.
+      Le serveur vérifie chaque demande : masquer un bouton ne suffit jamais.
+    </span>
+  </div>
+</div>
+
+<div class="stats-grid mb-2">
+  <div class="stat">
+    <span class="stat-label">Étudiants Deutsch</span>
+    <div class="stat-value">{{ stats.total }}</div>
+    <div class="stat-foot">{{ stats.actifs }} actif{{ accord(stats.actifs) }} · {{ stats.suspendus }} suspendu{{ accord(stats.suspendus) }}</div>
+    {{ icon('users', 'stat-icon') }}
+  </div>
+  <div class="stat stat--green">
+    <span class="stat-label">Progression moyenne</span>
+    <div class="stat-value">{{ stats.moyenne }}<small>%</small></div>
+    <div class="stat-foot">sur les leçons autorisées</div>
+    {{ icon('chart', 'stat-icon') }}
+  </div>
+  {% for niveau in niveaux %}
+  <div class="stat">
+    <span class="stat-label">Niveau {{ niveau }}</span>
+    <div class="stat-value">{{ stats.par_niveau[niveau] }}</div>
+    <div class="stat-foot">{{ labels[niveau].split('—')[-1]|trim }}</div>
+    {{ icon('award', 'stat-icon') }}
+  </div>
+  {% endfor %}
+  <div class="stat">
+    <span class="stat-label">Autorisations actives</span>
+    <div class="stat-value">{{ stats.permissions }}</div>
+    <div class="stat-foot">accès exceptionnels en cours</div>
+    {{ icon('key', 'stat-icon') }}
+  </div>
+</div>
+
+<section class="card mb-2">
+  <div class="card-head" style="flex-wrap:wrap;gap:.5rem">
+    <h2 class="card-title">{{ icon('search') }} Rechercher</h2>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('deutsch_admin.nouveau') }}">
+      {{ icon('plus') }} Créer un compte étudiant
+    </a>
+  </div>
+  <form method="get" class="row" style="gap:.5rem;flex-wrap:wrap">
+    <div class="quick-search" style="flex:1;min-width:190px">
+      {{ icon('search') }}
+      <label class="sr-only" for="q">Rechercher un étudiant</label>
+      <input id="q" type="search" name="q" value="{{ recherche }}" placeholder="Nom, identifiant, e-mail…">
+    </div>
+    <select name="niveau" aria-label="Niveau">
+      <option value="">Tous les niveaux</option>
+      {% for niveau in niveaux %}
+      <option value="{{ niveau }}" {{ 'selected' if niveau_choisi == niveau }}>{{ labels[niveau] }}</option>
+      {% endfor %}
+    </select>
+    <select name="statut" aria-label="Statut">
+      <option value="">Tous les statuts</option>
+      {% for statut in statuts %}
+      <option value="{{ statut }}" {{ 'selected' if statut_choisi == statut }}>{{ statut_labels[statut] }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">{{ icon('filter', 15) }} Filtrer</button>
+    {% if recherche or niveau_choisi or statut_choisi %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('deutsch_admin.index') }}">Réinitialiser</a>
+    {% endif %}
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('users') }} Comptes affichés</h2>
+    <span class="badge badge-neutral">{{ total_affiche }} / {{ stats.total }}</span>
+  </div>
+
+  {% if lignes %}
+  <div class="table-wrap deu-admin-table">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Étudiant</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">Rôle / niveau</th>
+          <th scope="col">Progression</th>
+          <th scope="col">Statut</th>
+          <th scope="col">Créé le</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ligne in lignes %}
+        <tr>
+          <td>
+            <strong>{{ ligne.user.full_name or ligne.user.username }}</strong>
+            <div class="text-muted text-sm">{{ '@' ~ ligne.user.username }}</div>
+          </td>
+          <td class="text-sm">{{ ligne.user.email or '—' }}</td>
+          <td>
+            <span class="badge badge-info">{{ labels[ligne.principal] }}</span>
+            {% for niveau in ligne.niveaux if niveau != ligne.principal %}
+            <span class="badge badge-neutral" title="Autorisation accordée par la Super Admin">+ {{ niveau }}</span>
+            {% endfor %}
+            {% if ligne.permissions %}
+            <div class="text-muted text-sm">
+              {{ ligne.permissions|length }} autorisation{{ accord(ligne.permissions|length) }} exceptionnelle{{ accord(ligne.permissions|length) }}
+            </div>
+            {% endif %}
+          </td>
+          <td style="min-width:120px">
+            <div class="text-sm">{{ ligne.progression.faites }}/{{ ligne.progression.total }} leçons</div>
+            <div style="height:7px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:.25rem">
+              <div style="height:100%;width:{{ ligne.progression.part }}%;background:var(--accent)"></div>
+            </div>
+            <div class="text-muted text-sm">{{ ligne.progression.part }} % · {{ ligne.progression.xp }} XP</div>
+          </td>
+          <td>
+            <span class="badge badge-{{ 'success' if ligne.user.status == 'active' else ('warning' if ligne.user.status == 'suspended' else 'neutral') }}">
+              {{ statut_labels[ligne.user.status] if ligne.user.status in statut_labels else ligne.user.status }}
+            </span>
+          </td>
+          <td class="text-sm">{{ fmt_date(ligne.user.created_at) }}</td>
+          <td>
+            <div class="row" style="gap:.3rem;flex-wrap:wrap;align-items:center">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}">
+                {{ icon('eye', 14) }} Voir le profil
+              </a>
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}#identite">
+                {{ icon('edit', 14) }} Modifier
+              </a>
+              <details class="deu-more">
+                <summary class="btn btn-ghost btn-sm">{{ icon('sliders', 14) }} Gérer</summary>
+                <div class="deu-more-menu">
+                  <a href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}#niveau">
+                    {{ icon('award', 14) }} Changer le niveau
+                  </a>
+                  <a href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}#permissions">
+                    {{ icon('key', 14) }} Gérer les permissions
+                    {% if ligne.permissions %}<span class="badge badge-neutral">{{ ligne.permissions|length }}</span>{% endif %}
+                  </a>
+                  <a href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}#supprimer">
+                    {{ icon('trash', 14) }} Supprimer le compte
+                  </a>
+                </div>
+              </details>
+              <form method="post" action="{{ url_for('deutsch_admin.changer_statut', user_id=ligne.user.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="statut" value="{{ 'suspended' if ligne.user.status == 'active' else 'active' }}">
+                <button class="btn btn-{{ 'warning' if ligne.user.status == 'active' else 'primary' }} btn-sm" type="submit">
+                  {{ icon('ban' if ligne.user.status == 'active' else 'check', 14) }}
+                  {{ 'Suspendre' if ligne.user.status == 'active' else 'Réactiver' }}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="deu-admin-cards">
+    {% for ligne in lignes %}
+    <article class="deu-card">
+      <div class="deu-card-head">
+        <div style="min-width:0">
+          <strong>{{ ligne.user.full_name or ligne.user.username }}</strong>
+          <div class="text-muted text-sm">{{ '@' ~ ligne.user.username }}{% if ligne.user.email %} · {{ ligne.user.email }}{% endif %}</div>
+        </div>
+        <span class="badge badge-{{ 'success' if ligne.user.status == 'active' else ('warning' if ligne.user.status == 'suspended' else 'neutral') }}">
+          {{ statut_labels[ligne.user.status] if ligne.user.status in statut_labels else ligne.user.status }}
+        </span>
+      </div>
+      <div class="deu-card-row">
+        <span class="badge badge-info">{{ labels[ligne.principal] }}</span>
+        {% for niveau in ligne.niveaux if niveau != ligne.principal %}
+        <span class="badge badge-neutral">+ {{ niveau }}</span>
+        {% endfor %}
+      </div>
+      <div class="deu-card-row">
+        <span>{{ ligne.progression.faites }}/{{ ligne.progression.total }} leçons</span>
+        <span>{{ ligne.progression.part }} %</span>
+        <span>{{ ligne.progression.xp }} XP</span>
+      </div>
+      <div class="deu-card-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}">
+          {{ icon('eye', 14) }} Profil
+        </a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}#identite">
+          {{ icon('edit', 14) }} Modifier
+        </a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}#niveau">
+          {{ icon('award', 14) }} Niveau
+        </a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}#permissions">
+          {{ icon('key', 14) }} Permissions
+        </a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('deutsch_admin.detail', user_id=ligne.user.id) }}#supprimer">
+          {{ icon('trash', 14) }} Supprimer
+        </a>
+        <form method="post" action="{{ url_for('deutsch_admin.changer_statut', user_id=ligne.user.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="statut" value="{{ 'suspended' if ligne.user.status == 'active' else 'active' }}">
+          <button class="btn btn-{{ 'warning' if ligne.user.status == 'active' else 'primary' }} btn-sm" type="submit">
+            {{ 'Suspendre' if ligne.user.status == 'active' else 'Réactiver' }}
+          </button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <p class="text-muted">
+    Aucun compte ne correspond à cette recherche.
+    {% if stats.total == 0 %}
+    <a href="{{ url_for('deutsch_admin.nouveau') }}">Créer le premier compte étudiant Deutsch</a>.
+    {% endif %}
+  </p>
+  {% endif %}
+</section>
+{% endblock %}

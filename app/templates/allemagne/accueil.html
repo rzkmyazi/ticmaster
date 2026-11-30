@@ -1,0 +1,180 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block title %}Aller en Allemagne 🇩🇪{% endblock %}
+{% block page_title %}Aller en Allemagne 🇩🇪{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Ton projet Au Pair, la langue et la préparation du départ.</p>{% endblock %}
+
+{% block de_onglets %}
+<nav class="de-onglets" aria-label="Fil d'ariane">
+  <a class="de-onglet is-active" href="{{ url_for('allemagne.accueil') }}" aria-current="page"><span aria-hidden="true">🧭</span> Découvrir</a>
+  <a class="de-onglet" href="{{ url_for('allemagne.dashboard') }}"><span aria-hidden="true">🏠</span> Mon espace d'apprentissage</a>
+  <a class="de-onglet" href="{{ url_for('allemagne.aupair') }}"><span aria-hidden="true">❤️</span> Parcours Au Pair</a>
+  <a class="de-onglet" href="{{ url_for('allemagne.demarches_page') }}"><span aria-hidden="true">🛂</span> Visa &amp; démarches</a>
+</nav>
+{% endblock %}
+
+{% block de_contenu %}
+
+{# Build 1.042.4 — le cap enregistré, visible dès l'accueil. #}
+{% if cap_bandeau %}
+<section class="de-bloc de-cap-bandeau">
+  <div class="de-cap-bandeau-tete">
+    <span aria-hidden="true">🧭</span>
+    <div>
+      <p class="de-kicker" style="margin:0">Mon cap départ</p>
+      <p style="margin:.1rem 0 0;font-size:.9rem">
+        <strong>{{ cap_bandeau.semaines }} semaines</strong> avant le
+        {{ cap_bandeau.depart.strftime('%d/%m/%Y') }} ·
+        allemand à <strong>{{ cap_bandeau.part }} %</strong>
+        {% if cap_bandeau.retards %}
+          · <span style="color:#b3261e">{{ cap_bandeau.retards|length }} étape{{ 's' if cap_bandeau.retards|length > 1 }} à rattraper</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+  <a class="de-btn de-btn--or" href="{{ url_for('allemagne.demarches_page') }}#cap">
+    Ouvrir mon cap →
+  </a>
+</section>
+{% endif %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre">Dein Weg nach <span class="de-or">Deutschland</span> 🇩🇪</h2>
+  <p class="de-hero-desc">Ton aventure en Allemagne commence ici ! Apprends la langue, découvre le programme
+    Au Pair et prépare ton départ étape par étape.</p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--or de-btn--lg" href="{{ url_for('allemagne.dashboard') }}">
+      {{ icon('plane', 18) }} Commencer
+    </a>
+    <a class="de-btn de-btn--lg" href="{{ url_for('allemagne.aupair') }}">
+      {{ icon('heart', 18) }} Voir le parcours Au Pair
+    </a>
+    <a class="de-btn de-btn--lg" href="{{ url_for('allemagne.demarches_page') }}">
+      {{ icon('check', 18) }} Visa &amp; démarches
+    </a>
+  </div>
+  <div class="de-chips">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">📚</span>
+      <strong>{{ etat.total }}</strong> leçons</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🗂️</span>
+      <strong>{{ niveaux|length }}</strong> parcours</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">🔊</span>
+      prononciation allemande</span>
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">💾</span>
+      progression enregistrée</span>
+  </div>
+</section>
+
+{# ---------------------------- Possibilités ---------------------------- #}
+<section>
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Ce que tu trouveras ici</h2>
+  </div>
+  <div class="de-grille">
+    <article class="de-possibilite">
+      <span class="de-possibilite-ic" aria-hidden="true">🗣️</span>
+      <h3>Apprendre l'allemand</h3>
+      <p>Des leçons A1, A2 et B1 : explications en français, exemples en allemand, audio et exercices corrigés.</p>
+    </article>
+    <article class="de-possibilite">
+      <span class="de-possibilite-ic" aria-hidden="true">❤️</span>
+      <h3>Découvrir le programme Au Pair</h3>
+      <p>Le quotidien dans une famille d'accueil, les enfants, les consignes des parents et les attentes réelles.</p>
+    </article>
+    <article class="de-possibilite">
+      <span class="de-possibilite-ic" aria-hidden="true">🎯</span>
+      <h3>Préparer ton entretien</h3>
+      <p>Les questions qui reviennent, les réponses à construire et des simulations pour arriver prêt le jour J.</p>
+    </article>
+    <article class="de-possibilite">
+      <span class="de-possibilite-ic" aria-hidden="true">✈️</span>
+      <h3>Préparer ton départ</h3>
+      <p>Visa, dossier, délais et budget : les démarches réelles, datées et sourcées.
+        <a href="{{ url_for('allemagne.demarches_page') }}">Visa &amp; démarches →</a></p>
+    </article>
+  </div>
+</section>
+
+{# ------------------------- Carte principale Au Pair ------------------- #}
+<section class="de-aupair">
+  <div class="de-carte-surtitre" style="color:var(--de-rouge)">
+    <span class="de-carte-puce" aria-hidden="true"></span> Possibilité principale
+  </div>
+  <h2 style="margin:.1rem 0 .5rem;font-size:clamp(1.15rem,2.4vw,1.45rem)">❤️ Devenir Au Pair en Allemagne</h2>
+  <p class="de-hero-desc">
+    Le programme Au Pair te permet de vivre dans une famille d'accueil en Allemagne, de participer
+    à la vie de la maison et de t'occuper des enfants, tout en suivant des cours d'allemand et en
+    découvrant la culture du pays. C'est une vraie immersion : tu progresses en langue, tu gagnes
+    en autonomie et tu prépares sérieusement ton avenir en Allemagne.
+  </p>
+
+  <ul class="de-aupair-liste">
+    <li>Découvrir le programme Au Pair et son fonctionnement</li>
+    <li>Connaître les conditions pour partir</li>
+    <li>Comprendre les missions au quotidien</li>
+    <li>Mesurer les avantages et les responsabilités</li>
+    <li>Préparer ton entretien avec la famille</li>
+    <li>Apprendre à te présenter en allemand</li>
+  </ul>
+
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--or de-btn--lg" href="{{ url_for('allemagne.dashboard') }}">
+      Commencer {{ icon('arrow-right', 17) }}
+    </a>
+    <a class="de-btn de-btn--lg" href="{{ url_for('allemagne.mes_cours') }}">Voir les cours d'allemand</a>
+  </div>
+  {% if etat.faites %}
+  <p class="de-chips" style="margin-top:.9rem">
+    <span class="de-chip"><span class="de-chip-ic" aria-hidden="true">✅</span>
+      Tu as déjà terminé <strong>{{ etat.faites }}</strong> {{ pluriel(etat.faites, 'leçon') }} · <strong>{{ etat.part_globale }} %</strong> du parcours</span>
+  </p>
+  {% endif %}
+</section>
+
+{# ------------------- La réalité du départ, chiffrée ------------------- #}
+<section id="realite">
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">La réalité du départ, en chiffres</h2>
+    <a class="text-sm" href="{{ url_for('allemagne.demarches_page') }}">Visa &amp; démarches →</a>
+  </div>
+  <div class="de-grille">
+    {% for c in chiffres %}
+    <article class="de-bloc" style="min-width:0">
+      <p class="de-compteur-valeur">{{ c.valeur }}</p>
+      <p class="de-compteur-libelle">{{ c.libelle }}</p>
+      <p class="de-texte-fr" style="margin:.15rem 0 0;font-size:.78rem">{{ c.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="de-bloc" style="margin-top:.9rem;border-color:rgba(243,196,69,.55)">
+    <div class="de-bloc-titre"><span aria-hidden="true">🛂</span> Le dossier de visa, sans zone d'ombre</div>
+    <p class="de-texte-fr" style="margin:0 0 .8rem">
+      {{ nb_pieces }} pièces à réunir, un entretien en allemand, et un rendez-vous qui se réserve sur liste
+      d'attente. Tout est détaillé, source et date à l'appui — chiffres relus le {{ maj_affichee }}.
+    </p>
+    <div class="de-hero-actions">
+      <a class="de-btn de-btn--or" href="{{ url_for('allemagne.demarches_page') }}#dossier">Voir les {{ nb_pieces }} pièces</a>
+      <a class="de-btn" href="{{ url_for('allemagne.demarches_page') }}#calendrier">Calculer mon calendrier</a>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------ Le parcours --------------------------- #}
+<section>
+  <div class="row-between mb-2">
+    <h2 class="card-title" style="font-size:1rem">Le parcours, étape par étape</h2>
+  </div>
+  <div class="de-grille">
+    <div class="de-bloc"><p class="de-texte-fr" style="margin:0 0 .3rem"><strong>1 · Découvrir</strong></p>
+      <p class="de-texte-fr" style="margin:0">Comprendre le programme et ce qu'il demande vraiment.</p></div>
+    <div class="de-bloc"><p class="de-texte-fr" style="margin:0 0 .3rem"><strong>2 · Apprendre</strong></p>
+      <p class="de-texte-fr" style="margin:0">Les leçons A1 → B1, à ton rythme, avec audio.</p></div>
+    <div class="de-bloc"><p class="de-texte-fr" style="margin:0 0 .3rem"><strong>3 · Pratiquer</strong></p>
+      <p class="de-texte-fr" style="margin:0">Vocabulaire, phrases, écoute et exercices corrigés.</p></div>
+    <div class="de-bloc"><p class="de-texte-fr" style="margin:0 0 .3rem"><strong>4 · Progresser</strong></p>
+      <p class="de-texte-fr" style="margin:0">XP, badges, série de jours et progression sauvegardée.</p></div>
+  </div>
+</section>
+
+{% endblock %}

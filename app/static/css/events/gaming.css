@@ -1,0 +1,58 @@
+/* ==========================================================================
+   🎮 GAMING MODE — effets (TIC MASTER · GLOBAL THEME EVENTS)
+   RGB, néons, impulsions : l'interface d'un jeu, sans surcharger le téléphone.
+   ========================================================================== */
+
+/* Grille de pixels qui pulse, comme un écran de borne d'arcade. */
+html[data-event="gaming"] .evt-layer::before {
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(34, 255, 156, .16) 1px, transparent 1.4px),
+    radial-gradient(rgba(255, 47, 185, .12) 1px, transparent 1.4px);
+  background-size: 46px 46px, 46px 46px;
+  background-position: 0 0, 23px 23px;
+  mask-image: radial-gradient(circle at 50% 35%, #000, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 35%, #000, transparent 80%);
+  animation: evt-arcade 12s ease-in-out infinite;
+}
+@keyframes evt-arcade {
+  0%, 100% { opacity: .5; }
+  50% { opacity: 1; }
+}
+
+/* Bandeau RGB qui défile sous la barre du haut. */
+html[data-event="gaming"] .topbar::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, #22ff9c, #ff2fb9, #8b5cf6, #22d3ee, #22ff9c);
+  background-size: 300% 100%;
+  animation: evt-rgb 6s linear infinite;
+  box-shadow: 0 0 12px rgba(34, 255, 156, .55);
+  pointer-events: none;
+}
+@keyframes evt-rgb {
+  from { background-position: 0 0; }
+  to { background-position: 300% 0; }
+}
+
+/* Halo qui respire sur l'élément de menu actif. */
+html[data-event="gaming"] .nav-link.is-active::before {
+  animation: evt-halo 2.6s ease-in-out infinite;
+}
+@keyframes evt-halo {
+  0%, 100% { box-shadow: 0 0 8px var(--glow); opacity: .8; }
+  50% { box-shadow: 0 0 20px var(--glow); opacity: 1; }
+}
+
+html[data-event="gaming"] .btn-primary {
+  box-shadow: 0 0 0 1px rgba(34, 255, 156, .35), 0 12px 30px -16px var(--glow);
+}
+html[data-event="gaming"] .btn-primary:hover {
+  box-shadow: 0 0 0 2px rgba(255, 47, 185, .45), 0 16px 36px -14px var(--glow);
+}
+html[data-event="gaming"] .card:hover {
+  border-color: rgba(34, 255, 156, .42);
+  box-shadow: var(--shadow), 0 0 24px -12px var(--glow);
+}

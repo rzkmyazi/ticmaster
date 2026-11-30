@@ -1,0 +1,144 @@
+/* ==========================================================================
+   TIC MASTER — bannière d'accueil (V3.6 build 1.005.7) · Aupairworld MADA
+   Grande image sous la barre de navigation, style institutionnel.
+   Aucune marge latérale : la bannière occupe toute la largeur, mais ne
+   provoque jamais de défilement horizontal (overflow: clip + images bornées).
+   ========================================================================== */
+
+.hero-banner {
+  position: relative;
+  width: 100%;
+  height: var(--hero-h, 440px);
+  min-height: 220px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface-solid, #0b1220);
+  /* l'image est absolument positionnée : la bannière garde la hauteur choisie */
+}
+
+.hero-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-fx, 50%) var(--hero-fy, 50%);
+  transform: scale(var(--hero-zoom, 1));
+  transform-origin: var(--hero-fx, 50%) var(--hero-fy, 50%);
+  display: block;
+  /* évite le saut de mise en page : le cadre a déjà sa hauteur définitive */
+  will-change: transform;
+}
+
+/* Superposition : le texte reste lisible sur n'importe quelle photo. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-banner--none .hero-scrim { display: none; }
+.hero-banner--soft .hero-scrim {
+  background: linear-gradient(180deg, rgba(4, 8, 18, .10) 0%, rgba(4, 8, 18, .38) 100%);
+}
+.hero-banner--dark .hero-scrim {
+  background: rgba(4, 8, 18, .56);
+}
+.hero-banner--gradient .hero-scrim {
+  background:
+    linear-gradient(90deg, rgba(4, 8, 18, .82) 0%, rgba(4, 8, 18, .45) 46%, rgba(4, 8, 18, .12) 100%),
+    linear-gradient(0deg, rgba(4, 8, 18, .55) 0%, rgba(4, 8, 18, 0) 42%);
+}
+
+/* Texte */
+.hero-text {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(1.4rem, 4vw, 3rem) clamp(1.1rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .7rem;
+  color: var(--hero-text, #fff);
+}
+.hero-text--left   { align-items: flex-start; text-align: left; }
+.hero-text--center { align-items: center; text-align: center; }
+.hero-text--right  { align-items: flex-end; text-align: right; }
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4.6vw, 3rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -.015em;
+  color: inherit;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, .45);
+}
+.hero-soustitre {
+  margin: 0;
+  font-size: clamp(.95rem, 2.1vw, 1.18rem);
+  line-height: 1.5;
+  max-width: 62ch;
+  color: inherit;
+  opacity: .94;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, .5);
+}
+.hero-cta {
+  margin-top: .55rem;
+  text-shadow: none;
+}
+
+/* Bandeau d'aperçu (visible du seul fondateur) */
+.hero-apercu {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: .5rem clamp(1rem, 3vw, 2rem);
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .8rem;
+  font-weight: 600;
+  color: #06121f;
+  background: repeating-linear-gradient(135deg, #fbbf24 0 12px, #f59e0b 12px 24px);
+}
+.hero-apercu svg { flex: none; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 720px) {
+  .hero-banner {
+    height: var(--hero-h-mobile, 320px);
+    min-height: 200px;
+  }
+  .hero-img {
+    object-position: var(--hero-fx-m, 50%) var(--hero-fy-m, 50%);
+    transform: scale(var(--hero-zoom-m, 1));
+    transform-origin: var(--hero-fx-m, 50%) var(--hero-fy-m, 50%);
+  }
+  .hero-text {
+    padding: 1.1rem 1rem;
+    justify-content: flex-end;
+    padding-bottom: 1.4rem;
+  }
+  .hero-banner--gradient .hero-scrim {
+    background:
+      linear-gradient(0deg, rgba(4, 8, 18, .88) 0%, rgba(4, 8, 18, .45) 46%, rgba(4, 8, 18, .08) 100%);
+  }
+  .hero-text--right, .hero-text--center, .hero-text--left {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* ---------- Accessibilité : animations réduites ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-img { will-change: auto; }
+}

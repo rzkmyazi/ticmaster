@@ -1,0 +1,430 @@
+/* ==========================================================================
+   TIC MASTER — tableau de bord CRÉATIF (build 1.008.0)
+   Reproduction de la maquette fournie : crème, mandarine, traits épais,
+   cartes pastel, mascotte dessinée.
+
+   Ce fichier ne s'applique QUE dans `.creatif` : il ne touche ni au thème
+   sombre, ni aux univers visuels, ni à aucune page existante.
+   ========================================================================== */
+
+.creatif {
+  --cr-fond: #fdf8ec;
+  --cr-carte: #fffdf7;
+  --cr-encre: #2f2a26;
+  --cr-encre-doux: #6b6156;
+  --cr-trait: 2px solid var(--cr-encre);
+  --cr-mandarine: #f97316;
+  --cr-mandarine-clair: #fdba74;
+  --cr-peche: #ffe3c2;
+  --cr-creme: #fdf0d5;
+  --cr-bleu: #dbeafe;
+  --cr-jaune: #fef3c7;
+  --cr-rose: #fde2e4;
+  --cr-vert: #dcfce7;
+  --cr-rayon: 20px;
+  --cr-ombre: 0 6px 0 rgba(47, 42, 38, .08);
+
+  background: var(--cr-fond);
+  color: var(--cr-encre);
+  font-family: "Baloo 2", "Nunito", "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* Le parent `body.app-shell` impose des marges : on les neutralise ici. */
+body.app-shell:has(.creatif) { background: #fdf8ec; }
+
+.creatif *,
+.creatif *::before,
+.creatif *::after { box-sizing: border-box; }
+
+/* ---------- Structure ---------- */
+.cr-grille {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: var(--cr-fond);
+  border: var(--cr-trait);
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: var(--cr-ombre);
+}
+
+/* ---------- Colonne de navigation ---------- */
+.cr-nav {
+  padding: 22px 18px;
+  border-right: 2px dashed #d8cdbd;
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--cr-carte);
+}
+.cr-logo {
+  font-family: "Pacifico", "Brush Script MT", cursive;
+  font-size: 1.6rem; text-align: center; margin: 0 0 18px;
+  color: var(--cr-encre);
+}
+.cr-profil { text-align: center; margin-bottom: 18px; }
+.cr-avatar {
+  width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 8px;
+  display: grid; place-items: center;
+  background: var(--cr-peche); border: var(--cr-trait);
+  font-weight: 800; font-size: 1.1rem; color: var(--cr-encre);
+  overflow: hidden;
+}
+.cr-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.cr-profil-nom { font-weight: 800; font-size: 1rem; display: block; }
+.cr-profil-role { font-size: .78rem; color: var(--cr-encre-doux); }
+.cr-section {
+  font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+  color: #9c9083; font-weight: 800; margin: 14px 0 6px 8px;
+}
+.cr-lien {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px; min-height: 44px;
+  color: var(--cr-encre-doux); text-decoration: none; font-weight: 700; font-size: .9rem;
+  border: 2px solid transparent;
+}
+.cr-lien .ic { width: 20px; height: 20px; flex: 0 0 auto; }
+.cr-lien:hover { background: #f6eeda; color: var(--cr-encre); }
+.cr-lien.is-actif {
+  background: var(--cr-peche); border-color: var(--cr-encre);
+  color: var(--cr-encre);
+}
+.cr-nav-pied { margin-top: auto; padding-top: 14px; }
+
+/* ---------- Colonne centrale ---------- */
+.cr-centre { padding: 22px 22px 26px; min-width: 0; }
+.cr-entete { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.cr-titre { font-size: 1.45rem; font-weight: 800; margin: 0; }
+.cr-entete-actions { margin-left: auto; display: flex; gap: 8px; }
+.cr-rond {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--cr-carte); border: var(--cr-trait); color: var(--cr-encre);
+  cursor: pointer; text-decoration: none;
+}
+.cr-rond .ic { width: 20px; height: 20px; }
+.cr-rond:hover { background: var(--cr-creme); }
+
+/* ---------- Bandeau de bienvenue ---------- */
+.cr-accueil { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.cr-bonjour { font-size: 1.85rem; font-weight: 800; margin: 0; line-height: 1.15; }
+.cr-accueil-mascotte { width: 56px; height: 56px; flex: 0 0 auto; }
+.cr-bulle {
+  position: relative; background: var(--cr-creme);
+  border: var(--cr-trait); border-radius: 16px;
+  padding: 8px 14px; font-size: .84rem; font-weight: 700; line-height: 1.35;
+  max-width: 260px;
+}
+.cr-bulle::before {
+  content: ""; position: absolute; left: -9px; top: 16px;
+  width: 14px; height: 14px; background: var(--cr-creme);
+  border-left: var(--cr-trait); border-bottom: var(--cr-trait);
+  transform: rotate(45deg);
+}
+
+/* ---------- Quatre cartes de statistiques ---------- */
+.cr-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px; margin-bottom: 14px;
+}
+.cr-stat {
+  position: relative; border: var(--cr-trait); border-radius: 18px;
+  padding: 12px 12px 10px; min-height: 108px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  text-decoration: none; color: var(--cr-encre);
+}
+.cr-stat:nth-child(1) { background: var(--cr-creme); }
+.cr-stat:nth-child(2) { background: var(--cr-bleu); }
+.cr-stat:nth-child(3) { background: var(--cr-jaune); }
+.cr-stat:nth-child(4) { background: var(--cr-rose); }
+.cr-stat:hover { transform: translateY(-2px); }
+.cr-stat strong { font-size: 1.16rem; font-weight: 800; display: block; line-height: 1.15; }
+.cr-stat span { font-size: .76rem; color: var(--cr-encre-doux); font-weight: 700; }
+.cr-stat-illu {
+  position: absolute; right: -6px; bottom: -6px; width: 72px; height: 72px;
+  opacity: .95; pointer-events: none;
+}
+
+/* ---------- Cartes ---------- */
+.cr-carte {
+  background: var(--cr-carte); border: var(--cr-trait); border-radius: var(--cr-rayon);
+  padding: 14px 16px; margin-bottom: 14px; min-width: 0;
+}
+.cr-carte-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cr-carte-titre { font-size: 1rem; font-weight: 800; margin: 0; }
+.cr-carte-sous { font-size: .78rem; color: var(--cr-encre-doux); margin: 2px 0 0; }
+
+/* ---------- Progression du cours ---------- */
+.cr-cours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+.cr-cours-visuel {
+  border: var(--cr-trait); border-radius: 16px; overflow: hidden;
+  background: var(--cr-peche); display: flex; flex-direction: column;
+}
+.cr-cours-image {
+  position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center;
+  background: linear-gradient(140deg, #ffe3c2, #fdd9a8);
+}
+.cr-cours-image .cr-play {
+  width: 54px; height: 54px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--cr-mandarine); color: #fff; border: var(--cr-trait);
+}
+.cr-cours-image .cr-play .ic { width: 26px; height: 26px; }
+.cr-cours-titre { font-weight: 800; font-size: .95rem; padding: 10px 12px 4px; overflow-wrap: anywhere; }
+.cr-cours-pied { font-size: .76rem; color: var(--cr-encre-doux); padding: 0 12px 10px; font-weight: 700; }
+
+.cr-barre-ligne { margin-bottom: 12px; }
+.cr-barre-label { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; font-weight: 700; margin-bottom: 5px; }
+.cr-barre {
+  height: 12px; border-radius: 999px; background: #f1e7d5;
+  border: 2px solid var(--cr-encre); overflow: hidden;
+}
+.cr-barre > i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #fb923c, #f97316);
+}
+.cr-gain { font-size: .72rem; color: var(--cr-encre-doux); margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+.cr-gain .ic { width: 14px; height: 14px; }
+
+/* ---------- Boutons ---------- */
+.cr-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 10px 20px; border-radius: 999px;
+  background: var(--cr-mandarine); color: #fff; border: var(--cr-trait);
+  font-weight: 800; font-size: .88rem; text-decoration: none; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(47, 42, 38, .28);
+}
+.cr-btn:hover { background: #ea6a0a; }
+.cr-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(47, 42, 38, .28); }
+.cr-btn--doux { background: var(--cr-creme); color: var(--cr-encre); box-shadow: 0 4px 0 rgba(47, 42, 38, .12); }
+.cr-btn--doux:hover { background: #f8e6c6; }
+
+/* ---------- Défi du jour ---------- */
+.cr-defi { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px; align-items: center; }
+.cr-defi-titre { font-size: 1.02rem; font-weight: 800; margin: 0 0 4px; }
+.cr-defi-texte { font-size: .8rem; color: var(--cr-encre-doux); margin: 0 0 10px; }
+.cr-defi-illu { position: relative; display: grid; place-items: center; }
+.cr-defi-illu .cr-mascotte { width: 74px; height: 74px; position: absolute; left: -6px; bottom: -6px; }
+.cr-defi-illu .cr-puzzle { width: 78px; height: 78px; }
+
+/* ---------- Efficacité ---------- */
+.cr-eff { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 14px; align-items: center; }
+.cr-donut { position: relative; width: 108px; height: 108px; }
+.cr-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.cr-donut-piste { fill: none; stroke: #f1e7d5; stroke-width: 12; }
+.cr-donut-valeur { fill: none; stroke: #f97316; stroke-width: 12; stroke-linecap: round; }
+.cr-donut-texte {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-weight: 800; font-size: 1.25rem;
+}
+.cr-liste-puces { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.cr-liste-puces li { display: flex; align-items: center; gap: 7px; font-size: .78rem; color: var(--cr-encre-doux); font-weight: 700; }
+.cr-puce { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--cr-encre); flex: 0 0 auto; }
+
+/* ---------- Colonne de droite ---------- */
+.cr-droite {
+  border-left: 2px dashed #d8cdbd; padding: 22px 18px 26px;
+  background: var(--cr-carte); min-width: 0; position: relative;
+}
+.cr-droite-entete { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+
+/* Calendrier */
+.cr-cal { position: relative; }
+.cr-cal-titre { font-weight: 800; font-size: .95rem; margin: 0 0 8px; display: flex; align-items: center; gap: 7px; }
+.cr-cal-titre .ic { width: 18px; height: 18px; }
+.cr-cal-mois {
+  position: absolute; top: -4px; right: 0; background: var(--cr-jaune);
+  border: var(--cr-trait); border-radius: 999px; padding: 3px 12px;
+  font-size: .74rem; font-weight: 800; text-transform: capitalize;
+}
+.cr-cal-jours, .cr-cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.cr-cal-jours span {
+  text-align: center; font-size: .66rem; font-weight: 800;
+  color: #a89a89; padding: 3px 0;
+}
+.cr-cal-case {
+  aspect-ratio: 1; display: grid; place-items: center;
+  border-radius: 50%; font-size: .72rem; font-weight: 800; color: var(--cr-encre-doux);
+  min-width: 0;
+}
+.cr-cal-case--fait { background: var(--cr-mandarine-clair); border: 2px solid var(--cr-encre); color: var(--cr-encre); }
+.cr-cal-case--aujourdhui { background: #fff; border: 2px dashed var(--cr-mandarine); color: var(--cr-mandarine); }
+.cr-cal-case--futur { color: #cdc2b3; }
+.cr-cal-legende { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: .7rem; font-weight: 700; color: var(--cr-encre-doux); }
+.cr-cal-legende span { display: flex; align-items: center; gap: 4px; }
+.cr-cal-legende i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* Classement */
+.cr-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: end; margin: 6px 0 12px; }
+.cr-podium-item { text-align: center; }
+.cr-podium-avatar {
+  width: 42px; height: 42px; border-radius: 50%; margin: 0 auto 4px;
+  display: grid; place-items: center; font-weight: 800; font-size: .74rem;
+  border: var(--cr-trait); overflow: hidden;
+}
+.cr-podium-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.cr-podium-nom { font-size: .68rem; font-weight: 700; color: var(--cr-encre-doux); display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-podium-bloc {
+  margin-top: 6px; border: var(--cr-trait); border-radius: 12px 12px 6px 6px;
+  padding: 6px 4px; font-weight: 800;
+}
+.cr-podium-item--1 .cr-podium-bloc { background: #f97316; color: #fff; padding-top: 14px; }
+.cr-podium-item--2 .cr-podium-bloc { background: #fdba74; }
+.cr-podium-item--3 .cr-podium-bloc { background: #fcd34d; }
+.cr-podium-xp { display: block; font-size: .62rem; font-weight: 700; opacity: .9; }
+
+.cr-rang-ligne {
+  display: flex; align-items: center; gap: 8px; padding: 6px 4px;
+  border-top: 1px dashed #e3d9c9; font-size: .74rem; font-weight: 700;
+}
+.cr-rang-ligne:first-of-type { border-top: 0; }
+.cr-rang-num { width: 20px; text-align: center; font-weight: 800; color: var(--cr-encre-doux); }
+.cr-rang-avatar {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--cr-encre); font-size: .6rem; font-weight: 800; flex: 0 0 auto;
+}
+.cr-rang-nom { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-rang-xp { font-weight: 800; }
+.cr-rang-ligne--moi { background: #fff3d6; border-radius: 10px; border: 2px solid var(--cr-encre); }
+
+/* Mascotte en coin */
+.cr-mascotte-coin {
+  position: absolute; right: 10px; top: 54px; width: 62px; height: 62px;
+  opacity: .9; pointer-events: none;
+}
+
+/* ---------- Ajustements de largeur ---------- */
+@media (max-width: 1180px) {
+  .cr-grille { grid-template-columns: 200px minmax(0, 1fr); }
+  .cr-droite { grid-column: 1 / -1; border-left: 0; border-top: 2px dashed #d8cdbd; }
+}
+@media (max-width: 900px) {
+  .cr-grille { grid-template-columns: 1fr; border-radius: 18px; }
+  .cr-nav { display: none; }
+  .cr-droite { border-top: 2px dashed #d8cdbd; }
+  .cr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-cours { grid-template-columns: 1fr; }
+  .cr-bonjour { font-size: 1.5rem; }
+}
+@media (max-width: 480px) {
+  .cr-centre { padding: 14px 12px 18px; }
+  .cr-droite { padding: 16px 12px 20px; }
+  .cr-defi { grid-template-columns: 1fr; }
+  .cr-defi-illu { display: none; }
+  .cr-eff { grid-template-columns: 92px minmax(0, 1fr); }
+  .cr-donut, .cr-donut-texte { width: 92px; height: 92px; }
+  .cr-bulle { max-width: 100%; }
+}
+
+/* Impression : la maquette reste lisible en noir sur blanc. */
+@media print {
+  .creatif { background: #fff; }
+  .cr-grille { border: 0; box-shadow: none; }
+}
+
+/* ==========================================================================
+   CORRECTIFS 1.008.0 — polices embarquées, calendrier compact, mobile
+   ========================================================================== */
+
+/* ---------- Polices servies par la plateforme (aucune requête externe) ----
+   Les fichiers sont dans app/static/fonts/ : la page reste identique même
+   hors ligne, ce qui compte pour l'usage mobile en connexion faible. */
+@font-face {
+  font-family: "Baloo 2";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("../fonts/baloo2-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Pacifico";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/pacifico-latin.woff2") format("woff2");
+}
+
+/* ---------- Calendrier : cases rondes compactes, alignées sous les jours -- */
+.cr-cal-jours { justify-items: center; }
+.cr-cal-grille { justify-items: center; row-gap: 4px; }
+.cr-cal-case { width: 100%; max-width: 34px; font-size: .68rem; }
+.cr-cal-case--fait { background: var(--cr-mandarine-clair); }
+.cr-cal-mois { top: -6px; }
+
+/* ---------- Mascotte du classement : dans le flux, plus en surimpression -- */
+.cr-mascotte-coin {
+  position: static; float: right; width: 40px; height: 40px; margin: -4px 0 0 6px;
+  opacity: .95;
+}
+
+/* ---------- Illustration de la carte « Progression du cours » ----------- */
+.cr-cours-image .cr-etude {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  padding: 6px 4px 0;
+}
+.cr-cours-image .cr-play { position: relative; z-index: 2; }
+.cr-cours-image::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 253, 247, .82) 0 26%, transparent 30%);
+  pointer-events: none;
+}
+
+/* ---------- Deux cartes côte à côte (défi + efficacité) ------------------ */
+.cr-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+
+/* ---------- Tablette / téléphone ---------------------------------------- */
+@media (max-width: 900px) {
+  .cr-duo { grid-template-columns: minmax(0, 1fr); }
+
+  /* Navigation horizontale : plus de barre latérale escamotée sans recours. */
+  .cr-grille { grid-template-columns: minmax(0, 1fr); }
+  .cr-nav {
+    display: flex; flex-direction: row; align-items: center; gap: 4px;
+    overflow-x: auto; padding: 8px 10px;
+    border-right: 0; border-bottom: 2px dashed #d8cdbd;
+    position: sticky; top: 0; z-index: 6;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cr-nav::-webkit-scrollbar { height: 0; }
+  .cr-logo, .cr-section, .cr-nav-pied, .cr-profil-role, .cr-profil-nom { display: none; }
+  .cr-profil { margin: 0 6px 0 0; }
+  .cr-avatar { width: 36px; height: 36px; margin: 0; font-size: .74rem; }
+  .cr-lien {
+    white-space: nowrap; padding: 8px 10px; min-height: 40px; font-size: .8rem;
+    flex: 0 0 auto;
+  }
+  .cr-lien .ic { width: 16px; height: 16px; }
+  .cr-droite { border-left: 0; border-top: 2px dashed #d8cdbd; }
+}
+
+@media (max-width: 480px) {
+  .cr-titre { font-size: 1.15rem; }
+  .cr-rond { width: 40px; height: 40px; }
+  .cr-bonjour { font-size: 1.35rem; }
+  .cr-stat { min-height: 96px; padding: 10px; }
+  .cr-stat strong { font-size: 1.02rem; }
+  .cr-stat-illu { width: 58px; height: 58px; }
+  .cr-cal-case { max-width: 30px; font-size: .64rem; }
+}
+
+/* Cartes de statistiques : le libellé ne passe plus sous l'illustration. */
+.cr-stat > div { position: relative; z-index: 2; max-width: calc(100% - 40px); }
+.cr-stat-illu { width: 64px; height: 64px; right: -8px; bottom: -8px; opacity: .98; }
+.cr-stat span { display: block; line-height: 1.15; }
+.cr-liste-puces li { align-items: flex-start; }
+.cr-liste-puces li .cr-puce { margin-top: 4px; }
+
+/* ==========================================================================
+   BUILD 1.027.0 — la barre horizontale du tableau de bord créatif, sur téléphone
+   La navigation latérale devient une bande défilante sous 900 px ; sur les
+   écrans étroits l'avatar occupait la place d'un lien entier. On le resserre
+   pour qu'un lien de plus soit visible sans défiler (aucune destination perdue).
+   ========================================================================== */
+@media (max-width: 640px) {
+  .cr-nav { gap: 2px; padding: 6px 8px; }
+  .cr-profil { margin: 0 2px 0 0; }
+  .cr-avatar { width: 28px; height: 28px; font-size: .66rem; }
+  .cr-lien { padding: 8px 9px; font-size: .78rem; }
+  .cr-lien.is-actif { padding: 8px 9px; }
+}

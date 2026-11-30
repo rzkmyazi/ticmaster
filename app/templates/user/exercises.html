@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+
+{% block title %}Exercices{% endblock %}
+{% block page_title %}{{ subject.name if subject else 'Exercices' }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Entraînement corrigé par matière, sans limite de temps stricte</p>{% endblock %}
+
+{% block content %}
+{% if subjects %}
+<nav class="subject-tabs" aria-label="Matières des exercices">
+  <a class="subject-tab{{ ' is-active' if not matiere }}" href="{{ url_for('learning.exercises') }}">
+    {{ icon('grid', 16) }} Toutes <span class="tab-num">{{ compteurs.values()|sum }}</span>
+  </a>
+  {% for m in subjects %}
+  <a class="subject-tab{{ ' is-active' if matiere == m.slug }}"
+     href="{{ url_for('learning.exercises', matiere=m.slug) }}">
+    {{ matiere_icone(m, 16) }} {{ m.name }}
+    <span class="tab-num">{{ compteurs.get(m.slug, 0) }}</span>
+  </a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">{{ icon('clipboard') }} Exercices disponibles</h2>
+    <span class="text-xs text-muted">{{ exercises|length }} exercice{{ accord(exercises|length) }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data data--cards">
+      <thead>
+        <tr><th>Exercice</th><th>Matière</th><th>Module</th><th>Questions</th><th class="col-opt">Durée</th><th>Où j'en suis</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for exercise in exercises %}
+        <tr>
+          <td data-label="Exercice">
+            <strong>{{ exercise.title }}</strong>
+            <div class="text-xs text-muted">{{ exercise.description|truncate(70) }}</div>
+          </td>
+          <td class="text-sm" data-label="Matière">
+            {% if exercise.module and exercise.module.subject %}
+              <span class="badge badge-accent">{{ exercise.module.subject.name }}</span>
+            {% else %}<span class="text-xs text-muted">—</span>{% endif %}
+          </td>
+          <td class="text-sm" data-label="Module">{{ exercise.module.title if exercise.module else '—' }}</td>
+          <td class="text-sm" data-label="Questions">{{ exercise.questions|length }}</td>
+          <td class="text-sm col-opt" data-label="Durée">{{ exercise.duration_minutes }} min</td>
+          {# Build 1.030.0 — l'élève voit d'un coup d'œil où il en est.
+             La vue calculait déjà la dernière tentative sans jamais l'afficher :
+             une évaluation commencée et quittée paraissait perdue alors que le
+             serveur la garde intacte. #}
+          {% set en_cours = last[exercise.id] if last[exercise.id] and last[exercise.id].status == 'in_progress' else None %}
+          {% set meilleur = best[exercise.id] %}
+          <td data-label="Où j'en suis">
+            {% if en_cours %}
+              <span class="badge badge-info">{{ icon('play', 12) }} En cours</span>
+              <div class="text-xs text-muted">commencé le {{ fmt_dt(en_cours.started_at) }}</div>
+            {% elif meilleur %}
+              <span class="badge {{ 'badge-success' if meilleur.passed else 'badge-warning' }}">{{ meilleur.percentage }}%</span>
+              <div class="text-xs text-muted">{{ 'Réussi' if meilleur.passed else 'À refaire' }}</div>
+            {% else %}
+              <span class="text-xs text-muted">Jamais fait</span>
+            {% endif %}
+          </td>
+          <td class="row-actions">
+            {% if en_cours %}
+              <a class="btn btn-sm btn-primary"
+                 href="{{ url_for('learning.take_exercise', attempt_id=en_cours.id) }}">
+                Reprendre {{ icon('arrow-right') }}
+              </a>
+            {% else %}
+              <a class="btn btn-sm {{ 'btn-outline' if meilleur else 'btn-primary' }}"
+                 href="{{ url_for('learning.exercise_detail', exercise_id=exercise.id) }}">
+                {{ 'Refaire' if meilleur else 'Commencer' }} {{ icon('arrow-right') }}
+              </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">
+          <div class="empty">
+            <div class="empty-icon">{{ icon('clipboard') }}</div>
+            <h3>Aucun exercice publié</h3>
+            <p>Les exercices apparaîtront ici dès leur publication par l'administration.</p>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

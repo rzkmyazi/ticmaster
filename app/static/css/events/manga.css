@@ -1,0 +1,68 @@
+/* ==========================================================================
+   🎌 MANGA MODE — effets (TIC MASTER · GLOBAL THEME EVENTS)
+   Trames de papier, lignes de vitesse, transitions « anime ».
+   ========================================================================== */
+
+/* Trame (halftone) qui respire, comme une planche imprimée. */
+html[data-event="manga"] .evt-layer::before {
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 214, 229, .16) 1.1px, transparent 1.2px);
+  background-size: 9px 9px;
+  mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 82%);
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 82%);
+  animation: evt-trame 9s ease-in-out infinite;
+}
+@keyframes evt-trame {
+  0%, 100% { opacity: .55; transform: translate3d(0, 0, 0); }
+  50% { opacity: .95; transform: translate3d(-4px, -3px, 0); }
+}
+
+/* Lignes de vitesse diagonales qui filent vers la droite. */
+html[data-event="manga"] .evt-layer::after {
+  inset: -10% -30%;
+  background-image: repeating-linear-gradient(
+    100deg,
+    rgba(255, 61, 110, .07) 0 2px,
+    transparent 2px 26px
+  );
+  animation: evt-vitesse 3.4s linear infinite;
+  will-change: transform;
+  opacity: .7;
+}
+@keyframes evt-vitesse {
+  from { transform: translate3d(-6%, 0, 0); }
+  to { transform: translate3d(6%, 0, 0); }
+}
+
+/* Cartes « encrées » : bord net, ombre décalée, léger redressement au survol. */
+html[data-event="manga"] .card {
+  border-width: 1.5px;
+  box-shadow: 4px 4px 0 0 rgba(255, 61, 110, .16), var(--shadow);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+html[data-event="manga"] .card:hover {
+  transform: translate(-2px, -2px) rotate(-.25deg);
+  box-shadow: 6px 6px 0 0 rgba(255, 61, 110, .22), var(--shadow);
+}
+
+/* Boutons : impact « anime » (inclinaison + rebond court). */
+html[data-event="manga"] .btn-primary,
+html[data-event="manga"] .btn {
+  transition: transform .14s cubic-bezier(.3, 1.6, .4, 1), box-shadow .14s var(--ease);
+}
+html[data-event="manga"] .btn-primary:hover { transform: skewX(-6deg) scale(1.03); }
+html[data-event="manga"] .btn-primary:active { transform: skewX(-6deg) scale(.97); }
+
+/* Titres de page : soulignement « trait de pinceau ». */
+html[data-event="manga"] .section-title,
+html[data-event="manga"] .page-title { position: relative; }
+html[data-event="manga"] .section-title::after {
+  content: "";
+  display: block;
+  width: 74px;
+  height: 4px;
+  margin-top: .35rem;
+  border-radius: 4px;
+  background: var(--grad);
+  transform: skewX(-18deg);
+}
