@@ -1,0 +1,86 @@
+# ============================================================================
+# Northflank — TIC MASTER (Aupairworld MADA)
+#
+# Pourquoi Northflank plutôt que Render :
+#   1. le compute du bac à sable Northflank NE S'ENDORT PAS (Render endort au
+#      bout de 15 minutes sans visiteur, et le premier visiteur attend jusqu'à
+#      une minute) ;
+#   2. un volume persistant est inclus : la base et les fichiers envoyés
+#      survivent aux redéploiements ;
+#   3. pas de carte bancaire.
+#
+# Réserve du fournisseur, à connaître : l'offre gratuite est présentée comme
+# « exploratoire / hobby » et « should not be used for production
+# applications ». Elle convient pour remettre le site en ligne tout de suite,
+# en attendant Oracle Always Free (voir installer_oracle.sh).
+#
+# IMPORTANT — la base : sur une plateforme conteneurisée, le disque de l'image
+# est jetable. demarrer.sh place donc le fichier SQLite dans le volume /data,
+# et non dans le code. Un rédéploiement ne touche pas au volume.
+# ============================================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticmaster
+spec:
+  type: web
+  # Le port sur lequel gunicorn écoute. Northflank injecte PORT ; demarrer.sh
+  # le lit et gunicorn s'y conforme.
+  ports:
+    - port: 8000
+      protocol: HTTP
+      public: true
+  deployment:
+    instances: 1
+    type: sequential
+  build:
+    # Le code vient du dépôt GitHub : plus aucune dépendance à un autre serveur.
+    source:
+      type: git
+      url: https://github.com/rzkmyazi/ticmaster
+      branch: main
+    dockerfile: Dockerfile
+  # Le volume : /data/instance/ticmaster.db et /data/uploads vivent ici.
+  volumes:
+    - name: donnees
+      mountPath: /data
+      size: 5Gi
+  healthCheck:
+    http:
+      path: /sante
+      port: 8000
+    initialDelaySeconds: 25
+    periodSeconds: 30
+  env:
+    - key: FLASK_ENV
+      value: production
+    - key: PYTHONUNBUFFERED
+      value: "1"
+    - key: COOKIE_SECURE
+      value: "1"
+    - key: AUTH_SESSION_HOURS
+      value: "8"
+    - key: LOGIN_MAX_ATTEMPTS
+      value: "8"
+    - key: LOGIN_LOCK_MINUTES
+      value: "15"
+    - key: LOGIN_IP_MAX_ATTEMPTS
+      value: "40"
+    - key: LOGIN_IP_WINDOW_MINUTES
+      value: "10"
+    - key: PRESENCE_ONLINE_SECONDS
+      value: "120"
+    - key: MAX_CONTENT_MB
+      value: "30"
+    - key: SITE_NAME
+      value: TIC MASTER
+    - key: SUPER_ADMIN_USERNAME
+      value: Myazirzk
+    # SECRET_KEY ne s'écrit JAMAIS ici : il se règle dans l'interface, en
+    # secret. Un secret dans un dépôt est un secret perdu. DATABASE_URL est
+    # construit automatiquement par demarrer.sh à partir du volume.
+    - key: SECRET_KEY
+      secret: true
+    - key: SUPER_ADMIN_PASSWORD
+      secret: true
