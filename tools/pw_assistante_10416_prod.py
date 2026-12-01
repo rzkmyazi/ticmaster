@@ -3,7 +3,7 @@
 
 Même contrôle que l'atelier, mais les comptes sont les vrais :
     • PythonAnywhere : `apprenant` / `Apprenant2026!`
-    • Render         : `eleve`compte de test (identifiants retirés)`***`
+    • Render         : identifiants retirés du dépôt (compte de test)
 Un compte différent par site — ne pas les confondre.
 
 Ce que l'on vérifie à l'écran, pas dans le code :
