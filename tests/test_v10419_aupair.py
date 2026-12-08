@@ -66,6 +66,11 @@ PAGES_ALLEMAGNE = [
     "/allemagne/b1/exercices",
     "/allemagne/b1/competences",
     "/allemagne/b1/progression",
+    # Build 1.044.0 — EXAMENS BLANCS Goethe B1 et telc B1.
+    "/allemagne/b1/examens",
+    "/allemagne/b1/examen/goethe-b1",
+    "/allemagne/b1/examen/telc-b1",
+    "/allemagne/b1/examens/historique",
 ]
 
 

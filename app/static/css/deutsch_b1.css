@@ -428,3 +428,81 @@
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* ==========================================================================
+   EXAMENS BLANCS — Goethe B1 et telc B1 (build 1.044.0)
+   Chaque examen garde sa couleur : Goethe bleu-vert, telc rouge profond.
+   Les deux barèmes sont visuellement distincts pour qu'on ne les confonde pas.
+   ========================================================================== */
+.de-examen-carte {
+  position: relative;
+  background: var(--de-carte, #fff);
+  border: 1px solid var(--de-bord, #e3e3e8);
+  border-radius: 14px;
+  padding: 1rem 1.1rem 1.1rem;
+  border-top: 4px solid var(--de-or);
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+}
+.de-examen-carte--goethe { border-top-color: #0d7c66; }
+.de-examen-carte--telc { border-top-color: #9b1c31; }
+
+.de-examen-tete { display: flex; justify-content: space-between; gap: .6rem; align-items: flex-start; }
+.de-examen-organisme { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 0; }
+.de-examen-nom { font-size: 1.05rem; margin: .15rem 0 0; line-height: 1.25; }
+.de-examen-badge {
+  font-size: .72rem; font-weight: 700; padding: .18rem .5rem; border-radius: 999px;
+  white-space: nowrap; border: 1px solid currentColor;
+}
+.de-examen-badge.is-ok { color: var(--de-ok); }
+.de-examen-badge.is-ko { color: var(--de-rouge); }
+.de-examen-note {
+  font-size: .82rem; line-height: 1.45; margin: 0;
+  background: rgba(0,0,0,.03); border-radius: 8px; padding: .5rem .6rem;
+}
+.de-examen-actions { margin-top: auto; padding-top: .3rem; }
+
+.de-examen-audio { margin: .6rem 0; }
+.de-audio-meta { font-size: .8rem; margin: 0 0 .3rem; opacity: .8; }
+
+.de-rubriques { display: grid; gap: .2rem; }
+
+.de-saisie {
+  width: 100%; max-width: 26rem; padding: .45rem .6rem;
+  border: 1px solid var(--de-bord, #d5d5de); border-radius: 8px;
+  font-size: .92rem; background: var(--de-fond, #fff); color: inherit;
+}
+.de-saisie:focus-visible { outline: 2px solid var(--de-or); outline-offset: 1px; }
+
+.de-note-form { margin-top: .5rem; }
+.de-note-grille {
+  display: grid; gap: .6rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.de-note-champ { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; font-weight: 600; }
+.de-note-champ small { font-weight: 400; opacity: .72; font-size: .75rem; }
+.de-note-champ input {
+  padding: .42rem .55rem; border: 1px solid var(--de-bord, #d5d5de);
+  border-radius: 8px; font-size: .92rem; background: var(--de-fond, #fff); color: inherit;
+}
+.de-note-champ input:focus-visible { outline: 2px solid var(--de-or); outline-offset: 1px; }
+
+.de-redaction {
+  width: 100%; margin-top: .5rem; padding: .6rem .7rem; line-height: 1.5;
+  border: 1px dashed var(--de-bord, #cfcfda); border-radius: 10px;
+  font-family: inherit; font-size: .92rem; resize: vertical;
+  background: var(--de-fond, #fdfdfd); color: inherit;
+}
+.de-redaction:focus-visible { outline: 2px solid var(--de-or); outline-offset: 1px; }
+
+.de-attente-msg {
+  font-size: .85rem; line-height: 1.45; margin: .5rem 0 0;
+  border-left: 3px solid var(--de-attente); padding: .35rem .6rem;
+  background: rgba(214,158,46,.10); border-radius: 0 8px 8px 0;
+}
+
+@media (max-width: 900px) {
+  .de-examen-carte { padding: .85rem .9rem 1rem; }
+  .de-note-grille { grid-template-columns: 1fr; }
+}

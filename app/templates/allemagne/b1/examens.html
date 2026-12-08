@@ -1,0 +1,118 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- EXAMENS BLANCS — Goethe et telc présentés côte à côte, jamais confondus.
+    Les deux barèmes sont différents et le disent clairement (Partie 10). -#}
+
+{% block title %}Examens blancs B1 · Deutsch{% endblock %}
+{% block page_title %}Examens blancs B1{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Goethe-Zertifikat B1 et telc Deutsch B1 — deux barèmes, deux logiques</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre" style="font-size:clamp(1.1rem,2.4vw,1.5rem)">
+    Deux examens, <span class="de-or">deux règles</span>
+  </h2>
+  <p class="de-hero-desc">
+    Le Goethe et le telc ne se préparent pas de la même façon, parce qu'ils ne
+    se corrigent pas de la même façon. Le premier exige <strong>quatre modules
+    réussis séparément</strong> ; le second sépare seulement l'écrit de l'oral.
+    Une erreur de stratégie ici coûte un examen.
+  </p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.accueil') }}">{{ icon('arrow-left', 15) }} Le programme</a>
+    <a class="de-btn de-btn--sm de-btn--fantome" href="{{ url_for('b1.examens_historique') }}">{{ icon('history', 15) }} Mon historique</a>
+  </div>
+</section>
+
+{# --------------------- Comparaison des règles ------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">⚖️</span> Ce qui change d'un examen à l'autre</div>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Point</th><th>Goethe B1</th><th>telc B1</th></tr></thead>
+      <tbody>
+        <tr><td>Total</td><td>400 points (4 × 100)</td><td>300 points</td></tr>
+        <tr><td>Structure</td><td>4 modules indépendants</td><td>2 parties : écrit 225, oral 75</td></tr>
+        <tr><td>Seuil</td><td>60/100 <strong>par module</strong></td><td>135/225 à l'écrit <strong>et</strong> 45/75 à l'oral</td></tr>
+        <tr><td>Compensation</td><td><strong>Aucune</strong></td><td>Possible <em>à l'intérieur</em> de l'écrit</td></tr>
+        <tr><td>Épreuve de grammaire isolée</td><td>Non</td><td>Oui — Sprachbausteine (30 pts)</td></tr>
+        <tr><td>Écrit</td><td>3 textes : 40 + 40 + 20</td><td>1 courriel, 4 points directeurs, 45 pts</td></tr>
+        <tr><td>Oral</td><td>28 + 40 + 16 + 16 (prononciation)</td><td>15 + 30 + 30</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ------------------------- Les deux cartes ---------------------- #}
+<div class="de-grille de-grille--2" style="margin-top:1rem">
+  {% for c in cartes %}
+  <article class="de-examen-carte de-examen-carte--{{ 'goethe' if 'goethe' in c.cle else 'telc' }}">
+    <div class="de-examen-tete">
+      <div>
+        <p class="de-examen-organisme">{{ c.organisme }}</p>
+        <h3 class="de-examen-nom">{{ c.nom_de }}</h3>
+      </div>
+      {% if c.dernier %}
+      <span class="de-examen-badge {{ 'is-ok' if c.dernier.reussi else 'is-ko' }}">
+        {{ 'réussi' if c.dernier.reussi else 'à refaire' }}
+      </span>
+      {% endif %}
+    </div>
+
+    <p class="de-texte-fr">{{ c.resume_fr|de_gras }}</p>
+
+    <div class="de-tab-enveloppe">
+      <table class="de-tab">
+        <thead><tr><th>Module</th><th>Durée</th><th>Points</th></tr></thead>
+        <tbody>
+          {% for m in c.bareme.modules %}
+          <tr>
+            <td class="de-mot-de">{{ m.nom }}</td>
+            <td>{{ m.duree }} min</td>
+            <td>{{ m.points }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="de-examen-note">{{ (c.bareme.note if c.bareme.note else c.bareme.regle_fr)|de_gras }}</p>
+
+    {% if c.dernier %}
+    <p class="de-texte-fr" style="margin:.4rem 0">
+      Dernière passation : <strong>{{ c.dernier.note }}</strong>
+      le {{ c.dernier.fait_le.strftime('%d/%m/%Y') }}
+      · {{ c.nb_tentatives }} tentative{{ 's' if c.nb_tentatives > 1 }}.
+    </p>
+    {% else %}
+    <p class="de-texte-fr" style="margin:.4rem 0">Aucune passation pour l'instant.</p>
+    {% endif %}
+
+    <div class="de-examen-actions">
+      <a class="de-btn de-btn--or de-btn--sm" href="{{ url_for('b1.examen_page', cle=c.cle) }}">
+        {{ icon('play', 15) }} Passer l'examen blanc
+      </a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">⚠️</span> Ce que cette plateforme corrige — et ce qu'elle ne corrige pas</div>
+  <ul class="de-puces">
+    <li><strong>Corrigé automatiquement</strong> : Lesen et Hören, question par
+      question, avec explication. Ce sont des réponses fermées : la correction
+      est fiable et immédiate.</li>
+    <li><strong>Non corrigé automatiquement</strong> : Schreiben et Sprechen.
+      Noter une rédaction ou une prise de parole demande un jugement humain
+      que nous ne simulons pas. La grille officielle est affichée, et un
+      modèle corrigé est proposé — à vous, ou à votre professeur, de remplir
+      la grille.</li>
+    <li><strong>La note finale</strong> n'est enregistrée que lorsque vous
+      saisissez les points de Schreiben et Sprechen. Aucun chiffre n'est
+      inventé pour compléter un total.</li>
+  </ul>
+</section>
+
+{% endblock %}

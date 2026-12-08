@@ -1,0 +1,566 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- UNE PASSATION D'EXAMEN BLANC — Lesen et Hören corrigés ici, avec audio
+    réel ; Schreiben et Sprechen présentés avec leur grille officielle.
+
+    Les questions ont trois formes, imposées par les examens eux-mêmes :
+      · vrai/faux          → `bonne` est un booléen
+      · QCM à choix        → `bonne` est un indice, `choix` est présent
+      · lettre / mot       → `bonne` est une chaîne (« b », « Bescheid »)
+    Le gabarit se fie à la structure, jamais à la valeur (piège du '1'/'0'). -#}
+
+{% block title %}{{ examen.nom_de }} · Examen blanc{% endblock %}
+{% block page_title %}{{ examen.nom_de }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ examen.organisme }} · {{ nb_questions }} questions corrigées automatiquement</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <div class="de-chips">
+    <span class="de-puce">{{ examen.niveau }}</span>
+    <span class="de-puce">{{ examen.organisme }}</span>
+    {% if tentatives %}<span class="de-puce">{{ tentatives|length }} passation{{ 's' if tentatives|length > 1 }}</span>{% endif %}
+  </div>
+  <h2 class="de-hero-titre" style="font-size:clamp(1.1rem,2.4vw,1.45rem)">
+    {{ examen.nom_fr }}
+  </h2>
+  <p class="de-hero-desc">{{ examen.resume_fr }}</p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.examens') }}">{{ icon('arrow-left', 15) }} Les deux examens</a>
+  </div>
+</section>
+
+{# ----------------------------- Barème --------------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">📊</span> Barème officiel</div>
+  {% if 'goethe' in cle %}
+  <p class="de-texte-fr"><strong>4 modules × 100 points · seuil 60/100 par
+    module · aucune compensation.</strong> {{ examen.bareme.note|de_gras }}</p>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Prédicat</th><th>À partir de</th><th>Signification</th></tr></thead>
+      <tbody>
+        {% for seuil, de, fr in examen.bareme.predicats %}
+        <tr><td class="de-mot-de">{{ de }}</td><td>{{ seuil }} points</td><td>{{ fr }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="de-texte-fr">{{ examen.bareme.regle_fr|de_gras }}</p>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Partie</th><th>Points</th><th>Seuil à atteindre</th></tr></thead>
+      <tbody>
+        <tr><td>Écrit — Lesen, Sprachbausteine, Hören, Schreiben</td>
+            <td>{{ examen.bareme.ecrit_max }}</td>
+            <td>{{ examen.bareme.seuil_ecrit }}</td></tr>
+        <tr><td>Oral — Sprechen</td>
+            <td>{{ examen.bareme.oral_max }}</td>
+            <td>{{ examen.bareme.seuil_oral }}</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>{{ examen.bareme.points_max }}</strong></td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="de-texte-fr" style="margin-top:.5rem"><strong>Notes :</strong>
+    {% for seuil, de, fr in examen.bareme.notes %}{{ seuil }} pts et plus — {{ fr }}{% if not loop.last %} · {% endif %}{% endfor %}
+  </p>
+  {% endif %}
+</section>
+
+{# -------------------- Les parties corrigeables ------------------ #}
+{% for b in blocs %}
+{% set cle_section = b.section %}
+<section class="de-bloc" id="{{ b.cle }}" style="margin-top:1rem">
+  <div class="de-bloc-titre">
+    <span aria-hidden="true">{{ '📖' if b.section == 'lesen' else '🎧' }}</span>
+    {{ b.titre_de|de_gras }}
+    <span class="de-compte">{{ b.nb }} question{{ 's' if b.nb > 1 }}</span>
+  </div>
+
+  {% if b.titre_fr %}<p class="de-texte-fr" style="margin:0 0 .4rem">{{ b.titre_fr|de_gras }}</p>{% endif %}
+  <p class="de-texte-fr">{{ b.consigne|de_gras }}</p>
+
+  {# ---- Audio réel pour les parties Hören ---- #}
+  {% if b.audio %}
+  <div class="de-examen-audio">
+    <p class="de-audio-meta">
+      <strong>🎧 {{ b.ecoutes }} écoute{{ 's' if b.ecoutes > 1 }}</strong>
+      · {{ (b.duree_secondes // 60) }} min {{ '%02d'|format(b.duree_secondes % 60) }}
+    </p>
+    <audio class="de-audio" controls preload="metadata"
+           src="{{ url_for('static', filename=b.audio) }}"></audio>
+    <p class="de-audio-meta"><a href="{{ url_for('static', filename=b.audio) }}">
+      Télécharger l'enregistrement</a></p>
+  </div>
+  {% endif %}
+
+  {# ---- Texte support ---- #}
+  {% if b.texte %}
+  <article class="de-lecture">
+    {% for p in b.texte %}<p class="de-lecture-p">{{ p|de_gras }}</p>{% endfor %}
+  </article>
+  {% endif %}
+
+  {# ---- Rubriques (telc Lesen Teil 1) : liste a) … e) ---- #}
+  {% if b.rubriques %}
+  <ul class="de-puces de-rubriques">
+    {% for r in b.rubriques %}<li>{{ r|de_gras }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {# ---- Annonces (telc Lesen Teil 3) : a) … l) ---- #}
+  {% if b.annonces %}
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>N°</th><th>Annonce</th></tr></thead>
+      <tbody>
+        {% for a in b.annonces %}
+        <tr><td class="de-mot-de">{{ a.cle }}</td><td>{{ a.texte|de_gras }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <form class="de-examen-form" data-bloc="{{ b.cle }}">
+    {% for q in b.questions %}
+    {% set i = loop.index0 %}
+    {#- Trois formes possibles, décidées par la structure et non par la valeur. -#}
+    {% if q.bonne is sameas true or q.bonne is sameas false %}
+      {% set genre = 'vf' %}
+    {% elif q.choix %}
+      {% set genre = 'qcm' %}
+    {% else %}
+      {% set genre = 'saisie' %}
+    {% endif %}
+    <fieldset class="de-question" data-q="{{ b.cle }}#{{ i }}" data-kind="{{ genre }}">
+      <legend class="de-question-titre">
+        <span class="de-question-num">{{ loop.index }}</span> {{ q.q|de_gras }}
+      </legend>
+      {% if genre == 'vf' %}
+      <div class="de-choix de-choix--vf">
+        <label class="de-choix-item"><input type="radio" name="{{ b.cle }}-{{ i }}" value="1"><span>Richtig</span></label>
+        <label class="de-choix-item"><input type="radio" name="{{ b.cle }}-{{ i }}" value="0"><span>Falsch</span></label>
+      </div>
+      {% elif genre == 'qcm' %}
+      <div class="de-choix">
+        {% for c in q.choix %}
+        <label class="de-choix-item">
+          <input type="radio" name="{{ b.cle }}-{{ i }}" value="{{ loop.index0 }}"><span>{{ c }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <input class="de-saisie" type="text" name="{{ b.cle }}-{{ i }}"
+             autocomplete="off" spellcheck="false" lang="de"
+             placeholder="Lettre de la rubrique (a, b, c…) ou x si aucune ne convient">
+      {% endif %}
+    </fieldset>
+    {% endfor %}
+    <div class="de-form-pied">
+      <button type="submit" class="de-btn de-btn--or">{{ icon('check', 15) }} Corriger cette partie</button>
+      <span class="de-texte-fr de-partie-statut"></span>
+    </div>
+  </form>
+
+  <div class="de-corrections" hidden></div>
+
+  {% if b.transcription %}
+  <details class="de-details">
+    <summary>Transcription — à n'ouvrir qu'après avoir répondu</summary>
+    <div class="de-transcription">
+      {% for ligne in b.transcription %}
+      <p class="de-replique-de"><strong>{{ ligne[0] }} :</strong> {{ ligne[1]|de_gras }}</p>
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
+</section>
+{% endfor %}
+
+{# -------------------- Schreiben --------------------- #}
+{% if examen.schreiben %}
+<section class="de-bloc" style="margin-top:1rem" id="schreiben">
+  <div class="de-bloc-titre"><span aria-hidden="true">✍️</span> Schreiben — expression écrite
+    <span class="de-compte">{{ examen.schreiben.points or 100 }} points</span></div>
+  <p class="de-texte-fr">{{ examen.schreiben.consigne_fr|de_gras }}</p>
+
+  {% if examen.schreiben.situation_fr %}
+  <p class="de-texte-fr"><strong>Situation :</strong> {{ examen.schreiben.situation_fr|de_gras }}</p>
+  {% endif %}
+
+  {% if examen.schreiben.leitpunkte %}
+  <h3 class="de-cours-titre">Les quatre points à traiter</h3>
+  <ul class="de-puces">{% for p in examen.schreiben.leitpunkte %}<li>{{ p|de_gras }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {# ---- Goethe : trois tâches distinctes ---- #}
+  {% for t in examen.schreiben.taches or [] %}
+  <article class="de-cours-partie">
+    <h3 class="de-cours-titre">{{ t.titre_de|de_gras }} — {{ t.points }} points · {{ t.longueur }}</h3>
+    <p class="de-texte-fr">{{ t.situation_fr|de_gras }}</p>
+    {% if t.commentaire_sur_lequel_react %}
+    <blockquote class="de-citation">{{ t.commentaire_sur_lequel_react|de_gras }}</blockquote>
+    {% endif %}
+
+    <h4 class="de-cours-titre">Points directeurs</h4>
+    <ul class="de-puces">{% for p in t.leitpunkte %}<li>{{ p|de_gras }}</li>{% endfor %}</ul>
+
+    <details class="de-details">
+      <summary>Modèle rédigé et sa traduction</summary>
+      <div class="de-modele">{% for p in t.modele_de %}<p class="de-replique-de">{{ p|de_gras }}</p>{% endfor %}</div>
+      <div class="de-modele">{% for p in t.modele_fr %}<p class="de-replique-fr">{{ p|de_gras }}</p>{% endfor %}</div>
+    </details>
+
+    <h4 class="de-cours-titre">Grille officielle — {{ t.points }} points</h4>
+    <div class="de-tab-enveloppe">
+      <table class="de-tab">
+        <thead><tr><th>Critère</th><th>Points</th><th>Ce qu'on attend</th></tr></thead>
+        <tbody>
+          {% for c in t.criteres %}
+          <tr><td><strong>{{ c.nom }}</strong><br><small>{{ c.fr }}</small></td>
+              <td>{{ c.points }}</td><td>{{ c.attendu|de_gras }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <textarea class="de-redaction" rows="6" lang="de" placeholder="Rédigez votre texte ici…"></textarea>
+  </article>
+  {% endfor %}
+
+  {# ---- telc : une seule tâche, trois critères ---- #}
+  {% if not examen.schreiben.taches %}
+  <details class="de-details">
+    <summary>Modèle rédigé et sa traduction</summary>
+    <div class="de-modele">{% for p in examen.schreiben.modele_de %}<p class="de-replique-de">{{ p|de_gras }}</p>{% endfor %}</div>
+    <div class="de-modele">{% for p in examen.schreiben.modele_fr %}<p class="de-replique-fr">{{ p|de_gras }}</p>{% endfor %}</div>
+  </details>
+
+  <h3 class="de-cours-titre">Grille officielle</h3>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Critère</th><th>Barème</th><th>Ce qu'on attend</th></tr></thead>
+      <tbody>
+        {% for c in examen.schreiben.criteres %}
+        <tr><td><strong>{{ c.nom }}</strong><br><small>{{ c.fr }}</small></td>
+            <td>{{ c.bareme }}</td><td>{{ c.attendu|de_gras }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="de-texte-fr"><strong>Calcul :</strong> {{ examen.schreiben.calcul_fr|de_gras }}</p>
+  <textarea class="de-redaction" rows="8" lang="de" placeholder="Rédigez votre courriel ici…"></textarea>
+  {% endif %}
+</section>
+{% endif %}
+
+{# -------------------- Sprechen --------------------- #}
+{% if examen.sprechen %}
+<section class="de-bloc" style="margin-top:1rem" id="sprechen">
+  <div class="de-bloc-titre"><span aria-hidden="true">🗣️</span> Sprechen — expression orale
+    <span class="de-compte">{{ examen.sprechen.points or 100 }} points</span></div>
+  <p class="de-texte-fr">{{ examen.sprechen.consigne_fr|de_gras }}</p>
+
+  {% if examen.sprechen.criteres %}
+  <h3 class="de-cours-titre">Critères d'évaluation</h3>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Critère</th><th>Ce qui est évalué</th></tr></thead>
+      <tbody>
+        {% for c in examen.sprechen.criteres %}
+        <tr><td><strong>{{ c.nom }}</strong><br><small>{{ c.fr }}</small></td><td>{{ c.detail }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% for t in examen.sprechen.taches or examen.sprechen.parties or [] %}
+  <article class="de-cours-partie">
+    <h3 class="de-cours-titre">{{ t.titre_de|de_gras }} — {{ t.points }} pts · {{ t.duree }}</h3>
+    <p class="de-texte-fr">{{ t.situation_fr|de_gras }}</p>
+
+    {% if t.sujet %}<p class="de-texte-fr"><strong>Sujet :</strong> {{ t.sujet|de_gras }}</p>{% endif %}
+    {% if t.opinion_a %}<blockquote class="de-citation">{{ t.opinion_a|de_gras }}</blockquote>{% endif %}
+    {% if t.opinion_b %}<blockquote class="de-citation">{{ t.opinion_b|de_gras }}</blockquote>{% endif %}
+
+    {% if t.leitpunkte %}
+    <ul class="de-puces">{% for p in t.leitpunkte %}<li>{{ p|de_gras }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if t.diapositives %}
+    <ol class="de-puces">{% for d in t.diapositives %}<li>{{ d|de_gras }}</li>{% endfor %}</ol>
+    {% endif %}
+
+    {% if t.expressions %}
+    <div class="de-tab-enveloppe">
+      <table class="de-tab">
+        <thead><tr><th>Allemand</th><th>Français</th></tr></thead>
+        <tbody>
+          {% for e in t.expressions %}
+          <tr><td class="de-mot-de">{{ e[0]|de_gras }}</td><td>{{ e[1]|de_gras }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if t.modele_de %}
+    <details class="de-details">
+      <summary>Dialogue modèle et sa traduction</summary>
+      <div class="de-modele">{% for p in t.modele_de %}<p class="de-replique-de">{{ p|de_gras }}</p>{% endfor %}</div>
+      <div class="de-modele">{% for p in t.modele_fr %}<p class="de-replique-fr">{{ p|de_gras }}</p>{% endfor %}</div>
+    </details>
+    {% endif %}
+
+    {% if t.criteres %}
+    <ul class="de-puces">{% for c in t.criteres %}<li>{{ c }}</li>{% endfor %}</ul>
+    {% endif %}
+  </article>
+  {% endfor %}
+
+  {% if examen.sprechen.prononciation %}
+  <p class="de-texte-fr">
+    <strong>Prononciation ({{ examen.sprechen.prononciation.points }} pts) :</strong>
+    {{ examen.sprechen.prononciation.attendu_fr|de_gras }}
+  </p>
+  {% endif %}
+  {% if examen.sprechen.bareme_fr %}
+  <p class="de-texte-fr"><strong>Total :</strong> {{ examen.sprechen.bareme_fr|de_gras }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{# -------------------- Saisie des points et note ---------------- #}
+<section class="de-bloc" style="margin-top:1rem" id="notation">
+  <div class="de-bloc-titre"><span aria-hidden="true">🏁</span> Calculer ma note</div>
+  <p class="de-texte-fr">
+    Lesen et Hören sont corrigés automatiquement : reportez ci-dessous le nombre
+    de bonnes réponses obtenues. Pour Schreiben et Sprechen, saisissez les
+    points attribués par la grille — par vous-même ou par un professeur.
+    <strong>Rien n'est inventé</strong> : un champ laissé à zéro compte zéro.
+  </p>
+
+  <form id="de-note-form" class="de-note-form" data-cle="{{ cle }}">
+    <div class="de-note-grille">
+      {% if 'goethe' in cle %}
+      <label class="de-note-champ">
+        <span>Lesen <small>bonnes réponses sur 30</small></span>
+        <input type="number" name="lesen" min="0" max="30" step="1" value="0">
+      </label>
+      <label class="de-note-champ">
+        <span>Hören <small>bonnes réponses sur 30</small></span>
+        <input type="number" name="hoeren" min="0" max="30" step="1" value="0">
+      </label>
+      <label class="de-note-champ">
+        <span>Schreiben <small>points sur 100</small></span>
+        <input type="number" name="schreiben" min="0" max="100" step="1" value="0">
+      </label>
+      <label class="de-note-champ">
+        <span>Sprechen <small>points sur 100</small></span>
+        <input type="number" name="sprechen" min="0" max="100" step="1" value="0">
+      </label>
+      {% else %}
+      <label class="de-note-champ">
+        <span>Leseverstehen <small>sur 75</small></span>
+        <input type="number" name="lesen" min="0" max="75" step="1" value="0">
+      </label>
+      <label class="de-note-champ">
+        <span>Sprachbausteine <small>sur 30</small></span>
+        <input type="number" name="sprachbausteine" min="0" max="30" step="1" value="0">
+      </label>
+      <label class="de-note-champ">
+        <span>Hörverstehen <small>sur 75</small></span>
+        <input type="number" name="hoeren" min="0" max="75" step="1" value="0">
+      </label>
+      <label class="de-note-champ">
+        <span>Schriftlicher Ausdruck <small>sur 45</small></span>
+        <input type="number" name="schreiben" min="0" max="45" step="1" value="0">
+      </label>
+      <label class="de-note-champ">
+        <span>Mündlicher Ausdruck <small>sur 75</small></span>
+        <input type="number" name="sprechen" min="0" max="75" step="1" value="0">
+      </label>
+      {% endif %}
+    </div>
+    <div class="de-form-pied">
+      <button type="submit" class="de-btn de-btn--or">{{ icon('chart', 15) }} Calculer et enregistrer</button>
+      <span class="de-texte-fr" id="de-note-statut"></span>
+    </div>
+  </form>
+
+  <div id="de-note-resultat" hidden></div>
+</section>
+
+{% if tentatives %}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🕘</span> Passations précédentes</div>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Date</th><th>Résultat</th><th>Note</th></tr></thead>
+      <tbody>
+        {% for t in tentatives %}
+        <tr>
+          <td>{{ t.fait_le.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td>{% if t.reussi %}<span style="color:var(--de-ok)">réussi</span>
+              {% else %}<span style="color:var(--de-rouge)">non réussi</span>{% endif %}</td>
+          <td>{{ t.note }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  var jeton = meta ? meta.content : '';
+  var cle = '{{ cle }}';
+
+  function echapper(t) {
+    return String(t == null ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Même règle que le filtre serveur `de_gras` : on échappe d'abord, puis on
+  // rend **mot** en gras. Sans cela, les astérisques de rédaction
+  // s'afficheraient tels quels dans la correction.
+  function enrichir(t) {
+    return echapper(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  // ---- Correction partie par partie ----
+  document.querySelectorAll('.de-examen-form').forEach(function (form) {
+    var statut = form.querySelector('.de-partie-statut');
+    var zone = form.parentElement.querySelector('.de-corrections');
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var reponses = {};
+      form.querySelectorAll('.de-question').forEach(function (fs) {
+        var k = fs.dataset.q, genre = fs.dataset.kind;
+        var coche = fs.querySelector('input[type=radio]:checked');
+        var saisie = fs.querySelector('input[type=text]');
+        if (coche) {
+          // vrai/faux envoyé en booléen, QCM en indice : le serveur n'a pas à deviner.
+          reponses[k] = genre === 'vf' ? coche.value === '1' : parseInt(coche.value, 10);
+        } else if (saisie && saisie.value.trim() !== '') {
+          reponses[k] = saisie.value.trim();
+        }
+      });
+      statut.textContent = 'Correction…';
+
+      fetch('/allemagne/b1/api/examen/' + encodeURIComponent(cle) + '/corriger', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': jeton},
+        credentials: 'same-origin',
+        body: JSON.stringify({reponses: reponses, partie: form.dataset.bloc,
+                              csrf_token: jeton})
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.ok) { statut.textContent = 'Échec de la correction.'; return; }
+        var miens = d.detail.filter(function (item) { return item.bloc === form.dataset.bloc; });
+        var justes = miens.filter(function (item) { return item.juste; }).length;
+        statut.textContent = justes + '/' + miens.length + ' · ' +
+          (miens.length ? Math.round(100 * justes / miens.length) : 0) + ' %';
+        zone.hidden = false;
+        zone.innerHTML = '';
+        miens.forEach(function (item) {
+          var bloc = document.createElement('div');
+          bloc.className = 'de-correction ' + (item.juste ? 'is-juste' : 'is-faux');
+          bloc.innerHTML =
+            '<p class="de-corr-tete"><span class="de-corr-marque">' +
+            (item.juste ? '✓' : '✗') + '</span><span class="de-corr-question">' +
+            enrichir(item.question) + '</span></p>' +
+            '<p class="de-corr-ligne"><span>Votre réponse</span><strong>' +
+            (echapper(item.donnee) || '<em>vide</em>') + '</strong></p>' +
+            '<p class="de-corr-ligne"><span>Bonne réponse</span><strong>' +
+            echapper(item.bonne) + '</strong></p>' +
+            '<p class="de-corr-pourquoi">' + enrichir(item.explication) + '</p>';
+          zone.appendChild(bloc);
+        });
+        zone.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      }).catch(function () { statut.textContent = 'Réseau indisponible.'; });
+    });
+  });
+
+  // ---- Calcul et enregistrement de la note ----
+  var f = document.getElementById('de-note-form');
+  if (!f) return;
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var points = {};
+    f.querySelectorAll('input[type=number]').forEach(function (i) {
+      points[i.name] = i.value;
+    });
+    var statut = document.getElementById('de-note-statut');
+    statut.textContent = 'Calcul…';
+    fetch('/allemagne/b1/examen/' + encodeURIComponent(cle) + '/noter', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': jeton},
+      credentials: 'same-origin',
+      body: JSON.stringify({points: points, csrf_token: jeton})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { statut.textContent = 'Échec du calcul.'; return; }
+      statut.textContent = 'Enregistré.';
+      var b = d.bilan, zone = document.getElementById('de-note-resultat');
+      zone.hidden = false;
+
+      var html = '<div class="de-bloc-titre"><span aria-hidden="true">📊</span> Résultat</div>';
+
+      if (b.detail) {
+        html += '<div class="de-tab-enveloppe"><table class="de-tab">' +
+          '<thead><tr><th>Partie</th><th>Points</th><th>Résultat</th></tr></thead><tbody>';
+        b.detail.forEach(function (item) {
+          // Un sous-test telc n'a pas de verdict propre : c'est le total de
+          // l'écrit qui décide. On affiche alors le pourcentage, pas un échec.
+          var verdict;
+          if (item.reussi === undefined || item.reussi === null) {
+            verdict = item.part === undefined ? '—' : item.part + ' %';
+          } else {
+            verdict = item.reussi
+              ? '<span style="color:var(--de-ok)">réussi</span>'
+              : '<span style="color:var(--de-rouge)">non réussi</span>';
+          }
+          html += '<tr><td class="de-mot-de">' + echapper(item.nom) + '</td>' +
+            '<td>' + echapper(String(item.points)) + ' / ' + echapper(String(item.sur)) + '</td>' +
+            '<td>' + verdict +
+            (item.predicat_de ? ' · ' + echapper(item.predicat_de) : '') + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      }
+
+      if (b.ecrit !== undefined) {
+        html += '<p class="de-texte-fr" style="margin-top:.6rem">' +
+          'Écrit : <strong>' + b.ecrit + ' / ' + b.ecrit_sur + '</strong> ' +
+          '(seuil ' + b.ecrit_seuil + ') — ' +
+          (b.ecrit_reussi ? 'acquis' : 'insuffisant') + '<br>' +
+          'Oral : <strong>' + b.oral + ' / ' + b.oral_sur + '</strong> ' +
+          '(seuil ' + b.oral_seuil + ') — ' +
+          (b.oral_reussi ? 'acquis' : 'insuffisant') + '<br>' +
+          'Total : <strong>' + b.total + ' / ' + b.total_sur + '</strong></p>';
+      }
+
+      if (b.ecart_fr) {
+        html += '<p class="de-attente-msg">' + enrichir(b.ecart_fr) + '</p>';
+      }
+
+      html += '<p class="de-score-bande"><span class="de-score-gros">' +
+        echapper(d.note) + '</span>' +
+        (d.reussi ? '<span style="color:var(--de-ok)">réussi</span>'
+                  : '<span style="color:var(--de-rouge)">non réussi</span>') + '</p>';
+      html += '<p class="de-texte-fr">' + enrichir(b.regle_fr || '') + '</p>';
+      zone.className = 'de-bloc';
+      zone.style.marginTop = '1rem';
+      zone.innerHTML = html;
+      zone.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }).catch(function () { statut.textContent = 'Réseau indisponible.'; });
+  });
+})();
+</script>
+{% endblock %}

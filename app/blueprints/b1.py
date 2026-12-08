@@ -40,6 +40,31 @@ MODULES_PREVUS = 12
 
 
 # ---------------------------------------------------------------------------
+# Filtre d'affichage
+# ---------------------------------------------------------------------------
+@bp.app_template_filter("de_gras")
+def de_gras(texte) -> str:
+    """Rend `**mot**` en gras, tout le reste échappé.
+
+    Le contenu des examens est rédigé avec cette notation légère (titres de
+    textes, noms d'auteurs). Sans ce filtre, l'apprenant verrait les astérisques
+    au lieu du gras. On échappe d'abord : le contenu ne peut pas injecter de
+    balise, seulement profiter du gras.
+    """
+    from markupsafe import Markup, escape
+
+    sur = str(escape(texte or ""))
+    # **…** → <strong>…</strong>, sans franchir les balises déjà échappées.
+    while "**" in sur:
+        debut = sur.find("**")
+        fin = sur.find("**", debut + 2)
+        if fin == -1:
+            break
+        sur = sur[:debut] + "<strong>" + sur[debut + 2:fin] + "</strong>" + sur[fin + 2:]
+    return Markup(sur)
+
+
+# ---------------------------------------------------------------------------
 # Outils
 # ---------------------------------------------------------------------------
 def _normaliser(texte: str) -> str:
@@ -167,24 +192,115 @@ def _indice(valeur) -> int | None:
         return None
 
 
-def _lisible(valeur, question: dict):
+def _lettre_en_indice(valeur) -> int | None:
+    """« b » → 1, « A » → 0. Une seule lettre, rien d'autre."""
+    if not isinstance(valeur, str):
+        return None
+    texte = valeur.strip().lower()
+    if len(texte) == 1 and "a" <= texte <= "z":
+        return ord(texte) - ord("a")
+    return None
+
+
+def _reponse_juste(donnee, bonne, question: dict) -> bool:
+    """Compare une réponse à la bonne, quelle que soit la forme du corrigé.
+
+    Les examens mélangent trois écritures pour la même chose :
+
+    * vrai/faux          → le corrigé est un booléen ;
+    * QCM à options      → le corrigé est un indice, `choix` donne les textes ;
+    * lettre d'annonce   → le corrigé peut être `1` (indice) alors que
+      l'apprenant tape « b » (lettre de la rubrique).
+
+    Sans cette conversion, une bonne réponse tapée « b » serait comptée fausse
+    — un faux négatif qui fausserait la note. On accepte donc les deux
+    écritures, et seulement elles.
+    """
+    if isinstance(bonne, bool):
+        return _en_bool(donnee) is bonne
+
+    if isinstance(bonne, int) and not isinstance(bonne, bool):
+        # QCM : indice, éventuellement saisi comme lettre.
+        indice = _indice(donnee)
+        if indice is None:
+            indice = _lettre_en_indice(donnee)
+        if indice is not None:
+            return indice == bonne
+        # Sinon, on compare au texte de l'option (« b » face au libellé).
+        choix = question.get("choix") or []
+        if 0 <= bonne < len(choix):
+            return _normaliser(donnee) == _normaliser(choix[bonne])
+        return False
+
+    if isinstance(bonne, str):
+        if _normaliser(donnee) == _normaliser(bonne):
+            return True
+        # Une lettre de corrigé peut arriver sous forme d'indice.
+        indice = _indice(donnee)
+        lettre = _lettre_en_indice(bonne)
+        return indice is not None and lettre is not None and indice == lettre
+
+    return False
+
+
+def _lettre(indice: int) -> str:
+    """0 → « a », 1 → « b »… comme les rubriques imprimées de l'examen."""
+    return chr(ord("a") + indice) if 0 <= indice <= 25 else str(indice)
+
+
+def _annonces(bloc: dict) -> dict:
+    """« a » → texte de l'annonce, pour les parties telc Lesen Teil 3."""
+    from ..b1_examens import annonces_du_bloc
+    return annonces_du_bloc(bloc)
+
+
+def _lisible(valeur, question: dict, rubriques=None, annonces=None):
     """Rend une réponse lisible pour l'apprenant.
 
-    Pour un QCM, `0` ou `1` ne disent rien : on renvoie le texte de l'option
-    choisie. Pour un vrai/faux, on écrit « Vrai » ou « Faux ». Une réponse
-    libre est rendue telle quelle.
+    Selon la partie, une même réponse « 1 » ou « b » peut désigner trois
+    choses différentes. On l'écrit donc en clair :
+
+    * vrai/faux            → « Vrai » ou « Faux » ;
+    * QCM à options        → le texte de l'option choisie ;
+    * rubrique a) b) c)    → « b) Freizeit und Sport » ;
+    * annonce a) … l)      → « b) Fahrradwerkstatt — Reparatur ab 15 € ».
+
+    Une réponse libre (un mot à completer) reste telle quelle.
     """
     if valeur is None or valeur == "":
         return ""
+
     if isinstance(valeur, bool):
         return "Vrai" if valeur else "Faux"
+
+    # Indice éventuel : un entier, ou une lettre seule qui vaut son rang.
+    indice = None
+    if isinstance(valeur, int) and not isinstance(valeur, bool):
+        indice = valeur
+    elif isinstance(valeur, str) and len(valeur.strip()) == 1:
+        indice = _lettre_en_indice(valeur)
+
+    # 1) Rubriques numérotées a) b) c) — déjà écrites avec leur lettre.
+    if rubriques and indice is not None and 0 <= indice < len(rubriques):
+        rubrique = str(rubriques[indice])
+        if rubrique[:2].lower() in (f"{_lettre(indice)})", f"{_lettre(indice)}."):
+            return rubrique
+        return f"{_lettre(indice)}) {rubrique}"
+
+    # 2) Annonces a) … l) indexées par lettre.
+    if annonces:
+        for cle in ((_lettre(indice),) if indice is not None else ()):
+            if cle in annonces:
+                return f"{cle}) {annonces[cle]}"
+        if isinstance(valeur, str) and valeur.strip().lower() in annonces:
+            cle = valeur.strip().lower()
+            return f"{cle}) {annonces[cle]}"
+
+    # 3) QCM : le texte de l'option.
     choix = question.get("choix") or []
-    if isinstance(valeur, int) and choix and 0 <= valeur < len(choix):
-        return choix[valeur]
-    if isinstance(valeur, str) and valeur.isdigit() and choix:
-        i = int(valeur)
-        if 0 <= i < len(choix):
-            return choix[i]
+    if indice is not None and choix and 0 <= indice < len(choix):
+        return choix[indice]
+
     if isinstance(valeur, list):
         return " / ".join(_lisible(v, question) for v in valeur)
     return str(valeur)
@@ -546,3 +662,148 @@ def progression():
                            etat=etat, prog=prog, historique=historique,
                            erreurs_freq=erreurs_freq, a_refaire=a_refaire[:12],
                            anomalies=verifier_integrite(), b1_actif=True)
+
+
+# ---------------------------------------------------------------------------
+# EXAMENS BLANCS — Goethe et telc, séparés (Partie 10)
+# ---------------------------------------------------------------------------
+@bp.route("/examens")
+@login_required
+def examens():
+    """Les deux examens, présentés côte à côte mais **jamais confondus**."""
+    from ..b1_examens import EXAMENS, charger_tentatives
+    from ..b1_models import B1ExamenTentative
+
+    uid = _uid()
+    cartes = []
+    for cle in ("goethe-b1", "telc-b1"):
+        examen = EXAMENS[cle]
+        dernier = charger_tentatives(uid, cle, limite=1)
+        cartes.append({
+            "cle": cle,
+            "nom_de": examen["nom_de"],
+            "organisme": examen["organisme"],
+            "resume_fr": examen["resume_fr"],
+            "bareme": examen["bareme"],
+            "dernier": dernier[0] if dernier else None,
+            "nb_tentatives": B1ExamenTentative.query.filter_by(
+                user_id=uid, examen_cle=cle).count(),
+        })
+    return render_template("allemagne/b1/examens.html", onglet="b1",
+                           cartes=cartes, etat=_etat_modules(uid),
+                           b1_actif=True)
+
+
+@bp.route("/examen/<cle>")
+@login_required
+def examen_page(cle):
+    """Une passation : les parties corrigeables, puis les parties à grille."""
+    from ..b1_examens import EXAMENS, charger_tentatives, parties_interactives
+
+    if cle not in EXAMENS:
+        abort(404)
+    examen = EXAMENS[cle]
+    from ..b1_models import B1ExamenTentative
+    tentatives = charger_tentatives(_uid(), cle)
+    blocs = parties_interactives(examen)
+    return render_template("allemagne/b1/examen.html", onglet="b1",
+                           examen=examen, cle=cle, blocs=blocs,
+                           nb_questions=sum(b["nb"] for b in blocs),
+                           tentatives=tentatives,
+                           etat=_etat_modules(_uid()), b1_actif=True)
+
+
+@bp.route("/api/examen/<cle>/corriger", methods=["POST"])
+@login_required
+def api_examen(cle):
+    """Corrige les parties fermées, calcule la note et l'enregistre.
+
+    Les parties Schreiben et Sprechen ne sont **pas** notées ici : elles
+    reposent sur une grille que seule une personne peut remplir honnêtement.
+    Le total affiché indique donc clairement qu'il est partiel.
+    """
+    from ..b1_examens import EXAMENS, enregistrer_tentative, parties_interactives
+
+    if cle not in EXAMENS:
+        abort(404)
+    examen = EXAMENS[cle]
+    blocs = parties_interactives(examen)
+    data = request.get_json(silent=True) or {}
+    reponses = data.get("reponses") or {}
+    # Une partie peut être corrigée seule (le gabarit le fait) : on restreint
+    # alors le calcul à cette partie, sans quoi le pourcentage affiché
+    # porterait sur des questions que la personne n'a pas encore vues.
+    demandee = (data.get("partie") or "").strip()
+    if demandee:
+        blocs = [b for b in blocs if b["cle"] == demandee] or blocs
+
+    detail = []
+    bons = 0
+    total = 0
+    for bloc in blocs:
+        for i, q in enumerate(bloc["questions"]):
+            cle_q = f"{bloc['cle']}#{i}"
+            donnee = reponses.get(cle_q)
+            bonne = q.get("bonne")
+            juste = _reponse_juste(donnee, bonne, q)
+            total += 1
+            if juste:
+                bons += 1
+            detail.append({
+                "bloc": bloc["cle"],
+                "titre_bloc": bloc["titre_fr"],
+                "index": i,
+                "question": q.get("q", ""),
+                "donnee": _lisible(donnee, q, bloc.get("rubriques"),
+                                   _annonces(bloc)),
+                "bonne": _lisible(bonne, q, bloc.get("rubriques"),
+                                  _annonces(bloc)),
+                "juste": juste,
+                "explication": q.get("explication", ""),
+            })
+
+    pourcentage = round(100 * bons / total) if total else 0
+    return jsonify(ok=True, bons=bons, total=total, pourcentage=pourcentage,
+                   detail=detail,
+                   partiel=True,
+                   message=(
+                       "Résultat partiel : seules les parties à réponses "
+                       "fermées ont été corrigées (Lesen et Hören). "
+                       "Schreiben et Sprechen se notent avec la grille."
+                   ))
+
+
+@bp.route("/examen/<cle>/noter", methods=["POST"])
+@login_required
+def examen_noter(cle):
+    """Enregistre une passation complète à partir des points saisis.
+
+    Les points de Schreiben et Sprechen sont fournis par l'apprenant ou son
+    professeur, à partir de la grille affichée. La plateforme ne les invente
+    jamais (Partie 11 du cahier des charges : aucun chiffre inventé).
+    """
+    from ..b1_examens import EXAMENS, enregistrer_tentative
+
+    if cle not in EXAMENS:
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    points = data.get("points") or {}
+    try:
+        points = {k: float(v) for k, v in points.items() if v not in (None, "")}
+    except (TypeError, ValueError):
+        points = {}
+    ligne = enregistrer_tentative(_uid(), cle, points)
+    return jsonify(ok=True, id=ligne.id, note=ligne.note,
+                   reussi=ligne.reussi,
+                   bilan=json.loads(ligne.bilan or "{}"))
+
+
+@bp.route("/examens/historique")
+@login_required
+def examens_historique():
+    from ..b1_models import B1ExamenTentative
+    lignes = (B1ExamenTentative.query.filter_by(user_id=_uid())
+              .order_by(B1ExamenTentative.fait_le.desc()).limit(100).all())
+    return render_template("allemagne/b1/examens_historique.html", onglet="b1",
+                           lignes=lignes, etat=_etat_modules(_uid()),
+                           b1_actif=True)

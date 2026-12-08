@@ -174,4 +174,119 @@ def verifier_integrite() -> list[str]:
                 f"{ex.cle} : renvoie à la leçon {ex.lecon_cle}, absente ou "
                 "désactivée (exercice orphelin — conservé, à rebrancher)."
             )
+
+    # Les examens blancs font partie du programme : un barème faux donnerait
+    # une note fausse, ce qui est plus grave qu'une page manquante.
+    anomalies.extend(verifier_examens())
+    return anomalies
+
+
+# ---------------------------------------------------------------------------
+# EXAMENS BLANCS
+# ---------------------------------------------------------------------------
+#: Clés officielles des examens publiés par la plateforme.
+EXAMENS_CLES = ("goethe-b1", "telc-b1")
+
+
+def charger_examens() -> dict:
+    """Charge les deux examens blancs dans `B1ExamenContenu`. Idempotent.
+
+    Le contenu des examens est **immuable par construction** — un sujet
+    d'examen ne se met pas à jour en douce. S'il change, l'ancien état est
+    archivé dans `B1VersionContenu` avant écrasement, comme pour les leçons.
+    """
+    from .b1_models import B1ExamenContenu, B1VersionContenu
+    from .b1_contenu import examen_goethe, examen_telc
+
+    rapport = {}
+    for source in (examen_goethe, examen_telc):
+        examen = source.EXAMEN
+        cle = examen["cle"]
+        contenu = _json(examen)
+
+        obj = B1ExamenContenu.query.filter_by(cle=cle).one_or_none()
+        if obj is None:
+            obj = B1ExamenContenu(cle=cle, contenu=contenu, version=1)
+            db.session.add(obj)
+            action = "créé"
+        elif obj.contenu != contenu:
+            db.session.add(B1VersionContenu(
+                objet="examen", cle=cle, version=obj.version,
+                contenu=obj.contenu, par="chargement b1_contenu",
+            ))
+            obj.version = (obj.version or 1) + 1
+            obj.contenu = contenu
+            action = "mis à jour"
+        else:
+            action = "inchangé"
+
+        obj.organisme = examen.get("organisme", "")
+        obj.nom_de = examen.get("nom_de", "")
+        obj.niveau = examen.get("niveau", "B1")
+        obj.actif = True
+        rapport[cle] = {
+            "action": action,
+            "version": obj.version,
+            "lesen": (examen.get("lesen") or {}).get("items", 0),
+            "hoeren": (examen.get("hoeren") or {}).get("items", 0),
+            "sprachbausteine": (examen.get("sprachbausteine") or {}).get("items", 0),
+        }
+
+    db.session.commit()
+    return rapport
+
+
+def verifier_examens() -> list[str]:
+    """Contrôle d'intégrité des examens : totaux et nombre d'items.
+
+    Un bareme faux vaut pire qu'une page absente : il donnerait une note
+    trompeuse. Ces contrôles tournent avec les tests.
+    """
+    from .b1_contenu import examen_goethe, examen_telc
+
+    anomalies: list[str] = []
+
+    # --- Goethe : quatre modules à 100, seuil 60, pas de compensation.
+    g = examen_goethe.EXAMEN
+    if g["lesen"]["items"] != 30:
+        anomalies.append(f"Goethe Lesen : {g['lesen']['items']} items au lieu de 30.")
+    if g["hoeren"]["items"] != 30:
+        anomalies.append(f"Goethe Hören : {g['hoeren']['items']} items au lieu de 30.")
+    if len(g["bareme"]["modules"]) != 4:
+        anomalies.append("Goethe : le barème ne décrit pas 4 modules.")
+    if g["bareme"]["seuil"] != 60:
+        anomalies.append("Goethe : le seuil n'est pas 60.")
+    if sum(t["points"] for t in g["schreiben"]["taches"]) != 100:
+        anomalies.append("Goethe Schreiben : les trois tâches ne totalisent pas 100.")
+    if sum(t["points"] for t in g["sprechen"]["taches"]) + g["sprechen"]["prononciation"]["points"] != 100:
+        anomalies.append("Goethe Sprechen : les tâches et la prononciation ne totalisent pas 100.")
+
+    # --- telc : 225 + 75 = 300, seuils 135 et 45.
+    t = examen_telc.EXAMEN
+    ecrit = (t["lesen"]["points"] + t["sprachbausteine"]["points"]
+             + t["hoeren"]["points"] + t["schreiben"]["points"])
+    if ecrit != 225:
+        anomalies.append(f"telc : l'écrit totalise {ecrit} au lieu de 225.")
+    if t["sprechen"]["points"] != 75:
+        anomalies.append(f"telc : l'oral totalise {t['sprechen']['points']} au lieu de 75.")
+    if ecrit + t["sprechen"]["points"] != 300:
+        anomalies.append("telc : le total n'est pas 300.")
+    if (t["bareme"]["seuil_ecrit"], t["bareme"]["seuil_oral"]) != (135, 45):
+        anomalies.append("telc : les seuils ne sont pas 135 et 45.")
+
+    # --- Cohérence des fichiers audio : on ne déclare pas une piste absente.
+    import os
+    from flask import current_app
+    for nom, ex in (("goethe-b1", g), ("telc-b1", t)):
+        for section in ("hoeren",):
+            for partie in (ex.get(section) or {}).get("parties", []):
+                audio = partie.get("audio")
+                if not audio:
+                    anomalies.append(f"{nom} : une partie Hören n'a pas d'audio.")
+                    continue
+                chemin = os.path.join(current_app.static_folder, audio)
+                if not os.path.exists(chemin):
+                    anomalies.append(f"{nom} : fichier audio manquant — {audio}.")
+                if not partie.get("duree_secondes"):
+                    anomalies.append(f"{nom} : durée non déclarée pour {audio}.")
     return anomalies

@@ -1,0 +1,56 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- HISTORIQUE DES EXAMENS BLANCS — une ligne par passation, jamais effacée. -#}
+
+{% block title %}Historique des examens · B1{% endblock %}
+{% block page_title %}Historique des examens blancs{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ lignes|length }} passation{{ 's' if lignes|length > 1 }} enregistrée{{ 's' if lignes|length > 1 }}</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre" style="font-size:clamp(1.1rem,2.4vw,1.4rem)">
+    Mes passations
+  </h2>
+  <p class="de-hero-desc">
+    Chaque passation est conservée telle qu'elle a été prononcée. Repasser un
+    examen n'efface jamais le précédent : c'est en comparant qu'on progresse.
+  </p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.examens') }}">{{ icon('arrow-left', 15) }} Les examens</a>
+  </div>
+</section>
+
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🕘</span> Toutes mes tentatives</div>
+  {% if lignes %}
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead>
+        <tr><th>Date</th><th>Examen</th><th>Note</th><th>Résultat</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for t in lignes %}
+        <tr>
+          <td>{{ t.fait_le.strftime('%d/%m/%Y à %H:%M') }}</td>
+          <td class="de-mot-de">{{ 'Goethe B1' if 'goethe' in t.examen_cle else 'telc B1' }}</td>
+          <td>{{ t.note }}</td>
+          <td>
+            {% if t.reussi %}<span style="color:var(--de-ok)">réussi</span>
+            {% else %}<span style="color:var(--de-rouge)">non réussi</span>{% endif %}
+          </td>
+          <td><a href="{{ url_for('b1.examen_page', cle=t.examen_cle) }}">revoir</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="de-texte-fr" style="margin:0">
+    Aucune passation pour l'instant.
+    <a href="{{ url_for('b1.examens') }}">Choisir un examen blanc</a>.
+  </p>
+  {% endif %}
+</section>
+
+{% endblock %}

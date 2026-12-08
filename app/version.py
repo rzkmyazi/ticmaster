@@ -15,13 +15,13 @@ from __future__ import annotations
 VERSION = "3.6"
 
 #: Numéro de build : **le seul** à incrémenter à chaque mise à jour.
-BUILD = "1.042.6"
+BUILD = "1.044.0"
 
 #: Date de la livraison correspondant au build.
 BUILD_DATE = "2026-12-08"
 
 #: Nom de la livraison (lisible par le fondateur).
-BUILD_NAME = "Bouclier : le site repère et repousse les robots"
+BUILD_NAME = "Allemand B1 : examens blancs Goethe et telc"
 
 #: Libellé affiché partout : « V3.6 build 1.005.2 ».
 LIBELLE = f"V{VERSION} build {BUILD}"

@@ -211,3 +211,62 @@ class B1VersionContenu(db.Model):
     contenu = db.Column(db.Text, nullable=False)          # JSON complet de l'état précédent
     remplace_le = db.Column(db.DateTime, default=utcnow, nullable=False)
     par = db.Column(db.String(80), default="")             # qui ou quoi a remplacé
+
+
+class B1ExamenContenu(db.Model):
+    """Le contenu d'un examen blanc — sujet et barème, séparés des passations.
+
+    Deux tables, deux rôles : celle-ci porte le **sujet** (questions, textes,
+    audios, grilles) ; `B1ExamenTentative` porte les **résultats**. Un sujet
+    révisé ne doit jamais réécrire l'historique de quelqu'un, et une passation
+    ne doit jamais modifier le sujet. La séparation est volontaire (Partie 10).
+
+    Le chargement est idempotent : une nouvelle version archive l'ancienne dans
+    `B1VersionContenu` avant d'écraser.
+    """
+
+    __tablename__ = "b1_examens"
+
+    id = db.Column(db.Integer, primary_key=True)
+    cle = db.Column(db.String(24), unique=True, nullable=False, index=True)
+    organisme = db.Column(db.String(60), default="")
+    nom_de = db.Column(db.String(80), default="")
+    niveau = db.Column(db.String(8), default="B1")
+    version = db.Column(db.Integer, default=1, nullable=False)
+    contenu = db.Column(db.Text, nullable=False)          # JSON complet du sujet
+    actif = db.Column(db.Boolean, default=True, nullable=False, index=True)
+    cree_le = db.Column(db.DateTime, default=utcnow, nullable=False)
+    maj_le = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class B1ExamenTentative(db.Model):
+    """Une passation d'examen blanc — Goethe B1 ou telc B1.
+
+    Table **séparée** de `b1_resultats` à dessein : un examen blanc ne doit pas
+    gonfler les statistiques d'exercices, ni faire croire qu'une leçon est
+    terminée. Les deux mesures restent distinctes (Partie 10).
+
+    Une ligne par passation, jamais mise à jour : on peut repasser un examen
+    autant de fois que nécessaire, chaque tentative reste consultable.
+    """
+
+    __tablename__ = "b1_examens_tentatives"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"),
+                        nullable=False, index=True)
+    #: `goethe-b1` ou `telc-b1`.
+    examen_cle = db.Column(db.String(24), nullable=False, index=True)
+    #: Points obtenus par module, en JSON : {"lesen": 60, "hoeren": 80, ...}
+    points = db.Column(db.Text, default="")
+    #: Résultat lisible calculé au moment de la passation, en JSON.
+    bilan = db.Column(db.Text, default="")
+    #: Note finale telle qu'elle a été prononcée ce jour-là.
+    note = db.Column(db.String(40), default="")
+    reussi = db.Column(db.Boolean, default=False, nullable=False, index=True)
+    fait_le = db.Column(db.DateTime, default=utcnow, nullable=False, index=True)
+
+    user = db.relationship("User")
+
+    def __repr__(self) -> str:                                # pragma: no cover
+        return f"<B1ExamenTentative {self.examen_cle} {self.note}>"
