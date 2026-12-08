@@ -2053,3 +2053,12 @@ class DemandeInscription(db.Model):
 
     def __repr__(self) -> str:                                    # pragma: no cover
         return f"<DemandeInscription {self.reference} {self.statut}>"
+
+
+# ---------------------------------------------------------------------------
+# Build 1.043.0 — le programme d'allemand B1 apporte ses propres tables.
+# L'import en fin de fichier les inscrit dans les métadonnées du `db` : ainsi
+# `db.create_all()` les crée sans migration, et aucun modèle existant ne
+# change. Les six tables sont préfixées `b1_` : aucun risque de collision.
+# ---------------------------------------------------------------------------
+from . import b1_models  # noqa: E402,F401  (import pour effet de bord)

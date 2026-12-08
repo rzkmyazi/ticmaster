@@ -1,4 +1,4 @@
-{# Navigation du tableau de bord allemand — 11 entrées, toutes réelles. #}
+{# Navigation du tableau de bord allemand — 12 entrées, toutes réelles. #}
 <nav class="de-onglets" aria-label="Navigation de l'espace allemand">
   <a class="de-onglet{{ ' is-active' if onglet == 'accueil' }}" href="{{ url_for('allemagne.dashboard') }}"
      {% if onglet == 'accueil' %}aria-current="page"{% endif %}><span aria-hidden="true">🏠</span> Accueil</a>
@@ -26,4 +26,8 @@
      <span class="de-onglet-pastille" data-de-pieces-pastille hidden></span></a>
   <a class="de-onglet{{ ' is-active' if onglet == 'parametres' }}" href="{{ url_for('allemagne.parametres') }}"
      {% if onglet == 'parametres' %}aria-current="page"{% endif %}><span aria-hidden="true">⚙️</span> Paramètres</a>
+  {# Build 1.043.0 — PROGRAMME B1 : ajouté **après** les onze entrées existantes
+     pour ne déplacer aucun onglet (les onglets A1/A2 gardent leur ordre). #}
+  <a class="de-onglet{{ ' is-active' if onglet == 'b1' }}" href="{{ url_for('b1.accueil') }}"
+     {% if onglet == 'b1' %}aria-current="page"{% endif %}><span aria-hidden="true">🇩🇪</span> Programme B1</a>
 </nav>

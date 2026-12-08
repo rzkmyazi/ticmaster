@@ -1,0 +1,154 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- TABLEAU DE BORD B1 — leçons faites, reprise, erreurs fréquentes,
+    exercices à refaire, historique complet (Partie 11). -#}
+
+{% block title %}Ma progression B1 · Deutsch{% endblock %}
+{% block page_title %}Ma progression B1{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ etat.faites }}/{{ etat.total_lecons }} leçons · {{ etat.part_globale }} % du programme</p>{% endblock %}
+
+{% block de_contenu %}
+
+{# --------------------------- Vue d'ensemble ----------------------- #}
+<section class="de-hero">
+  <div class="de-chips">
+    <span class="de-chip"><strong>{{ etat.part_globale }} %</strong> du programme</span>
+    <span class="de-chip"><strong>{{ etat.faites }}</strong> leçons terminées sur {{ etat.total_lecons }}</span>
+    <span class="de-chip"><strong>{{ historique|length }}</strong> tentatives enregistrées</span>
+    <span class="de-chip"><strong>{{ a_refaire|length }}</strong> exercices à refaire</span>
+  </div>
+  <h2 class="de-hero-titre" style="font-size:clamp(1.1rem,2.4vw,1.5rem)">Où j'en suis</h2>
+  <p class="de-hero-desc">
+    Tout est calculé à partir de vos tentatives réelles. Aucun chiffre n'est
+    saisi à la main, aucun n'est arrondi en votre faveur.
+  </p>
+</section>
+
+{# --------------------------- Barres par module -------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">📊</span> Avancement par module</div>
+
+  {% for m in etat.modules %}
+  <div class="de-barre-ligne">
+    <div class="de-barre-tete">
+      <span class="de-barre-titre">
+        <strong>Module {{ '%02d'|format(m.numero) }}</strong> — {{ m.titre_fr }}
+      </span>
+      <span class="de-barre-val">
+        {% if m.disponible %}{{ m.faites }}/{{ m.nb_lecons }} · {{ m.part }} %
+        {% else %}<em>en préparation</em>{% endif %}
+      </span>
+    </div>
+    <div class="de-module-barre" role="progressbar" aria-valuenow="{{ m.part }}"
+         aria-valuemin="0" aria-valuemax="100"
+         aria-label="Module {{ m.numero }} : {{ m.part }} %">
+      <span style="width:{{ m.part }}%"></span>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+{# --------------------------- Reprendre ---------------------------- #}
+{% set en_cours = [] %}
+{% for cle, p in prog.items() %}
+  {% if not p.terminee %}{% set _ = en_cours.append(p) %}{% endif %}
+{% endfor %}
+
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">⏯️</span> Reprendre où j'en étais</div>
+  {% if en_cours %}
+  <ul class="de-puces">
+    {% for p in en_cours[:6] %}
+    <li>
+      <a href="{{ url_for('b1.lecon_page', cle=p.lecon_cle) }}"><strong>{{ p.lecon_cle }}</strong></a>
+      — {% if p.lue %}lecture faite ({{ p.score }} % au quiz){% else %}lecture à faire{% endif %}
+      · commencée le {{ p.commencee_le.strftime('%d/%m/%Y') if p.commencee_le }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="de-texte-fr" style="margin:0">Aucune leçon commencée pour l'instant.
+    <a href="{{ url_for('b1.lecons') }}">Commencer la première</a>.</p>
+  {% endif %}
+</section>
+
+{# ------------------------ Exercices à refaire --------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🔁</span> À refaire
+    <span class="de-compte">{{ a_refaire|length }}</span></div>
+  {% if a_refaire %}
+  <ul class="de-puces">
+    {% for item in a_refaire %}
+    <li>
+      <a href="{{ url_for('b1.exercice_page', cle=item.resultat.exercice_cle) }}">
+        <strong>{{ item.resultat.exercice_cle }}</strong></a>
+      — {{ item.resultat.pourcentage }} % (seuil 70 %)
+      {% if item.exercice %}· {{ item.exercice.consigne|truncate(70) }}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="de-texte-fr" style="margin:.5rem 0 0">
+    Refaire un exercice est toujours possible : chaque tentative s'ajoute,
+    aucune n'efface la précédente.</p>
+  {% else %}
+  <p class="de-texte-fr" style="margin:0">Aucun exercice sous le seuil.</p>
+  {% endif %}
+</section>
+
+{# --------------------- Erreurs fréquentes ------------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">⚠️</span> Erreurs fréquentes
+    <span class="de-compte">{{ erreurs_freq|length }}</span></div>
+  {% if erreurs_freq %}
+  <p class="de-texte-fr">Ces questions ont été ratées au moins deux fois.
+     Relisez l'explication, puis refaites l'exercice.</p>
+  {% for e in erreurs_freq %}
+  <div class="de-erreur">
+    <p class="de-erreur-question"><strong>{{ e.exercice }}</strong> — {{ e.question }}
+      <span class="de-compte">{{ e.fois }} fois</span></p>
+    <p class="de-erreur-pourquoi">{{ e.explication }}</p>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="de-texte-fr" style="margin:0">Aucune erreur répétée pour l'instant.</p>
+  {% endif %}
+</section>
+
+{# --------------------------- Historique --------------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🕘</span> Historique des tentatives
+    <span class="de-compte">{{ historique|length }}</span></div>
+  {% if historique %}
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Date</th><th>Exercice</th><th>Score</th><th>Résultat</th></tr></thead>
+      <tbody>
+        {% for r in historique %}
+        <tr>
+          <td>{{ r.fait_le.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td class="de-mot-de"><a href="{{ url_for('b1.exercice_page', cle=r.exercice_cle) }}">{{ r.exercice_cle }}</a></td>
+          <td>{{ r.score }}/{{ r.total }} · {{ r.pourcentage }} %</td>
+          <td>{% if r.reussite %}<span style="color:var(--de-ok)">réussi</span>
+              {% else %}<span style="color:var(--de-attente)">à refaire</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="de-texte-fr" style="margin:0">Aucune tentative enregistrée.</p>
+  {% endif %}
+</section>
+
+{# --------------------- Intégrité du programme --------------------- #}
+{% if anomalies %}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🛠️</span> Contrôle du programme
+    <span class="de-compte">{{ anomalies|length }}</span></div>
+  <p class="de-texte-fr">Le programme signale lui-même ses incohérences, pour
+     qu'aucune leçon ni aucun exercice ne disparaisse sans qu'on le sache.</p>
+  <ul class="de-puces">{% for a in anomalies %}<li>{{ a }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% endblock %}

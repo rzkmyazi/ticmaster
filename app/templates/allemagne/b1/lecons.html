@@ -1,0 +1,69 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- SECTION LEÇONS — liste. Aucun exercice ici (Partie 1). -#}
+
+{% block title %}Leçons B1 · Deutsch{% endblock %}
+{% block page_title %}Leçons d'allemand B1{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ etat.faites }}/{{ etat.total_lecons }} leçons terminées · {{ etat.part_globale }} % du programme</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre" style="font-size:clamp(1.1rem,2.4vw,1.5rem)">
+    Leçons <span class="de-or">B1</span>
+  </h2>
+  <p class="de-hero-desc">
+    Chaque leçon est complète : objectifs, explication en français, tableaux,
+    exemples traduits, erreurs de francophones, vocabulaire, dialogue et
+    résumé. La lecture cochée et un quiz à 70 % la valident.
+  </p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.accueil') }}">{{ icon('arrow-left', 15) }} Le programme</a>
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.exercices') }}">{{ icon('edit', 15) }} Section Exercices</a>
+  </div>
+</section>
+
+{% for m in etat.modules if m.disponible %}
+<section class="de-bloc" id="{{ m.cle }}" style="margin-top:1rem">
+  <div class="de-bloc-titre">
+    <span aria-hidden="true">📖</span> Module {{ '%02d'|format(m.numero) }} — {{ m.titre_de }}
+    <span class="de-compte">{{ m.faites }}/{{ m.nb_lecons }}</span>
+  </div>
+  <p class="de-texte-fr" style="margin:0 0 .6rem">{{ m.titre_fr }} · {{ m.chapitre }}</p>
+
+  <div class="de-grille">
+    {% for item in lecons_par_module[m.cle] %}
+    {% set l = item.obj %}{% set p = item.prog %}
+    <a class="de-lecon-carte{{ ' is-faite' if p and p.terminee }}"
+       href="{{ url_for('b1.lecon_page', cle=l.cle) }}">
+      <div class="de-lecon-num">{{ '%02d'|format(l.ordre) }}</div>
+      <div class="de-lecon-corps">
+        <h3 class="de-lecon-de">{{ l.titre_de }}</h3>
+        <p class="de-lecon-fr">{{ l.titre_fr }}</p>
+        <p class="de-lecon-meta">
+          {{ l.minutes }} min
+          {% if p and p.terminee %}
+          · <strong style="color:var(--de-ok)">Terminée · {{ p.score }} %</strong>
+          {% elif p and p.lue %}
+          · <strong style="color:var(--de-attente)">Lue · quiz à faire</strong>
+          {% elif p %}
+          · <strong style="color:var(--de-attente)">En cours</strong>
+          {% else %}
+          · À commencer
+          {% endif %}
+        </p>
+      </div>
+      <span class="de-lecon-fleche">{{ icon('arrow-right', 16) }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if not etat.modules_prets %}
+<section class="de-bloc" style="margin-top:1rem">
+  <p class="de-texte-fr" style="margin:0">Aucune leçon n'est encore ouverte.</p>
+</section>
+{% endif %}
+
+{% endblock %}

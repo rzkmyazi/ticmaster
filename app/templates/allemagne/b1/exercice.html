@@ -1,0 +1,188 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- PASSER UN EXERCICE — correction côté serveur, explication par question.
+    Les bonnes réponses n'arrivent qu'après l'envoi : on ne peut pas tricher. -#}
+
+{% block title %}{{ exercice.cle }} · Exercices B1{% endblock %}
+{% block page_title %}{{ exercice.type|replace('_', ' ')|capitalize }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ exercice.cle }} · {{ exercice.difficulte }} · {{ exercice.points }} point{{ 's' if exercice.points > 1 }}</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <div class="de-chips">
+    <span class="de-puce">{{ exercice.cle }}</span>
+    <span class="de-puce de-ex-niveau--{{ exercice.difficulte }}">{{ exercice.difficulte }}</span>
+    {% if dernier %}
+    <span class="de-puce" style="color:{{ 'var(--de-ok)' if dernier.reussite else 'var(--de-attente)' }}">
+      Dernière tentative : {{ dernier.pourcentage }} %</span>
+    {% endif %}
+  </div>
+  <p class="de-hero-desc" style="margin-top:.6rem"><strong>Consigne :</strong> {{ exercice.consigne }}</p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.exercices') }}">{{ icon('arrow-left', 15) }} Tous les exercices</a>
+  </div>
+</section>
+
+<form id="b1-form" class="de-bloc" style="margin-top:1rem" data-cle="{{ exercice.cle }}">
+  <div class="de-bloc-titre"><span aria-hidden="true">✏️</span> À vous
+    <span class="de-compte">{{ questions|length }} questions</span></div>
+
+  {% for q in questions %}
+  {% set i = loop.index0 %}
+  <fieldset class="de-question" data-index="{{ i }}"
+            data-kind="{{ 'qcm' if q.choix else ('vf' if (q.bonne is sameas true or q.bonne is sameas false) else 'texte') }}">
+    <legend class="de-question-titre">
+      <span class="de-question-num">{{ loop.index }}</span> {{ q.q }}
+    </legend>
+
+    {# --- QCM : boutons radio --- #}
+    {% if q.choix %}
+    <div class="de-choix">
+      {% for c in q.choix %}
+      <label class="de-choix-item">
+        <input type="radio" name="q{{ i }}" value="{{ loop.index0 }}">
+        <span>{{ c }}</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    {# --- Vrai / Faux --- #}
+    {% elif q.q is defined and (q.bonne is sameas true or q.bonne is sameas false) %}
+    <div class="de-choix de-choix--vf">
+      <label class="de-choix-item"><input type="radio" name="q{{ i }}" value="1"><span>Vrai</span></label>
+      <label class="de-choix-item"><input type="radio" name="q{{ i }}" value="0"><span>Faux</span></label>
+    </div>
+
+    {# --- Saisie libre : trou, correction, traduction, ordre, appariement --- #}
+    {% else %}
+    <input class="de-saisie" type="text" name="q{{ i }}" autocomplete="off"
+           spellcheck="false" lang="de" placeholder="Votre réponse en allemand…"
+           aria-label="Réponse à la question {{ loop.index }}">
+    {% endif %}
+  </fieldset>
+  {% endfor %}
+
+  <div class="de-form-pied">
+    <button type="submit" class="de-btn de-btn--or" id="b1-envoyer">
+      {{ icon('check', 15) }} Corriger
+    </button>
+    <span class="de-texte-fr" id="b1-statut">Vos réponses sont corrigées une par une.</span>
+  </div>
+</form>
+
+<section class="de-bloc" id="b1-resultat" style="margin-top:1rem" hidden>
+  <div class="de-bloc-titre"><span aria-hidden="true">📊</span> Correction</div>
+  <div class="de-score-bande">
+    <span class="de-score-gros" id="b1-score">—</span>
+    <span class="de-texte-fr" id="b1-verdict"></span>
+  </div>
+  <div id="b1-detail"></div>
+</section>
+
+{% if dernier %}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🕘</span> Tentatives précédentes</div>
+  <p class="de-texte-fr">
+    La plus récente : <strong>{{ dernier.pourcentage }} %</strong>
+    ({{ dernier.score }}/{{ dernier.total }}) le
+    {{ dernier.fait_le.strftime('%d/%m/%Y à %H:%M') }}.
+  </p>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var form = document.getElementById('b1-form');
+  if (!form) return;
+  var jeton = document.querySelector('meta[name="csrf-token"]');
+  jeton = jeton ? jeton.content : '';
+  var cle = form.dataset.cle;
+  var bouton = document.getElementById('b1-envoyer');
+  var statut = document.getElementById('b1-statut');
+
+  function echapper(t) {
+    return String(t == null ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var champs = form.querySelectorAll('.de-question');
+    var reponses = [];
+    champs.forEach(function (fs) {
+      var genre = fs.dataset.kind;
+      var coche = fs.querySelector('input[type=radio]:checked');
+      var saisie = fs.querySelector('input[type=text]');
+      if (coche) {
+        // Vrai/Faux : la valeur devient un booléen ; QCM : un indice.
+        reponses.push(genre === 'vf' ? coche.value === '1'
+                                     : parseInt(coche.value, 10));
+      } else if (saisie) {
+        reponses.push(saisie.value);
+      } else {
+        reponses.push(null);
+      }
+    });
+
+    bouton.disabled = true;
+    statut.textContent = 'Correction en cours…';
+
+    fetch('/allemagne/b1/api/exercice/' + encodeURIComponent(cle) + '/corriger', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': jeton},
+      credentials: 'same-origin',
+      body: JSON.stringify({reponses: reponses, csrf_token: jeton})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      bouton.disabled = false;
+      if (!d.ok) { statut.textContent = 'La correction a échoué. Réessayez.'; return; }
+
+      statut.textContent = 'Tentative enregistrée.';
+      document.getElementById('b1-resultat').hidden = false;
+      // Le badge d'en-tête indiquait la tentative précédente : il suit le score.
+      var badge = document.querySelector('.de-chips .de-puce:last-child');
+      if (badge) {
+        badge.textContent = 'Dernière tentative : ' + d.pourcentage + ' %';
+        badge.style.color = d.reussite ? 'var(--de-ok)' : 'var(--de-attente)';
+      }
+      document.getElementById('b1-score').textContent = d.pourcentage + ' %';
+      document.getElementById('b1-verdict').textContent =
+        d.score + ' / ' + d.total + ' · seuil ' + d.seuil + ' % · ' +
+        (d.reussite ? 'réussi' : 'à refaire');
+
+      var zone = document.getElementById('b1-detail');
+      zone.innerHTML = '';
+      d.detail.forEach(function (item) {
+        var bloc = document.createElement('div');
+        bloc.className = 'de-correction ' + (item.juste ? 'is-juste' : 'is-faux');
+        var bonne = item.bonne;
+        if (bonne === true) bonne = 'Vrai';
+        else if (bonne === false) bonne = 'Faux';
+        else if (Array.isArray(bonne)) bonne = bonne.join(' / ');
+
+        bloc.innerHTML =
+          '<p class="de-corr-tete">' +
+            '<span class="de-corr-marque">' + (item.juste ? '✓' : '✗') + '</span>' +
+            '<span class="de-corr-question">' + echapper(item.question) + '</span></p>' +
+          '<p class="de-corr-ligne"><span>Votre réponse</span><strong>' +
+            (echapper(item.donnee_texte || item.donnee) || '<em>vide</em>') + '</strong></p>' +
+          '<p class="de-corr-ligne"><span>Bonne réponse</span><strong>' +
+            echapper(item.bonne_texte || bonne) + '</strong></p>' +
+          '<p class="de-corr-pourquoi">' + echapper(item.explication) + '</p>';
+        zone.appendChild(bloc);
+      });
+
+      var first = document.querySelector('.de-correction');
+      if (first) first.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }).catch(function () {
+      bouton.disabled = false;
+      statut.textContent = 'Réseau indisponible : vos réponses ne sont pas perdues, renvoyez.';
+    });
+  });
+})();
+</script>
+{% endblock %}

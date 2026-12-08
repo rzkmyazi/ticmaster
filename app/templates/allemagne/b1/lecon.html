@@ -1,0 +1,265 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- LEÇON COMPLÈTE — les 19 points du cahier des charges (Partie 3).
+    Le bouton « Exercices associés » est optionnel et mène à l'autre section. -#}
+
+{% block title %}{{ lecon.titre_de }} · B1{% endblock %}
+{% block page_title %}{{ lecon.titre_de }}{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ lecon.titre_fr }} · {{ lecon.minutes }} min · {{ module.titre_fr if module }}</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <div class="de-chips">
+    <span class="de-puce">{{ lecon.cle }}</span>
+    <span class="de-puce">{{ icon('clock', 12) }} {{ lecon.minutes }} min</span>
+    {% if module %}<span class="de-puce">Module {{ '%02d'|format(module.numero) }}</span>{% endif %}
+    {% if prog and prog.terminee %}
+    <span class="de-puce" style="color:var(--de-ok);border-color:rgba(31,157,99,.45)">
+      Terminée · {{ prog.score }} %</span>
+    {% endif %}
+  </div>
+  <h2 class="de-hero-titre" style="font-size:clamp(1.15rem,2.5vw,1.6rem)">{{ lecon.titre_de }}</h2>
+  <p class="de-hero-desc"><strong>{{ lecon.titre_fr }}</strong></p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.lecons') }}">{{ icon('arrow-left', 15) }} Toutes les leçons</a>
+    <a class="de-btn de-btn--sm de-btn--fantome"
+       href="{{ url_for('b1.exercices') }}">{{ icon('edit', 15) }} Exercices associés</a>
+  </div>
+</section>
+
+{# ------------------------- 1. Objectifs --------------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🎯</span> Objectifs</div>
+  <ul class="de-puces">
+    {% for o in corps.objectifs %}<li>{{ o }}</li>{% endfor %}
+  </ul>
+</section>
+
+{# ------------------------- 2. Introduction ------------------------ #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">📌</span> Introduction</div>
+  <p class="de-texte-fr">{{ corps.intro }}</p>
+</section>
+
+{# --------------------- 3. Explication détaillée ------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">📖</span> Explication en français
+    <span class="de-compte">{{ corps.explication|length }} parties</span></div>
+
+  {% for partie in corps.explication %}
+  <article class="de-cours-partie">
+    <h3 class="de-cours-titre">{{ partie.titre }}</h3>
+    {% if partie.texte %}<p class="de-texte-fr">{{ partie.texte }}</p>{% endif %}
+
+    {% if partie.liste %}
+    <ul class="de-puces">{% for item in partie.liste %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    {% if partie.tableau %}
+    <div class="de-tab-enveloppe">
+      <table class="de-tab">
+        <caption>{{ partie.tableau.titre }}</caption>
+        <thead><tr>{% for e in partie.tableau.entetes %}<th>{{ e }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for ligne in partie.tableau.lignes %}
+          <tr>{% for cellule in ligne %}<td>{{ cellule }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+{# ---------------- 4. Comparaison avec le français ----------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🇫🇷</span> Comparaison avec le français</div>
+  <p class="de-texte-fr">{{ corps.comparaison_fr }}</p>
+</section>
+
+{# ------------------ 5. Erreurs des francophones ------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">⚠️</span> Erreurs fréquentes des francophones
+    <span class="de-compte">{{ corps.erreurs|length }}</span></div>
+  {% for e in corps.erreurs %}
+  <div class="de-erreur">
+    <p class="de-erreur-faux"><span class="de-erreur-tag de-erreur-tag--faux">À éviter</span> {{ e.faux }}</p>
+    <p class="de-erreur-juste"><span class="de-erreur-tag de-erreur-tag--juste">Correct</span> {{ e.juste }}</p>
+    <p class="de-erreur-pourquoi">{{ e.pourquoi }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+{# --------------------------- 6. Exceptions ------------------------ #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🔎</span> Exceptions et cas particuliers</div>
+  <ul class="de-puces">{% for x in corps.exceptions %}<li>{{ x }}</li>{% endfor %}</ul>
+</section>
+
+{# --------------------------- 7. Vocabulaire ----------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🧠</span> Vocabulaire
+    <span class="de-compte">{{ corps.vocabulaire|length }} mots</span></div>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <caption>Mot · pluriel · traduction · exemple traduit</caption>
+      <thead><tr><th>Mot</th><th>Pluriel</th><th>Traduction</th><th>Exemple</th><th>Traduction de l'exemple</th></tr></thead>
+      <tbody>
+        {% for v in corps.vocabulaire %}
+        <tr>
+          <td class="de-mot-de">{{ v[0] }}</td>
+          <td>{{ v[1] }}</td>
+          <td>{{ v[2] }}</td>
+          <td class="de-mot-ex">{{ v[3] }}</td>
+          <td class="de-mot-fr">{{ v[4] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ------------- 8. Synonymes, antonymes, familles, verbes ---------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🔗</span> Autour des mots</div>
+
+  <div class="de-grille de-grille--2">
+    <div>
+      <h3 class="de-cours-titre">Synonymes</h3>
+      <ul class="de-puces">
+        {% for s in corps.synonymes %}<li><strong>{{ s[0] }}</strong> ≈ {{ s[1] }} — {{ s[2] }}</li>{% endfor %}
+      </ul>
+      <h3 class="de-cours-titre">Antonymes</h3>
+      <ul class="de-puces">
+        {% for a in corps.antonymes %}<li><strong>{{ a[0] }}</strong> ↔ {{ a[1] }} — {{ a[2] }}</li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      {% for f in corps.familles %}
+      <h3 class="de-cours-titre">{{ f.titre }}</h3>
+      <ul class="de-puces">
+        {% for mot, sens in f.liste %}<li><strong>{{ mot }}</strong> — {{ sens }}</li>{% endfor %}
+      </ul>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# --------------------------- 9. Expressions ----------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">💬</span> Expressions utiles</div>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Allemand</th><th>Français</th><th>Usage</th></tr></thead>
+      <tbody>
+        {% for e in corps.expressions %}
+        <tr><td class="de-mot-de">{{ e[0] }}</td><td>{{ e[1] }}</td><td class="de-mot-fr">{{ e[2] }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# --------------------------- 10. Dialogue ------------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🎭</span> Dialogue d'application</div>
+  <p class="de-cours-titre">{{ corps.dialogue.titre }}</p>
+  <p class="de-texte-fr">{{ corps.dialogue.presentation }}</p>
+
+  <div class="de-dialogue">
+    {% for ligne in corps.dialogue.lignes %}
+    <div class="de-replique">
+      <span class="de-replique-qui">{{ ligne[0] }}</span>
+      <div class="de-replique-corps">
+        <p class="de-replique-de">{{ ligne[1] }}</p>
+        <p class="de-replique-fr">{{ ligne[2] }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if corps.dialogue.notes %}
+  <h3 class="de-cours-titre">À remarquer dans le dialogue</h3>
+  <ul class="de-puces">{% for n in corps.dialogue.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+{# ------------------------ 11. Résumé + essentiel ------------------ #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">✅</span> Résumé</div>
+  <p class="de-texte-fr">{{ corps.resume }}</p>
+
+  <h3 class="de-cours-titre">Points essentiels</h3>
+  <ol class="de-puces">
+    {% for p in corps.essentiel %}<li>{{ p }}</li>{% endfor %}
+  </ol>
+</section>
+
+{# --------------------- Validation de la leçon --------------------- #}
+<section class="de-bloc" id="validation" style="margin-top:1rem"
+         data-b1-lecon="{{ lecon.cle }}">
+  <div class="de-bloc-titre"><span aria-hidden="true">🏁</span> Valider cette leçon</div>
+
+  <p class="de-texte-fr">
+    Une leçon est terminée quand vous avez coché sa lecture <strong>et</strong>
+    obtenu au moins <strong>{{ seuil }} %</strong> au quiz d'application.
+  </p>
+
+  <div class="de-validation-etapes">
+    <label class="de-validation-etape{{ ' is-faite' if prog and prog.lue }}">
+      <input type="checkbox" id="b1-lue" {{ 'checked' if prog and prog.lue }}
+             data-cle="{{ lecon.cle }}">
+      <span><strong>1. J'ai lu la leçon attentivement</strong>
+        <small>Cocher enregistre immédiatement, même sans quiz.</small></span>
+    </label>
+
+    <div class="de-validation-etape{{ ' is-faite' if prog and prog.score >= seuil }}">
+      <span class="de-validation-num">2</span>
+      <span><strong>Quiz d'application</strong>
+        <small>Meilleur score : {{ prog.score if prog else 0 }} %
+          sur {{ seuil }} % requis.</small></span>
+      <a class="de-btn de-btn--sm" href="{{ url_for('b1.exercices') }}">Faire les exercices</a>
+    </div>
+  </div>
+
+  {% if prog and prog.terminee %}
+  <p class="de-ok-msg">{{ icon('check-circle', 16) }} Leçon terminée
+    {% if prog.termine_le %}le {{ prog.termine_le.strftime('%d/%m/%Y à %H:%M') }}{% endif %}.
+    Vous pouvez la relire à tout moment : votre réussite reste enregistrée.</p>
+  {% else %}
+  <p class="de-attente-msg" id="b1-etat-msg">
+    {% if prog and prog.lue %}Lecture cochée. Il reste le quiz.{% else %}Il reste deux étapes.{% endif %}
+  </p>
+  {% endif %}
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var case_ = document.getElementById('b1-lue');
+  if (!case_) return;
+  var jeton = document.querySelector('meta[name="csrf-token"]');
+  jeton = jeton ? jeton.content : '';
+  case_.addEventListener('change', function () {
+    fetch('/allemagne/b1/api/lecon/' + encodeURIComponent(case_.dataset.cle) + '/lue', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': jeton},
+      credentials: 'same-origin',
+      body: JSON.stringify({csrf_token: jeton, lue: case_.checked})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) return;
+      case_.closest('.de-validation-etape').classList.toggle('is-faite', d.lue);
+      var msg = document.getElementById('b1-etat-msg');
+      if (msg && !d.terminee) {
+        msg.textContent = d.lue ? 'Lecture cochée. Il reste le quiz.' : 'Il reste deux étapes.';
+      }
+    }).catch(function () { /* hors ligne : rien n'est perdu, on recochera */ });
+  });
+})();
+</script>
+{% endblock %}

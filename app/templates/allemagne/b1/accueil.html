@@ -1,0 +1,96 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- Page d'accueil du programme B1 — les 12 modules du parcours.
+    Deux boutons distincts : Leçons / Exercices. Jamais mélangés (Partie 1). -#}
+
+{% block title %}Programme B1 · Deutsch{% endblock %}
+{% block page_title %}Programme d'allemand B1{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ etat.faites }}/{{ etat.total_lecons }} leçons · {{ etat.part_globale }} % du programme</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <div class="de-chips">
+    <span class="de-chip"><strong>{{ etat.faites }}/{{ etat.total_lecons }}</strong>
+      leçons terminées</span>
+    <span class="de-chip"><strong>{{ etat.part_globale }} %</strong> du programme</span>
+    <span class="de-chip"><strong>{{ etat.exercices }}</strong> exercices</span>
+    <span class="de-chip">{{ etat.modules_prets }}/{{ etat.modules_prevus }} modules ouverts</span>
+  </div>
+  <h2 class="de-hero-titre">Programme d'allemand <span class="de-or">B1</span></h2>
+  <p class="de-hero-desc">
+    Douze modules, du futur au Konjunktiv II en passant par le passif. Chaque
+    module se lit d'un côté et s'exerce de l'autre : les leçons expliquent,
+    les exercices vérifient. Rien n'est mélangé.
+  </p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--or" href="{{ url_for('b1.lecons') }}">{{ icon('book-open', 15) }} Leçons</a>
+    <a class="de-btn" href="{{ url_for('b1.exercices') }}">{{ icon('edit', 15) }} Exercices</a>
+    <a class="de-btn" href="{{ url_for('b1.competences') }}">{{ icon('play', 15) }} Les 4 compétences</a>
+  </div>
+</section>
+
+{# ------------------------------ Les modules ------------------------- #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🗺️</span> Les 12 modules
+    <span class="de-compte">{{ etat.modules_prets }} prêts</span></div>
+
+  <div class="de-grille de-grille--2">
+    {% for m in etat.modules %}
+    <article class="de-module{{ ' is-ouvert' if m.disponible else ' is-attente' }}">
+      <div class="de-module-tete">
+        <span class="de-module-num">{{ '%02d'|format(m.numero) }}</span>
+        <div class="de-module-titres">
+          <h3 class="de-module-de">{{ m.titre_de }}</h3>
+          <p class="de-module-fr">{{ m.titre_fr }}</p>
+        </div>
+        {% if m.disponible %}
+        <span class="de-module-part">{{ m.part }} %</span>
+        {% endif %}
+      </div>
+
+      {% if m.disponible %}
+      <p class="de-module-resume">{{ m.resume_fr }}</p>
+      <p class="de-module-gram"><strong>Grammaire :</strong> {{ m.grammaire }}</p>
+      <p class="de-module-source">{{ m.chapitre }}</p>
+      <div class="de-module-barre" role="progressbar" aria-valuenow="{{ m.part }}"
+           aria-valuemin="0" aria-valuemax="100" aria-label="Avancement du module {{ m.numero }}">
+        <span style="width:{{ m.part }}%"></span>
+      </div>
+      <div class="de-module-pied">
+        <span class="de-module-meta">{{ m.faites }}/{{ m.nb_lecons }} leçons</span>
+        <div class="de-module-actions">
+          <a class="de-btn de-btn--sm" href="{{ url_for('b1.lecons') }}#{{ m.cle }}">Leçons</a>
+          <a class="de-btn de-btn--sm de-btn--fantome" href="{{ url_for('b1.exercices') }}#ex-{{ m.cle }}">Exercices</a>
+        </div>
+      </div>
+      {% else %}
+      <p class="de-module-resume">Ce module est en préparation. Les leçons déjà
+        écrites des autres modules restent accessibles.</p>
+      <p class="de-module-gram"><strong>Grammaire prévue :</strong> à préciser
+        lors de la rédaction.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---------------------- Note pédagogique ------------------------ #}
+<section class="de-bloc" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">📌</span> Comment ça marche</div>
+  <ul class="de-puces">
+    <li><strong>Une leçon est terminée</strong> quand vous avez coché sa lecture
+      <em>et</em> obtenu au moins 70 % au quiz d'application. Les deux comptent :
+      lire ne suffit pas, et un quiz réussi sans lecture non plus.</li>
+    <li><strong>Le score ne redescend jamais.</strong> Si vous refaites un quiz et
+      obtenez moins, votre meilleur score est conservé.</li>
+    <li><strong>Chaque tentative est gardée.</strong> L'historique de la page
+      Progression conserve toutes vos tentatives, avec leurs réponses.</li>
+    <li><strong>Le programme suit un manuel</strong> — <em>Netzwerk neu B1</em>,
+      Klett — pour la progression grammaticale. Les textes, dialogues et
+      exercices de cette plateforme sont écrits pour vous : aucune page n'est
+      reproduite.</li>
+  </ul>
+</section>
+
+{% endblock %}

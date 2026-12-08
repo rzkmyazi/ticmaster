@@ -341,7 +341,10 @@ def test_l_api_exige_une_connexion(d_client):
 def test_l_onglet_demarches_est_dans_la_navigation():
     html = (GABARITS / "_onglets.html").read_text(encoding="utf-8")
     assert "allemagne.demarches_page" in html
-    assert len(re.findall(r'class="de-onglet\{\{', html)) == 11
+    # Build 1.043.0 : le programme B1 ajoute une entrée « Programme B1 »,
+    # qui pointe vers une route réelle (b1.accueil). Onze + une = douze.
+    assert len(re.findall(r'class="de-onglet\{\{', html)) == 12
+    assert "b1.accueil" in html, "l'onglet ajouté doit pointer vers une route réelle"
 
 
 def test_l_accueil_affiche_les_chiffres_verifies(inscrit):

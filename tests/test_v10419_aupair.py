@@ -59,6 +59,13 @@ PAGES_ALLEMAGNE = [
     "/allemagne/espace",
     "/allemagne/api/calendrier",   # JSON : doit répondre sans planter aussi
     "/allemagne/api/assistante/sans-reponse",   # admin seulement, mais pas de 500
+    # Build 1.043.0 — PROGRAMME B1 : ses pages entrent dans le balayage, elles
+    # sont donc vérifiées pour les sept rôles comme les autres.
+    "/allemagne/b1/",
+    "/allemagne/b1/lecons",
+    "/allemagne/b1/exercices",
+    "/allemagne/b1/competences",
+    "/allemagne/b1/progression",
 ]
 
 

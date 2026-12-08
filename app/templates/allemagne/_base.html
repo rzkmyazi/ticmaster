@@ -10,6 +10,11 @@
 
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/deutsch.css') }}">
+{#- Build 1.043.0 — la feuille du programme B1 n'est chargée que sur ses pages :
+    elle ne peut donc rien changer à l'existant A1/A2. -#}
+{% if b1_actif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/deutsch_b1.css') }}">
+{% endif %}
 {% endblock %}
 
 {% block content %}

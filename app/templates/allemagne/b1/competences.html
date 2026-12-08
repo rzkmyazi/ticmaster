@@ -1,0 +1,314 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- LES QUATRE COMPÉTENCES — Lesen, Hören, Schreiben, Sprechen (Partie 9).
+    Le Hören utilise un vrai fichier audio ; la transcription reste fermée
+    jusqu'à la correction. -#}
+
+{% block title %}Les 4 compétences · B1{% endblock %}
+{% block page_title %}Les quatre compétences{% endblock %}
+{% block page_subtitle %}<p class="page-sub">Lire · Écouter · Écrire · Parler — Module 01</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre" style="font-size:clamp(1.1rem,2.4vw,1.5rem)">
+    Les quatre compétences <span class="de-or">B1</span>
+  </h2>
+  <p class="de-hero-desc">
+    Un examen B1 évalue quatre choses, et chacune s'entraîne séparément.
+    L'écoute se fait sur un <strong>vrai enregistrement</strong> : le texte
+    n'est pas une écoute déguisée.
+  </p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.accueil') }}">{{ icon('arrow-left', 15) }} Le programme</a>
+    <a class="de-btn de-btn--sm de-btn--fantome" href="{{ url_for('b1.progression') }}">{{ icon('chart', 15) }} Ma progression</a>
+  </div>
+</section>
+
+{# =============================== LESEN ============================= #}
+{% for bloc in bloc.lesen %}
+<section class="de-bloc" style="margin-top:1rem" id="{{ bloc.cle }}">
+  <div class="de-bloc-titre"><span aria-hidden="true">📖</span> Lesen — Lire
+    <span class="de-compte">{{ bloc.minutes }} min</span></div>
+  <p class="de-texte-fr"><strong>{{ bloc.titre_de }}</strong> — {{ bloc.titre_fr }}</p>
+  <p class="de-texte-fr">{{ bloc.consigne_fr }}</p>
+
+  {% for partie in bloc.texte %}
+  <article class="de-lecture">
+    <h3 class="de-cours-titre">{{ partie.titre }}</h3>
+    {% for p in partie.paragraphes %}<p class="de-lecture-p">{{ p }}</p>{% endfor %}
+  </article>
+  {% endfor %}
+
+  <details class="de-details">
+    <summary>Aide au vocabulaire — {{ bloc.vocabulaire_aide|length }} mots</summary>
+    <div class="de-tab-enveloppe">
+      <table class="de-tab">
+        <thead><tr><th>Allemand</th><th>Français</th></tr></thead>
+        <tbody>
+          {% for paire in bloc.vocabulaire_aide %}
+          <tr><td class="de-mot-de">{{ paire[0] }}</td><td>{{ paire[1] }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <p class="de-texte-fr" style="margin-top:.8rem">
+    <strong>{{ bloc.questions|length }} questions</strong> — répondez sans
+    revenir au texte, comme à l'examen.</p>
+
+  <form class="b1-quiz" data-cle="{{ bloc.cle }}">
+    {% for q in bloc.questions %}
+    {% set i = loop.index0 %}
+    <fieldset class="de-question" data-kind="{{ 'qcm' if q.choix else 'vf' }}">
+      <legend class="de-question-titre">
+        <span class="de-question-num">{{ loop.index }}</span> {{ q.q }}</legend>
+      {% if q.choix %}
+      <div class="de-choix">
+        {% for c in q.choix %}
+        <label class="de-choix-item">
+          <input type="radio" name="q{{ i }}" value="{{ loop.index0 }}"><span>{{ c }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="de-choix de-choix--vf">
+        <label class="de-choix-item"><input type="radio" name="q{{ i }}" value="1"><span>Vrai</span></label>
+        <label class="de-choix-item"><input type="radio" name="q{{ i }}" value="0"><span>Faux</span></label>
+      </div>
+      {% endif %}
+    </fieldset>
+    {% endfor %}
+    <div class="de-form-pied">
+      <button type="submit" class="de-btn de-btn--or">{{ icon('check', 15) }} Corriger</button>
+      <span class="de-texte-fr b1-statut"></span>
+    </div>
+  </form>
+  <div class="de-corrections" hidden></div>
+</section>
+{% endfor %}
+
+{# =============================== HÖREN ============================= #}
+{% for bloc in bloc.hoeren %}
+<section class="de-bloc" style="margin-top:1rem" id="{{ bloc.cle }}">
+  <div class="de-bloc-titre"><span aria-hidden="true">🎧</span> Hören — Écouter
+    <span class="de-compte">{{ (bloc.duree_secondes // 60) }} min
+      {{ '%02d'|format(bloc.duree_secondes % 60) }}</span></div>
+  <p class="de-texte-fr"><strong>{{ bloc.titre_de }}</strong> — {{ bloc.titre_fr }}</p>
+  <p class="de-texte-fr">{{ bloc.consigne_fr }}</p>
+
+  <audio class="de-audio" controls preload="metadata" src="{{ url_for('static', filename=bloc.audio) }}">
+    Votre navigateur ne peut pas lire cet audio :
+    <a href="{{ url_for('static', filename=bloc.audio) }}">télécharger l'enregistrement</a>.
+  </audio>
+
+  <form class="b1-quiz" data-cle="{{ bloc.cle }}">
+    {% for q in bloc.questions %}
+    {% set i = loop.index0 %}
+    <fieldset class="de-question">
+      <legend class="de-question-titre">
+        <span class="de-question-num">{{ loop.index }}</span> {{ q.q }}</legend>
+      {% if q.choix %}
+      <div class="de-choix">
+        {% for c in q.choix %}
+        <label class="de-choix-item">
+          <input type="radio" name="q{{ i }}" value="{{ loop.index0 }}"><span>{{ c }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="de-choix de-choix--vf">
+        <label class="de-choix-item"><input type="radio" name="q{{ i }}" value="1"><span>Vrai</span></label>
+        <label class="de-choix-item"><input type="radio" name="q{{ i }}" value="0"><span>Faux</span></label>
+      </div>
+      {% endif %}
+    </fieldset>
+    {% endfor %}
+    <div class="de-form-pied">
+      <button type="submit" class="de-btn de-btn--or">{{ icon('check', 15) }} Corriger</button>
+      <span class="de-texte-fr b1-statut"></span>
+    </div>
+  </form>
+  <div class="de-corrections" hidden></div>
+
+  <details class="de-details" id="transcription-{{ bloc.cle }}">
+    <summary>Transcription — à ouvrir seulement après avoir répondu</summary>
+    <div class="de-transcription">
+      {% for ligne in bloc.transcription %}
+      <p class="de-replique-de"><strong>{{ ligne[0] }} :</strong> {{ ligne[1] }}</p>
+      {% endfor %}
+    </div>
+  </details>
+</section>
+{% endfor %}
+
+{# ============================ SCHREIBEN ============================ #}
+{% for bloc in bloc.schreiben %}
+<section class="de-bloc" style="margin-top:1rem" id="{{ bloc.cle }}">
+  <div class="de-bloc-titre"><span aria-hidden="true">✍️</span> Schreiben — Écrire
+    <span class="de-compte">{{ bloc.longueur }}</span></div>
+  <p class="de-texte-fr"><strong>{{ bloc.titre_de }}</strong> — {{ bloc.titre_fr }}</p>
+  <p class="de-texte-fr">{{ bloc.consigne_fr }}</p>
+
+  <h3 class="de-cours-titre">Points obligatoires</h3>
+  <ul class="de-puces">{% for p in bloc.points_obligatoires %}<li>{{ p }}</li>{% endfor %}</ul>
+
+  <h3 class="de-cours-titre">Modèle allemand</h3>
+  <div class="de-modele">{% for p in bloc.modele_de %}<p class="de-replique-de">{{ p }}</p>{% endfor %}</div>
+  <details class="de-details">
+    <summary>Traduction du modèle</summary>
+    <div class="de-modele">{% for p in bloc.modele_fr %}<p class="de-replique-fr">{{ p }}</p>{% endfor %}</div>
+  </details>
+
+  <h3 class="de-cours-titre">Grille de notation — {{ bloc.grille|sum(attribute='points') }} points</h3>
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <thead><tr><th>Critère</th><th>Points</th><th>Ce qu'on attend</th></tr></thead>
+      <tbody>
+        {% for g in bloc.grille %}
+        <tr><td><strong>{{ g.critere }}</strong></td><td>{{ g.points }}</td><td>{{ g.attendu }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="de-texte-fr" style="margin-top:.6rem">{{ bloc.barreme_fr }}</p>
+
+  <h3 class="de-cours-titre">Votre texte</h3>
+  <textarea class="de-redaction" rows="8" lang="de"
+            placeholder="Écrivez ici vos 80 à 100 mots…"></textarea>
+  <p class="de-texte-fr" style="margin:.4rem 0 0">
+    <span class="b1-compteur">0 mot</span> · la rédaction est conservée dans
+    votre navigateur pendant que vous travaillez ; recopiez-la ici pour la
+    garder à long terme.</p>
+</section>
+{% endfor %}
+
+{# ============================= SPRECHEN ============================ #}
+{% for bloc in bloc.sprechen %}
+<section class="de-bloc" style="margin-top:1rem" id="{{ bloc.cle }}">
+  <div class="de-bloc-titre"><span aria-hidden="true">🗣️</span> Sprechen — Parler
+    <span class="de-compte">{{ bloc.minutes }} min</span></div>
+  <p class="de-texte-fr"><strong>{{ bloc.titre_de }}</strong> — {{ bloc.titre_fr }}</p>
+  <p class="de-texte-fr">{{ bloc.consigne_fr }}</p>
+
+  {% for t in bloc.taches %}
+  <article class="de-cours-partie">
+    <h3 class="de-cours-titre">{{ t.titre }}</h3>
+    <p class="de-texte-fr">{{ t.consigne_fr }}</p>
+
+    <div class="de-modele">
+      {% for ligne in t.modele_de.split('\n') %}<p class="de-replique-de">{{ ligne }}</p>{% endfor %}
+    </div>
+    <details class="de-details">
+      <summary>Traduction du modèle</summary>
+      <div class="de-modele">
+        {% for ligne in t.modele_fr.split('\n') %}<p class="de-replique-fr">{{ ligne }}</p>{% endfor %}
+      </div>
+    </details>
+
+    <h4 class="de-cours-titre">Expressions à réutiliser</h4>
+    <div class="de-tab-enveloppe">
+      <table class="de-tab">
+        <thead><tr><th>Allemand</th><th>Français</th></tr></thead>
+        <tbody>
+          {% for e in t.expressions %}
+          <tr><td class="de-mot-de">{{ e[0] }}</td><td>{{ e[1] }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  {% endfor %}
+
+  <h3 class="de-cours-titre">Auto-évaluation — cochez honnêtement</h3>
+  <ul class="de-puces de-auto-eval">
+    {% for c in bloc.critere_auto_evaluation %}
+    <li><label><input type="checkbox"> {{ c }}</label></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var jeton = document.querySelector('meta[name="csrf-token"]');
+  jeton = jeton ? jeton.content : '';
+
+  function echapper(t) {
+    return String(t == null ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // ---- Quiz Lesen / Hören : même moteur que les exercices ----
+  document.querySelectorAll('.b1-quiz').forEach(function (form) {
+    var cle = form.dataset.cle;
+    var statut = form.querySelector('.b1-statut');
+    var zone = form.parentElement.querySelector('.de-corrections');
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var reponses = [];
+      form.querySelectorAll('.de-question').forEach(function (fs) {
+        var coche = fs.querySelector('input[type=radio]:checked');
+        if (!coche) { reponses.push(null); return; }
+        reponses.push(fs.dataset.kind === 'vf' ? coche.value === '1'
+                                               : parseInt(coche.value, 10));
+      });
+      statut.textContent = 'Correction…';
+
+      fetch('/allemagne/b1/api/competence/' + encodeURIComponent(cle) + '/corriger', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': jeton},
+        credentials: 'same-origin',
+        body: JSON.stringify({reponses: reponses, csrf_token: jeton})
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.ok) { statut.textContent = 'Échec de la correction.'; return; }
+        statut.textContent = d.score + '/' + d.total + ' · ' + d.pourcentage + ' %' +
+          (d.reussite ? ' — réussi' : ' — à refaire');
+        zone.hidden = false;
+        zone.innerHTML = '';
+        d.detail.forEach(function (item) {
+          var bonne = item.bonne;
+          if (bonne === true) bonne = 'Vrai';
+          else if (bonne === false) bonne = 'Faux';
+          var bloc = document.createElement('div');
+          bloc.className = 'de-correction ' + (item.juste ? 'is-juste' : 'is-faux');
+          bloc.innerHTML =
+            '<p class="de-corr-tete"><span class="de-corr-marque">' +
+            (item.juste ? '✓' : '✗') + '</span><span class="de-corr-question">' +
+            echapper(item.question) + '</span></p>' +
+            '<p class="de-corr-ligne"><span>Votre réponse</span><strong>' +
+            (echapper(item.donnee_texte || item.donnee) || '<em>vide</em>') + '</strong></p>' +
+            '<p class="de-corr-ligne"><span>Bonne réponse</span><strong>' +
+            echapper(item.bonne_texte || bonne) + '</strong></p>' +
+            '<p class="de-corr-pourquoi">' + echapper(item.explication) + '</p>';
+          zone.appendChild(bloc);
+        });
+      }).catch(function () { statut.textContent = 'Réseau indisponible.'; });
+    });
+  });
+
+  // ---- Compteur de mots de la rédaction ----
+  document.querySelectorAll('.de-redaction').forEach(function (zone) {
+    var compteur = zone.parentElement.querySelector('.b1-compteur');
+    if (!compteur) return;
+    var cleStockage = 'b1-redaction-' + (zone.closest('.de-bloc').id || 'x');
+    try { if (localStorage.getItem(cleStockage)) zone.value = localStorage.getItem(cleStockage); } catch (e) {}
+    function maj() {
+      var mots = zone.value.trim() ? zone.value.trim().split(/\s+/).length : 0;
+      compteur.textContent = mots + ' mot' + (mots > 1 ? 's' : '');
+    }
+    zone.addEventListener('input', function () {
+      maj();
+      try { localStorage.setItem(cleStockage, zone.value); } catch (e) {}
+    });
+    maj();
+  });
+})();
+</script>
+{% endblock %}

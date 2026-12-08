@@ -43,3 +43,7 @@ node_modules/
 
 # Sauvegardes automatiques (générées au démarrage)
 instance/sauvegardes/
+
+# Documents privés : jamais versionnés
+ACCES-*.md
+*-MOTS-DE-PASSE.md

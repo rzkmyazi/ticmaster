@@ -1,0 +1,63 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+{#- SECTION EXERCICES — banque indépendante. Aucune leçon ici (Partie 1). -#}
+
+{% block title %}Exercices B1 · Deutsch{% endblock %}
+{% block page_title %}Exercices d'allemand B1{% endblock %}
+{% block page_subtitle %}<p class="page-sub">{{ etat.exercices }} exercices · correction expliquée · 3 niveaux</p>{% endblock %}
+
+{% block de_contenu %}
+
+<section class="de-hero">
+  <h2 class="de-hero-titre" style="font-size:clamp(1.1rem,2.4vw,1.5rem)">
+    Exercices <span class="de-or">B1</span>
+  </h2>
+  <p class="de-hero-desc">
+    Une banque indépendante des leçons. Chaque question est corrigée une par
+    une : votre réponse, la bonne réponse, et <strong>pourquoi</strong>.
+  </p>
+  <div class="de-hero-actions">
+    <a class="de-btn de-btn--sm" href="{{ url_for('b1.accueil') }}">{{ icon('arrow-left', 15) }} Le programme</a>
+    <a class="de-btn de-btn--sm de-btn--fantome" href="{{ url_for('b1.lecons') }}">{{ icon('book-open', 15) }} Section Leçons</a>
+  </div>
+</section>
+
+{% for lecon_cle, liste in groupes.items() %}
+<section class="de-bloc" id="ex-{{ lecon_cle }}" style="margin-top:1rem">
+  <div class="de-bloc-titre">
+    <span aria-hidden="true">✏️</span>
+    {% if lecon_cle %}{{ lecon_cle|upper }}{% else %}Test de révision{% endif %}
+    <span class="de-compte">{{ liste|length }} exercices</span>
+  </div>
+
+  <div class="de-grille">
+    {% for item in liste %}
+    {% set ex = item.obj %}{% set d = item.dernier %}
+    <a class="de-ex-carte" href="{{ url_for('b1.exercice_page', cle=ex.cle) }}">
+      <div class="de-ex-tete">
+        <span class="de-ex-type">{{ ex.type|replace('_', ' ') }}</span>
+        <span class="de-ex-niveau de-ex-niveau--{{ ex.difficulte }}">{{ ex.difficulte }}</span>
+      </div>
+      <p class="de-ex-consigne">{{ ex.consigne }}</p>
+      <p class="de-ex-meta">
+        {{ ex.points }} point{{ 's' if ex.points > 1 }}
+        {% if d %}
+        · <strong style="color:{{ 'var(--de-ok)' if d.reussite else 'var(--de-attente)' }}">
+            {{ d.pourcentage }} %</strong>
+        {% else %}
+        · pas encore fait
+        {% endif %}
+      </p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if not groupes %}
+<section class="de-bloc" style="margin-top:1rem">
+  <p class="de-texte-fr" style="margin:0">Aucun exercice n'est encore publié.</p>
+</section>
+{% endif %}
+
+{% endblock %}

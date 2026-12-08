@@ -61,6 +61,20 @@ def create_app(config_object: str | None = None) -> Flask:
                     app.logger.info("Colonnes ajoutées à la base : %s", ", ".join(applied))
                 ensure_indexes()
 
+                # Build 1.043.0 — contenu du programme B1. Idempotent et non
+                # destructeur : met à jour l'existant, archive l'ancien état,
+                # ne supprime jamais une leçon ni un résultat d'apprenant.
+                if not app.config.get("TESTING"):
+                    try:
+                        from .b1_chargement import charger_module01
+
+                        bilan = charger_module01()
+                        app.logger.info(
+                            "Programme B1 chargé : %s leçons, %s exercices",
+                            bilan["lecons"], bilan["exercices"])
+                    except Exception:  # pragma: no cover
+                        app.logger.exception("Chargement du programme B1 ignoré")
+
                 # V2.4 : les cinq matières fondatrices (TIC, Histoire-Géographie,
                 # EPS, Anglais, Philosophie). Idempotent : ne s'exécute qu'une
                 # fois, ne modifie ni ne supprime aucune donnée existante.
@@ -365,6 +379,12 @@ def create_app(config_object: str | None = None) -> Flask:
     # son propre préfixe /allemagne et n'ajoute que des tables neuves.
     from .blueprints.allemagne import bp as allemagne_bp
     app.register_blueprint(allemagne_bp)
+
+    # Build 1.043.0 — PROGRAMME D'ALLEMAND B1 : leçons, exercices et quatre
+    # compétences, sous /allemagne/b1. Séparé du parcours A1/A2 existant :
+    # aucune route, aucun gabarit, aucune table n'est réutilisé de force.
+    from .blueprints.b1 import bp as b1_bp
+    app.register_blueprint(b1_bp)
 
     # Build 1.040.0 — GESTION DES ÉTUDIANTS DEUTSCH : espace Super Admin
     # (création, rôle, niveau, autorisations exceptionnelles, suspension).
