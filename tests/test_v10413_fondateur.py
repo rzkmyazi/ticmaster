@@ -219,7 +219,16 @@ def test_le_depot_ne_contient_plus_l_ancienne_signature():
                # l'ADRESSE de déploiement (`https://myazirzk1.pythonanywhere.com`).
                # Ce n'est pas une signature affichée : le test vise l'application.
                and not t.endswith(("tools/pw_prod_10416.py",
-                                   "docs/ASSISTANTE-1.041.6.md"))]
+                                   "docs/ASSISTANTE-1.041.6.md"))
+               # La configuration de déploiement nomme le COMPTE du fondateur
+               # (variable d'environnement). C'est un identifiant de connexion,
+               # pas la signature retirée au build 1.041 : le test vise ce qui
+               # s'affiche aux visiteurs.
+               and not t.endswith("northflank.yaml")
+               # La base de données n'est pas du code : `/instance/` est exclu
+               # du dépôt par .gitignore, et un nom d'utilisateur y est une
+               # donnée légitime, pas une trace de signature.
+               and "/instance/" not in t]
     assert trouves == [], f"traces restantes : {trouves}"
 
 

@@ -202,19 +202,42 @@ def test_heures_calmes_gerees(app):
 
 
 def test_heure_calme_bloque_tout_sauf_urgence(app):
+    """La plage calme est calée sur l'heure RÉELLE, pour rester juste.
+
+    Deux versions précédentes de ce test étaient fausses, et les deux de la
+    même façon : elles supposaient une heure au lieu de la constater.
+
+    1. La plage « 0 → 23 » était présentée comme « toute la journée calme »,
+       mais elle s'arrête à 22 h 59 : à 23 h, le test échouait. Il passait
+       23 heures sur 24 — vert le jour, rouge la nuit (constaté le 8/12/2026).
+    2. Le corriger en fixant midi ne marchait pas non plus : le devoir était
+       créé à « maintenant + 2 h » sur l'horloge réelle, alors que l'analyse
+       tournait à midi. L'échéance semblait donc à dix heures, plus urgente.
+
+    On constate l'heure locale, et on pose une plage qui la contient. Le test
+    passe à toute heure du jour, et il teste bien ce qu'il annonce.
+    """
+    from app.notifications_intelligentes import maintenant_local
+    from app.models import utcnow
+
+    heure_locale = maintenant_local(utcnow()).hour
+    # Plage qui contient l'heure courante : elle exclut une seule heure, la
+    # suivante, et couvre donc toujours « maintenant ».
+    calme_debut, calme_fin = (heure_locale + 2) % 24, (heure_locale + 1) % 24
+
     eleve = _eleve()
     module = _module()
-    _devoir(module, heures=30, titre="Pas urgent")     # normal : bloqué la nuit
+    _devoir(module, heures=30, titre="Pas urgent")     # normal : bloqué
     utilisateur = db.session.get(User, eleve)
     utilisateur.set_pref("notifications_veille",
-                         {"calme_debut": 0, "calme_fin": 23})   # toute la journée calme
+                         {"calme_debut": calme_debut, "calme_fin": calme_fin})
     db.session.commit()
 
-    assert appliquer(utilisateur) == 0
+    assert appliquer(utilisateur) == 0, "un rappel normal ne doit pas passer en heure calme"
 
     # Une échéance à 2 h reste prioritaire et passe malgré les heures calmes.
     _devoir(module, heures=2, titre="Urgent la nuit")
-    assert appliquer(db.session.get(User, eleve)) >= 1
+    assert appliquer(db.session.get(User, eleve)) >= 1, "une urgence doit passer"
 
 
 def test_plafond_quotidien_respecte(app):

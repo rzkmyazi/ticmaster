@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{# Surveillance du bouclier — réservée au fondateur.
+   Répond à une question : « est-ce qu'on m'attaque, là, maintenant ? » #}
+
+{% block title %}Bouclier{% endblock %}
+{% block page_title %}Bouclier{% endblock %}
+{% block page_subtitle %}
+<p class="page-sub">Ce que le site a repoussé, et depuis quelle adresse</p>
+{% endblock %}
+
+{% block content %}
+
+<div class="stats-grid mb-2">
+  <div class="stat">
+    <span class="stat-label">État</span>
+    <div class="stat-value" style="font-size:1rem">{{ 'Actif' if etat.actif else 'Inactif' }}</div>
+    <div class="stat-foot text-xs text-muted">filtre à chaque requête</div>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Essais par adresse</span>
+    <div class="stat-value">{{ etat.connexions_max }}</div>
+    <div class="stat-foot text-xs text-muted">avant blocage temporaire</div>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Balayages tolérés</span>
+    <div class="stat-value">{{ etat.balayages_max }}</div>
+    <div class="stat-foot text-xs text-muted">avant quarantaine</div>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Adresses suivies</span>
+    <div class="stat-value">{{ etat.adresses_surveillees }}</div>
+    <div class="stat-foot text-xs text-muted">en mémoire du processus</div>
+  </div>
+</div>
+
+<section class="card mb-2">
+  <div class="card-head">
+    <h2 class="card-title">Dernières tentatives repoussées</h2>
+  </div>
+  <div class="card-body">
+    {% if evenements %}
+    <div class="tableau-defilant">
+      <table class="table table-sm">
+        <thead>
+          <tr><th>Quand</th><th>Ce qui a été tenté</th><th>Depuis</th></tr>
+        </thead>
+        <tbody>
+          {% for e in evenements %}
+          <tr>
+            <td class="text-muted text-xs">{{ e.quand }}</td>
+            <td>
+              <strong>{{ e.action }}</strong>
+              {% if e.cible %}<br><span class="mono text-xs">{{ e.cible }}</span>{% endif %}
+            </td>
+            <td><span class="mono text-xs">{{ e.adresse or '—' }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-sm text-muted">
+      Aucune tentative repoussée pour l'instant. C'est une bonne nouvelle, pas
+      une preuve d'invulnérabilité : un site sans visiteur n'est jamais attaqué.
+    </p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card mb-2">
+  <div class="card-head">
+    <h2 class="card-title">Ce que le bouclier ne fait pas</h2>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-warning">
+      <strong>Aucun site n'est impossible à pirater.</strong> Ce qui suit est
+      vrai, et il vaut mieux le lire maintenant :
+    </div>
+    <ul class="liste-puces text-sm">
+      <li>Le bouclier arrête les <strong>robots</strong> et les balayages
+        automatiques. Il n'arrête pas une personne déterminée qui vise
+        <em>votre compte</em> — d'où le mot de passe long, unique, jamais
+        réutilisé ailleurs.</li>
+      <li>Les compteurs vivent dans la mémoire du processus. Si le site tournait
+        un jour sur plusieurs instances, ils ne seraient plus partagés : il
+        faudrait Redis.</li>
+      <li>Le vrai risque d'un site comme celui-ci n'est pas technique : c'est
+        un mot de passe partagé entre deux personnes, ou noté sur un papier
+        photographié. Aucun code ne protège de cela.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Ce qui est déjà en place</h2>
+  </div>
+  <div class="card-body">
+    <ul class="liste-puces text-sm">
+      <li><strong>Mots de passe</strong> : Argon2id, jamais de texte clair.</li>
+      <li><strong>Anti-CSRF</strong> : jeton vérifié sur chaque formulaire ; un
+        site tiers ne peut pas agir à votre place.</li>
+      <li><strong>Anti-XSS</strong> : contenu échappé par défaut et politique de
+        sécurité du contenu qui bloque les scripts étrangers.</li>
+      <li><strong>Sessions</strong> : cookies <span class="mono">HttpOnly</span>,
+        <span class="mono">SameSite=Lax</span>,
+        <span class="mono">Secure</span> en production ; révocables à distance.</li>
+      <li><strong>Fichiers envoyés</strong> : signature binaire vérifiée — un
+        programme renommé en <span class="mono">.png</span> est refusé.</li>
+      <li><strong>Transferts</strong> : HTTPS obligatoire, HSTS actif.</li>
+      <li><strong>Administration</strong> : les 88 routes vérifient le rôle, les
+        sauvegardes sont réservées au fondateur.</li>
+    </ul>
+  </div>
+</section>
+
+{% endblock %}

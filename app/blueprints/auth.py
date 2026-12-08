@@ -307,16 +307,36 @@ def login():
     remember = False
 
     if request.method == "POST":
+        # Bouclier : arrête une adresse qui essaie des milliers de mots de
+        # passe. Le compteur par compte existait déjà ; celui par adresse
+        # empêche un robot de changer de compte à chaque essai. Le seuil est
+        # très haut À DESSEIN : un test du dépôt protège le droit d'entrer
+        # après plusieurs fautes de frappe, et une classe partage souvent une
+        # seule adresse publique.
+        from .. import bouclier
+
+        permis, attente = bouclier.autoriser_connexion()
+        if not permis:
+            log_audit("bouclier.connexions",
+                      details=f"{bouclier.ip_reelle()} — trop d'essais")
+            return render_template(
+                "errors/429.html",
+                message="Trop de tentatives depuis votre connexion. "
+                        f"Patientez {max(1, attente // 60)} minutes.",
+            ), 429
+
         identifier = (request.form.get("identifier") or "").strip()
         remember = (request.form.get("remember") or "").lower() in ("1", "on", "true", "yes", "oui")
         result = attempt_login(identifier, request.form.get("password") or "", remember)
 
         if result["status"] == "ok":
+            bouclier.oublier_connexions()
             return sign_in_response(
                 result, remember, request.args.get("next") or request.form.get("next")
             )
         if result["status"] == "limited":
             return render_template("errors/429.html", message=result["message"]), 429
+        bouclier.noter_connexion_echouee()
         error = result.get("error")
 
     return render_template(

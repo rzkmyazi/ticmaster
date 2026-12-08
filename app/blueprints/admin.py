@@ -2438,6 +2438,36 @@ def statistics():
                            notions=notions, relances=relances)
 
 
+@bp.route("/bouclier")
+@super_admin_required
+def bouclier_etat():
+    """Surveillance du bouclier : ce qui a été repoussé, et d'où.
+
+    On lit le journal d'audit plutôt qu'un second compteur : une seule source
+    de vérité, et les tentatives survivent au redémarrage du processus.
+    """
+    from .. import bouclier as bcl
+    from ..models import AuditLog
+
+    lignes = (
+        AuditLog.query
+        .filter(or_(AuditLog.action.like("bouclier.%"),
+                    AuditLog.action.like("auth.rate_limited")))
+        .order_by(AuditLog.created_at.desc())
+        .limit(60)
+        .all()
+    )
+    evenements = [{
+        "quand": l.created_at.strftime("%d/%m %H:%M") if l.created_at else "—",
+        "action": l.action.replace("bouclier.", "").replace(".", " "),
+        "cible": (l.target or "")[:100],
+        "adresse": (l.details or "")[:40],
+    } for l in lignes]
+
+    return render_template("admin/bouclier.html", etat=bcl.resume_etat(),
+                           evenements=evenements)
+
+
 @bp.route("/sauvegardes")
 @super_admin_required
 def backups():

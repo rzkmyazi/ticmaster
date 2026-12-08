@@ -8,7 +8,8 @@ from datetime import timedelta
 from pathlib import Path
 
 from flask import (
-    Flask, g, jsonify, make_response, redirect, render_template, request, session, url_for,
+    Flask, abort, g, jsonify, make_response, redirect, render_template, request,
+    session, url_for,
 )
 from werkzeug.exceptions import HTTPException
 
@@ -247,6 +248,31 @@ def create_app(config_object: str | None = None) -> Flask:
         return url
 
     app.jinja_env.globals["url_for"] = _url_for_versionne
+
+    # ---------------- Bouclier ----------------
+    from . import bouclier
+
+    @app.before_request
+    def _bouclier():
+        """Filtre appliqué avant toute vue : un balayage connu n'atteint
+        jamais le code de l'application."""
+        chemin = request.path or "/"
+
+        if bouclier.extension_interdite(chemin):
+            bouclier.noter_balayage()
+            log_audit("bouclier.extension", target=chemin[:120],
+                      details=bouclier.ip_reelle())
+            abort(404)
+
+        if bouclier.en_quarantaine(chemin):
+            return ("Trop de requêtes inhabituelles. Réessayez dans quelques "
+                    "minutes.", 429)
+
+        if bouclier.est_balayage(chemin):
+            n = bouclier.noter_balayage()
+            log_audit("bouclier.balayage", target=chemin[:120],
+                      details=f"{bouclier.ip_reelle()} — {n}e tentative")
+            abort(404)
 
     @app.after_request
     def _security_headers(response):

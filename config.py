@@ -69,6 +69,19 @@ class Config:
     LOGIN_IP_MAX_ATTEMPTS = int(os.environ.get("LOGIN_IP_MAX_ATTEMPTS", "40"))
     LOGIN_IP_WINDOW_MINUTES = int(os.environ.get("LOGIN_IP_WINDOW_MINUTES", "10"))
 
+    # --- Bouclier (voir app/bouclier.py) ----------------------------------
+    # Réglables par l'hébergeur sans toucher au code. Valeurs tolérantes : mieux
+    # vaut laisser passer un robot d'indexation que bloquer un élève.
+    BOUCLIER_ACTIF = os.environ.get("BOUCLIER_ACTIF", "1") == "1"
+    # 60 essais par quart d'heure : un robot en fait des milliers, une personne
+    # qui se trompe dix fois reste très en dessous. Une classe partage souvent
+    # une seule adresse publique — bloquer trop tôt punirait tout le monde.
+    BOUCLIER_CONNEXIONS_MAX = int(os.environ.get("BOUCLIER_CONNEXIONS_MAX", "60"))
+    BOUCLIER_CONNEXIONS_FENETRE = int(os.environ.get("BOUCLIER_CONNEXIONS_FENETRE", "900"))
+    BOUCLIER_QUARANTAINE = int(os.environ.get("BOUCLIER_QUARANTAINE", "900"))
+    BOUCLIER_BALAYAGES_MAX = int(os.environ.get("BOUCLIER_BALAYAGES_MAX", "40"))
+    BOUCLIER_BALAYAGES_FENETRE = int(os.environ.get("BOUCLIER_BALAYAGES_FENETRE", "600"))
+
     # --- Uploads ----------------------------------------------------------
     UPLOAD_FOLDER = str(Path(os.environ.get("UPLOAD_FOLDER", BASE_DIR / "instance" / "uploads")))
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_MB", "30")) * 1024 * 1024
