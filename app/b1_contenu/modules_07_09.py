@@ -6,7 +6,7 @@ m08 Rund um Körper und Geist · nicht/kein/nur + brauchen zu, Reflexivpronomen,
                               zweiteilige Konnektoren
 m09 Kunststücke          · Stellung von nicht, Adjektive ohne Artikel
 
-Contenu **original** : progression et points de grammaire du manuel, textes,
+Contenu **original** : progression grammaticale et leçons, textes,
 dialogues et exercices écrits pour la plateforme.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ MODULES.append({
     "resume_fr": ("Raconter des relations, situer deux événements l'un par "
                   "rapport à l'autre, exprimer des émotions, gérer un conflit "
                   "et s'excuser, décrire une amitié et en parler."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 7 « Zwischenmenschliches » (p. 80-89)",
+    "chapitre_manuel": "Chapitre 7 — Zwischenmenschliches (p. 80-89)",
     "grammaire": ("Plusquamperfekt · bevor / bis / nachdem / seit(dem) / während"),
     "lecons": [
         {
@@ -554,7 +554,7 @@ MODULES.append({
     "resume_fr": ("Parler de santé, de bien-être et de sport, nier avec "
                   "nicht/kein/nur, employer brauchen zu, utiliser les verbes "
                   "réflexifs et les connecteurs en deux parties."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 8 « Rund um Körper und Geist » (p. 90-99)",
+    "chapitre_manuel": "Chapitre 8 — Rund um Körper und Geist (p. 90-99)",
     "grammaire": ("nicht / kein / nur · brauchen + zu · Reflexivpronomen · "
                   "zweiteilige Konnektoren"),
     "lecons": [
@@ -1249,7 +1249,7 @@ MODULES.append({
     "resume_fr": ("Parler d'art, de spectacles et de créativité, maîtriser la "
                   "place de nicht, employer les adjectifs sans article, "
                   "commenter une œuvre et défendre un jugement esthétique."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 9 « Kunststücke » (p. 100-115)",
+    "chapitre_manuel": "Chapitre 9 — Kunststücke (p. 100-115)",
     "grammaire": ("Stellung von nicht · Adjektive ohne Artikel"),
     "lecons": [
         {

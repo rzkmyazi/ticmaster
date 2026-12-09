@@ -60,7 +60,7 @@ class B1Module(db.Model):
     titre_de = db.Column(db.String(160), nullable=False)     # « Pläne, Wünsche und Zukunft »
     titre_fr = db.Column(db.String(160), nullable=False)
     resume_fr = db.Column(db.Text, default="")
-    chapitre_manuel = db.Column(db.String(80), default="")   # « Netzwerk neu B1, Kap. 6 »
+    chapitre_manuel = db.Column(db.String(80), default="")   # « Chapitre 6 — Arbeitswelt »
     grammaire = db.Column(db.Text, default="")               # notions traitées, liste
     version = db.Column(db.Integer, default=1, nullable=False)
     actif = db.Column(db.Boolean, default=True, nullable=False)

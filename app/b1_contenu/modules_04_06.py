@@ -6,7 +6,7 @@ m04 Arbeitswelt      · Konjunktiv II, irreale Bedingungssätze,
 m05 Umweltfreundlich? · Komparativ/Superlativ vor Nomen, damit, um … zu
 m06 Blick nach vorn  · Futur I, n-Deklination, Relativsätze im Dativ
 
-Contenu **original** : progression et points de grammaire du manuel, textes,
+Contenu **original** : progression grammaticale et leçons, textes,
 dialogues et exercices écrits pour la plateforme.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ MODULES.append({
                   "hypothèses irréelles, exprimer la politesse, utiliser les "
                   "adverbes pronominaux (darauf, womit…), comprendre une offre "
                   "d'emploi et un entretien d'embauche."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 4 « Arbeitswelt » (p. 44-53)",
+    "chapitre_manuel": "Chapitre 4 — Arbeitswelt (p. 44-53)",
     "grammaire": ("Konjunktiv II · irreale Bedingungssätze · "
                   "Pronominaladverbien · Verben mit Präposition"),
     "lecons": [
@@ -791,7 +791,7 @@ MODULES.append({
     "resume_fr": ("Parler d'environnement et de consommation, comparer des "
                   "produits, exprimer un but avec damit et um … zu, proposer "
                   "et négocier des solutions dans un groupe."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 5 « Umweltfreundlich? » (p. 54-63)",
+    "chapitre_manuel": "Chapitre 5 — Umweltfreundlich? (p. 54-63)",
     "grammaire": ("Komparativ und Superlativ vor Nomen · damit · um … zu"),
     "lecons": [
         {
@@ -1492,7 +1492,7 @@ MODULES.append({
                   "maîtriser la n-Deklination, décrire quelqu'un avec des "
                   "relatives au datif, écrire un courrier de candidature ou "
                   "d'inscription."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 6 « Blick nach vorn » (p. 64-73)",
+    "chapitre_manuel": "Chapitre 6 — Blick nach vorn (p. 64-73)",
     "grammaire": ("Futur I · n-Deklination · Relativsätze im Dativ mit Präposition"),
     "lecons": [
         {

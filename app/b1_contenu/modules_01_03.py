@@ -4,9 +4,9 @@
 Chapitre 1 « Gute Reise! » · chapitre 2 « Das ist ja praktisch! » ·
 chapitre 3 « Veränderungen ».
 
-**Tout le contenu est rédigé ici, en original.** Les PDF Netzwerk neu B1 ont
-servi de référence à la progression grammaticale (sommaire du manuel) ; aucun
-texte, aucun exercice n'en est reproduit. Voir `README-CONTENU.md`.
+**Tout le contenu est rédigé ici, en original.** La progression grammaticale a
+été établie d'après le sommaire d'un manuel de référence ; aucun texte, aucun
+exercice n'en est reproduit.
 """
 
 #: Un module par chapitre du manuel, dans l'ordre.
@@ -22,7 +22,7 @@ MODULES.append({
                   "mener une conversation sur la préparation d'un voyage, lire "
                   "des informations sur une destination, raconter un souvenir "
                   "de vacances, comprendre des annonces."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 1 « Gute Reise! » (p. 8-17)",
+    "chapitre_manuel": "Chapitre 1 — Gute Reise! (p. 8-17)",
     "grammaire": ("Infinitiv mit zu · Nebensatz mit da-/weil · Nebensatz mit "
                   "obwohl"),
     "lecons": [
@@ -867,7 +867,7 @@ MODULES.append({
                   "nouvelle, donner ses raisons et ses contre-raisons, écrire "
                   "un commentaire, comparer des publicités, dire son avis sur "
                   "la publicité."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 2 « Das ist ja praktisch! » (p. 18-27)",
+    "chapitre_manuel": "Chapitre 2 — Das ist ja praktisch! (p. 18-27)",
     "grammaire": ("Verb lassen · Folgen ausdrücken: deshalb / deswegen / darum / "
                   "daher, sodass / so … dass · Genitiv · Präpositionen wegen und "
                   "trotz"),
@@ -1667,7 +1667,7 @@ MODULES.append({
                   "bonheur, situer dans le temps, comprendre une émission de "
                   "radio, décrire un objet ou un événement, parler des bonnes "
                   "manières."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 3 « Veränderungen » (p. 28-37)",
+    "chapitre_manuel": "Chapitre 3 — Veränderungen (p. 28-37)",
     "grammaire": ("Präteritum · Zeitangaben: Präpositionen mit Dativ und Genitiv"),
     "lecons": [
         {

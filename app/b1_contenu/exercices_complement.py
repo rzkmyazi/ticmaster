@@ -1,0 +1,196 @@
+# -*- coding: utf-8 -*-
+"""Exercices des leçons ajoutées au build 1.046.0.
+
+Six exercices, un par leçon nouvelle :
+
+* `m01-l05` — prépositions à double cas ;
+* `m09-l03` — déclinaison de l'adjectif ;
+* `m12-l04` à `m12-l07` — méthode des quatre compétences.
+
+Chaque exercice porte quatre questions corrigées et expliquées. Ils sont
+rangés dans la section « Exercices B1 », jamais dans les pages de leçon :
+la séparation demandée reste respectée.
+"""
+
+EXERCICES: list[dict] = [
+    # ------------------------------------------------------------------ m01-l05
+    {
+        "cle": "m01-l05-ex01", "module_cle": "m01", "lecon_cle": "m01-l05",
+        "type": "qcm", "difficulte": "intermédiaire", "points": 4,
+        "consigne": "Choisissez le cas correct : position (wo?) ou mouvement (wohin?).",
+        "questions": [
+            {"q": "Ich bin ___ Küche.",
+             "choix": ["in der", "in die", "ins"],
+             "bonne": 0,
+             "explication": "sein exprime une position : wo? → datif, in der Küche."},
+            {"q": "Ich gehe ___ Küche.",
+             "choix": ["in der", "in die", "im"],
+             "bonne": 1,
+             "explication": "gehen exprime un mouvement vers : wohin? → accusatif, in die Küche."},
+            {"q": "Das Buch liegt ___ Tisch.",
+             "choix": ["auf den", "auf dem", "aufs"],
+             "bonne": 1,
+             "explication": "liegen = être posé, position → datif : auf dem Tisch."},
+            {"q": "Ich lege das Buch ___ Tisch.",
+             "choix": ["auf dem", "auf den", "am"],
+             "bonne": 1,
+             "explication": "legen = poser, mouvement → accusatif : auf den Tisch."},
+        ],
+    },
+    {
+        "cle": "m01-l05-ex02", "module_cle": "m01", "lecon_cle": "m01-l05",
+        "type": "correction", "difficulte": "intermédiaire", "points": 4,
+        "consigne": "Corrigez la phrase : le cas est faux.",
+        "questions": [
+            {"q": "Wir gehen in der Schule.",
+             "bonne": "Wir gehen in die Schule.",
+             "explication": "gehen = mouvement vers → accusatif (in die Schule)."},
+            {"q": "Die Kinder sitzen auf den Stühlen.",
+             "bonne": "Die Kinder sitzen auf den Stühlen.",
+             "explication": "La phrase est déjà correcte : sitzen = position → datif pluriel, auf den Stühlen."},
+            {"q": "Ich stelle die Flasche in dem Kühlschrank.",
+             "bonne": "Ich stelle die Flasche in den Kühlschrank.",
+             "explication": "stellen = mouvement → accusatif ; in dem devient in den."},
+            {"q": "Er hängt das Bild an der Wand.",
+             "bonne": "Er hängt das Bild an die Wand.",
+             "explication": "hängen transitif (accrocher) → mouvement → accusatif : an die Wand."},
+        ],
+    },
+    # ------------------------------------------------------------------ m09-l03
+    {
+        "cle": "m09-l03-ex01", "module_cle": "m09", "lecon_cle": "m09-l03",
+        "type": "qcm", "difficulte": "avancé", "points": 4,
+        "consigne": "Choisissez la terminaison correcte de l'adjectif.",
+        "questions": [
+            {"q": "Das ist ein gut___ Wein.",
+             "choix": ["-er", "-e", "-en"],
+             "bonne": 0,
+             "explication": "Nominatif masculin après ein : l'article n'a pas de marque, l'adjectif prend -er (gut**er**)."},
+            {"q": "Ich trinke einen gut___ Wein.",
+             "choix": ["-er", "-e", "-en"],
+             "bonne": 2,
+             "explication": "Accusatif masculin : ein prend -en (einen), l'adjectif suit avec -en."},
+            {"q": "Mit dem neu___ Kollegen arbeite ich gern.",
+             "choix": ["-e", "-en", "-em"],
+             "bonne": 1,
+             "explication": "Datif après dem : l'adjectif prend toujours -en en déclinaison faible."},
+            {"q": "Sie wohnt in einer ruhig___ Wohnung.",
+             "choix": ["-e", "-en", "-er"],
+             "bonne": 0,
+             "explication": "Datif féminin après einer : einer ruhig**en** Wohnung — l'adjectif prend -en, l'article porte -er."},
+        ],
+    },
+    {
+        "cle": "m09-l03-ex02", "module_cle": "m09", "lecon_cle": "m09-l03",
+        "type": "complete", "difficulte": "avancé", "points": 4,
+        "consigne": "Complétez l'adjectif à la forme correcte.",
+        "questions": [
+            {"q": "Ich suche ein hell___ Zimmer. (hell)",
+             "bonne": ["helles"],
+             "explication": "Accusatif neutre après ein : das Zimmer, ein n'a pas de marque → adjectif -es."},
+            {"q": "Die alt___ Möbel sind verkauft. (alt)",
+             "bonne": ["alten"],
+             "explication": "Nominatif pluriel après die : l'adjectif prend -en (die alten Möbel)."},
+            {"q": "Wir wohnen in einem groß___ Haus. (groß)",
+             "bonne": ["großen"],
+             "explication": "Datif neutre après einem : l'adjectif prend -en."},
+            {"q": "Ein gut___ Beispiel ist diese Stadt. (gut)",
+             "bonne": ["gutes"],
+             "explication": "Nominatif neutre après ein : l'adjectif porte la marque forte -es."},
+        ],
+    },
+    # -------------------------------------------------- m12-l04 méthode lesen
+    {
+        "cle": "m12-l04-ex01", "module_cle": "m12", "lecon_cle": "m12-l04",
+        "type": "qcm", "difficulte": "intermédiaire", "points": 4,
+        "consigne": "Méthode de lecture : que fait-on, et dans quel ordre ?",
+        "questions": [
+            {"q": "Par quoi commence-t-on une épreuve de lecture ?",
+             "choix": ["Par la lecture complète du texte",
+                       "Par la lecture des questions",
+                       "Par la traduction du titre"],
+             "bonne": 1,
+             "explication": "On lit les questions d'abord : elles disent quoi chercher."},
+            {"q": "Que fait-on des mots-clés repérés dans les questions ?",
+             "choix": ["On les traduit un par un",
+                       "On les cherche dans le texte",
+                       "On les recopie sur la feuille"],
+             "bonne": 1,
+             "explication": "Les mots-clés se retrouvent presque toujours dans le texte : c'est le fil de repérage."},
+            {"q": "La question reprend un mot du texte. Qu'en conclut-on ?",
+             "choix": ["La réponse est vraie",
+                       "Rien : il faut lire la phrase entière",
+                       "La question est piégée, on passe"],
+             "bonne": 1,
+             "explication": "La reprise lexicale est souvent un piège : seule la phrase entière donne le sens."},
+            {"q": "Une information paraît vraie dans la réalité mais absente du texte. On répond…",
+             "choix": ["vrai", "faux", "on ne répond pas"],
+             "bonne": 1,
+             "explication": "On répond uniquement d'après le texte : absent du texte = faux."},
+        ],
+    },
+    # ------------------------------------------------ m12-l05 méthode hören
+    {
+        "cle": "m12-l05-ex01", "module_cle": "m12", "lecon_cle": "m12-l05",
+        "type": "test", "difficulte": "intermédiaire", "points": 4,
+        "consigne": "Vrai ou faux : la méthode d'écoute.",
+        "questions": [
+            {"q": "Pendant la pause, il faut lire toutes les questions.",
+             "bonne": True,
+             "explication": "VRAI : c'est la seule partie de l'épreuve que l'on maîtrise."},
+            {"q": "Il faut comprendre chaque mot de l'enregistrement.",
+             "bonne": False,
+             "explication": "FAUX : comprendre le fil suffit ; vouloir tout traduire fait décrocher."},
+            {"q": "Si on rate une information, on s'y attarde jusqu'à la retrouver.",
+             "bonne": False,
+             "explication": "FAUX : on abandonne et on accroche la question suivante."},
+            {"q": "Les mots aber, trotzdem, deshalb annoncent souvent la réponse.",
+             "bonne": True,
+             "explication": "VRAI : ces connecteurs marquent un revirement ou une conclusion, là où se trouve l'information juste."},
+        ],
+    },
+    # --------------------------------------------- m12-l06 méthode schreiben
+    {
+        "cle": "m12-l06-ex01", "module_cle": "m12", "lecon_cle": "m12-l06",
+        "type": "ordre", "difficulte": "avancé", "points": 4,
+        "consigne": "Remettez les quatre blocs d'un courriel dans l'ordre.",
+        "questions": [
+            {"q": "Mit freundlichen Grüßen / Sehr geehrter Herr Weber, / leider muss ich Ihnen mitteilen, dass … / Könnten wir uns am Montag treffen?",
+             "bonne": "Sehr geehrter Herr Weber, leider muss ich Ihnen mitteilen, dass … Könnten wir uns am Montag treffen? Mit freundlichen Grüßen",
+             "explication": "Formule d'appel, exposé du problème, proposition, clôture : c'est la structure attendue."},
+            {"q": "80 mots / 50 mots / 150 mots : quelle longueur viser pour une consigne de 80 mots ?",
+             "bonne": "80 mots",
+             "explication": "On vise 80 à 100 mots : trop court, la consigne n'est pas remplie ; trop long, on multiplie les fautes."},
+            {"q": "Que contrôle-t-on en priorité lors de la relecture ?",
+             "bonne": "les terminaisons de verbes, la place du verbe et les majuscules",
+             "explication": "Ces trois points concentrent la majorité des points de langue."},
+            {"q": "Combien de paragraphes pour une consigne à trois éléments imposés ?",
+             "bonne": "trois",
+             "explication": "Un élément imposé = un paragraphe : le correcteur doit pouvoir cocher chaque point."},
+        ],
+    },
+    # ---------------------------------------------- m12-l07 méthode sprechen
+    {
+        "cle": "m12-l07-ex01", "module_cle": "m12", "lecon_cle": "m12-l07",
+        "type": "qcm", "difficulte": "avancé", "points": 4,
+        "consigne": "Expression orale : choisissez la bonne stratégie.",
+        "questions": [
+            {"q": "Quelle est la tâche la plus notée de l'oral B1 ?",
+             "choix": ["La présentation", "La description d'image", "L'interaction avec le partenaire"],
+             "bonne": 2,
+             "explication": "L'interaction pèse le plus : poser des questions, réagir, proposer."},
+            {"q": "Un mot vous manque. Que faites-vous ?",
+             "choix": ["Vous vous arrêtez", "Vous le dites en français", "Vous le contournez par une périphrase"],
+             "bonne": 2,
+             "explication": "La compétence de contournement est explicitement valorisée : « Ich meine so etwas wie … »."},
+            {"q": "Comment décrit-on une image de façon ordonnée ?",
+             "choix": ["Au hasard, selon ce qu'on voit", "Vordergrund, Hintergrund, links, rechts", "En racontant une histoire"],
+             "bonne": 1,
+             "explication": "Une grille spatiale donne un ordre clair, que le jury suit facilement."},
+            {"q": "Que fait-on après avoir proposé une idée ?",
+             "choix": ["On attend que l'autre parle", "On pose une question à l'autre", "On répète la même idée"],
+             "bonne": 1,
+             "explication": "Relancer par une question est le geste qui prouve l'interaction."},
+        ],
+    },
+]

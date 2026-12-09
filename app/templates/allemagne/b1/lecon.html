@@ -121,6 +121,67 @@
   </div>
 </section>
 
+{# --------------- 7 bis. Exemples expliqués (mot à mot) ------------ #}
+{% if corps.exemples %}
+<section class="de-bloc" id="exemples" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">🔬</span> Exemples expliqués, mot à mot
+    <span class="de-compte">{{ corps.exemples|length }} phrases</span></div>
+  <p class="de-texte-fr" style="margin-top:.4rem">
+    Chaque phrase est découpée mot à mot, puis traduite. Le tableau des cas
+    indique, pour chaque groupe de mots, <strong>le cas grammatical</strong> et
+    <strong>la raison</strong> de ce cas : c'est là que se joue la correction.
+  </p>
+
+  {% for ex in corps.exemples %}
+  <article class="de-exemple">
+    <p class="de-exemple-de">{{ ex.de|de_gras }}</p>
+    <p class="de-exemple-ligne"><span class="de-exemple-tag">Mot à mot</span> {{ ex.mot_a_mot }}</p>
+    <p class="de-exemple-ligne de-exemple-fr"><span class="de-exemple-tag de-exemple-tag--fr">Traduction</span> {{ ex.fr }}</p>
+
+    {% if ex.cas %}
+    <div class="de-tab-enveloppe">
+      <table class="de-tab de-tab-cas">
+        <caption>Quel cas, et pourquoi</caption>
+        <thead><tr><th>Groupe de mots</th><th>Cas</th><th>Pourquoi ce cas</th></tr></thead>
+        <tbody>
+          {% for c in ex.cas %}
+          <tr>
+            <td class="de-mot-de">{{ c[0] }}</td>
+            <td><span class="de-cas de-cas--{{ c[1] }}">{{ c[1] }}</span></td>
+            <td class="de-mot-fr">{{ c[2]|de_gras }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if ex.note %}<p class="de-exemple-note"><span class="de-exemple-tag de-exemple-tag--note">À retenir</span> {{ ex.note|de_gras }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ------------------ 7 ter. Tableaux de déclinaison ---------------- #}
+{% if corps.tableaux %}
+<section class="de-bloc" id="tableaux" style="margin-top:1rem">
+  <div class="de-bloc-titre"><span aria-hidden="true">📊</span> Tableau à connaître par cœur</div>
+  {% for t in corps.tableaux %}
+  <div class="de-tab-enveloppe">
+    <table class="de-tab">
+      <caption>{{ t.titre }}</caption>
+      <thead><tr>{% for e in t.entetes %}<th>{{ e }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for ligne in t.lignes %}
+        <tr>{% for cellule in ligne %}<td>{{ cellule|de_gras }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
 {# ------------- 8. Synonymes, antonymes, familles, verbes ---------- #}
 <section class="de-bloc" style="margin-top:1rem">
   <div class="de-bloc-titre"><span aria-hidden="true">🔗</span> Autour des mots</div>

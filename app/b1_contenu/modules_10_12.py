@@ -7,7 +7,7 @@ m11 Stadt, Land, Fluss   · Artikelwörter als Pronomen, irgendein/-welche,
                             Adjektive als Nomen, Relativsätze mit was/wo
 m12 Geld regiert die Welt? · je … desto/umso, Partizip II/I als Adjektiv
 
-Contenu **original** : progression et points de grammaire du manuel, textes,
+Contenu **original** : progression grammaticale et leçons, textes,
 dialogues et exercices écrits pour la plateforme.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ MODULES.append({
     "resume_fr": ("Parler de la vie en société, décrire des processus et des "
                   "règles, employer le passif à tous les temps, expliquer une "
                   "procédure et comprendre un texte administratif."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 10 « Miteinander » (p. 116-125)",
+    "chapitre_manuel": "Chapitre 10 — Miteinander (p. 116-125)",
     "grammaire": ("Passiv Präsens / Präteritum / Perfekt · "
                   "Passiv mit Modalverb"),
     "lecons": [
@@ -564,7 +564,7 @@ MODULES.append({
     "resume_fr": ("Parler de lieux de vie, décrire une région, employer les "
                   "articles comme pronoms, irgendein et irgendwelche, les "
                   "adjectifs substantivés et les relatives avec was et wo."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 11 « Stadt, Land, Fluss » (p. 126-135)",
+    "chapitre_manuel": "Chapitre 11 — Stadt, Land, Fluss (p. 126-135)",
     "grammaire": ("Artikelwörter als Pronomen · irgendein / irgendeine / "
                   "irgendwelche · Adjektive als Nomen · Relativsätze mit was / wo"),
     "lecons": [
@@ -1251,7 +1251,7 @@ MODULES.append({
                   "proportion avec je…desto, employer les participes I et II "
                   "comme adjectifs, décrire une statistique et défendre un "
                   "point de vue économique."),
-    "chapitre_manuel": "Netzwerk neu B1 — Kap. 12 « Geld regiert die Welt? » (p. 136-151)",
+    "chapitre_manuel": "Chapitre 12 — Geld regiert die Welt? (p. 136-151)",
     "grammaire": ("je … desto / umso · Partizip II und Partizip I als Adjektiv"),
     "lecons": [
         {

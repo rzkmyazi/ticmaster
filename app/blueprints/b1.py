@@ -26,7 +26,14 @@ import unicodedata
 from flask import Blueprint, abort, g, jsonify, render_template, request
 
 from ..b1_chargement import verifier_integrite
-from ..b1_contenu.competences01 import COMPETENCES
+from ..b1_contenu.competences01 import COMPETENCES as _COMPETENCES_M01
+from ..b1_contenu.competences_02_12 import COMPETENCES as _COMPETENCES_02_12
+
+#: Les quatre compétences de tous les modules. Le module 1 vivait seul dans son
+#: fichier ; les modules 2 à 12 le rejoignent ici. Cette fusion aurait dû se
+#: faire dès le début : la correction automatique ne cherchait que dans « m01 »
+#: et renvoyait une erreur 404 pour tout autre module.
+COMPETENCES: dict[str, dict] = {**_COMPETENCES_M01, **_COMPETENCES_02_12}
 from ..extensions import db
 from ..models import utcnow
 from ..security.core import login_required
@@ -565,8 +572,23 @@ def competences():
 
     uid = _uid()
     bloc_module = request.args.get("module", "m01")
+    if bloc_module not in COMPETENCES:
+        bloc_module = "m01"
     bloc = COMPETENCES.get(bloc_module, {})
     module_obj = B1Module.query.filter_by(cle=bloc_module).one_or_none()
+
+    #: Liste des modules pour le sélecteur : sans elle, la page n'affichait que
+    #: le module 1 et il était impossible d'atteindre les autres.
+    modules_dispo = []
+    for cle in COMPETENCES:
+        obj = B1Module.query.filter_by(cle=cle).one_or_none()
+        modules_dispo.append({
+            "cle": cle,
+            "numero": getattr(obj, "numero", 0) or 0,
+            "titre_de": getattr(obj, "titre_de", ""),
+            "titre_fr": getattr(obj, "titre_fr", ""),
+        })
+    modules_dispo.sort(key=lambda m: m["numero"])
 
     resultats = {}
     for r in (B1Resultat.query.filter_by(user_id=uid)
@@ -578,6 +600,7 @@ def competences():
 
     return render_template("allemagne/b1/competences.html", onglet="b1",
                            bloc=bloc, module=module_obj, bloc_module=bloc_module,
+                           modules_dispo=modules_dispo,
                            resultats=resultats, etat=_etat_modules(uid),
                            b1_actif=True)
 
@@ -590,10 +613,11 @@ def api_competence(cle):
     from ..b1_models import B1Resultat
 
     bloc = None
-    for nom in ("lesen", "hoeren"):
-        for b in COMPETENCES.get("m01", {}).get(nom, []):
-            if b["cle"] == cle:
-                bloc = b
+    for module in COMPETENCES.values():
+        for nom in ("lesen", "hoeren"):
+            for b in module.get(nom, []):
+                if b["cle"] == cle:
+                    bloc = b
     if bloc is None:
         abort(404)
 
