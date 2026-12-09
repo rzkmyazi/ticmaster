@@ -1705,6 +1705,13 @@ COMPETENCES.update({"m12": {
     "expressions": [["Höchstens … Euro", "Au maximum … euros"],
                     ["Ich würde … vorschlagen", "Je proposerais …"],
                     ["Wollen wir zuerst …?", "Réservons d'abord … ?"]]},
+   {"titre": "Teil 4 — Ein Bankgespräch führen",
+    "consigne_fr": "À deux : l'un est client, l'autre employé de banque. Le client veut ouvrir un compte et demander un crédit. Employez les formules de la leçon Bankgespräche.",
+    "modele_de": "Kunde: Guten Tag, ich möchte gern ein Konto eröffnen. Wie hoch sind die Gebühren? — Bank: Das Konto kostet monatlich vier Euro. — Kunde: Und wenn ich einen Kredit brauche? — Bank: Wie schnell könnten Sie zurückzahlen? — Kunde: Ich könnte monatlich zweihundert Euro zurückzahlen. — Bank: Dann betragen die Zinsen vier Prozent.",
+    "modele_fr": "Client : Bonjour, je voudrais ouvrir un compte. Quels sont les frais ? — Banque : le compte coûte quatre euros par mois. — Client : et si j'ai besoin d'un crédit ? — Banque : en combien de temps pourriez-vous rembourser ? — Client : je pourrais rembourser deux cents euros par mois. — Banque : alors les intérêts s'élèvent à quatre pour cent.",
+    "expressions": [["Wie hoch sind die Gebühren?", "Quels sont les frais ?"],
+                    ["Ich könnte monatlich … zurückzahlen.", "Je pourrais rembourser … par mois."],
+                    ["Die Zinsen betragen … Prozent.", "Les intérêts s'élèvent à … pour cent."]]},
  ],
  "critere_auto_evaluation": [
    "J'ai formulé une thèse claire en une phrase.",
