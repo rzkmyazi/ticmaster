@@ -15,7 +15,7 @@ from __future__ import annotations
 VERSION = "3.6"
 
 #: Numéro de build : **le seul** à incrémenter à chaque mise à jour.
-BUILD = "1.048.0"
+BUILD = "1.049.0"
 
 #: Date de la livraison correspondant au build.
 BUILD_DATE = "2026-10-28"

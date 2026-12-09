@@ -62,6 +62,41 @@
   <p class="de-texte-fr"><strong>{{ bloc.titre_de }}</strong> — {{ bloc.titre_fr }}</p>
   <p class="de-texte-fr">{{ bloc.consigne_fr }}</p>
 
+  {#- Enregistrements du texte. Chaque voix lit le texte entier : l'apprenant
+      choisit celle qu'il veut entendre, puis peut suivre le texte des yeux.
+      Les versions indisponibles ne sont pas affichées. -#}
+  {% set versions = audios.get(bloc.cle, []) if audios else [] %}
+  {% if versions %}
+  <div class="de-audio-voix" data-cle="{{ bloc.cle }}">
+    <div class="de-audio-voix-titre">
+      <span aria-hidden="true">🔊</span> Écouter le texte
+      <span class="de-compte">{{ versions|length }}
+        voix{{ 'x' if versions|length > 1 else '' }}</span>
+    </div>
+    <div class="de-audio-voix-boutons" role="group" aria-label="Choisir une voix">
+      {% for v in versions %}
+      <button type="button" class="de-voix-btn{{ ' est-active' if loop.first }}"
+              data-src="{{ url_for('static', filename=v.fichier) }}"
+              aria-pressed="{{ 'true' if loop.first else 'false' }}">
+        <span class="de-voix-icone" aria-hidden="true">{{ v.icone }}</span>
+        <span class="de-voix-nom">{{ v.libelle }}</span>
+        {% if v.duree %}<span class="de-voix-duree">{{ '%d:%02d'|format(v.duree|int // 60, v.duree|int % 60) }}</span>{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+    <audio class="de-audio de-voix-lecteur" controls preload="none"
+           src="{{ url_for('static', filename=versions[0].fichier) }}">
+      Votre navigateur ne peut pas lire cet audio :
+      <a href="{{ url_for('static', filename=versions[0].fichier) }}">télécharger</a>.
+    </audio>
+    <p class="de-voix-note de-texte-fr">
+      Lisez d'abord les questions, puis écoutez le texte en entier sans
+      regarder la transcription. Réécoutez avec une autre voix : c'est
+      l'entraînement le plus proche de l'épreuve.
+    </p>
+  </div>
+  {% endif %}
+
   {% for partie in bloc.texte %}
   <article class="de-lecture">
     <h3 class="de-cours-titre">{{ partie.titre }}</h3>
@@ -131,7 +166,36 @@
   <p class="de-texte-fr"><strong>{{ bloc.titre_de }}</strong> — {{ bloc.titre_fr }}</p>
   <p class="de-texte-fr">{{ bloc.consigne_fr }}</p>
 
-  {% if bloc.audio %}
+  {% set versions_h = audios.get(bloc.cle, []) if audios else [] %}
+  {% if versions_h and not bloc.audio %}
+  <div class="de-audio-voix" data-cle="{{ bloc.cle }}">
+    <div class="de-audio-voix-titre">
+      <span aria-hidden="true">🔊</span> Écouter le dialogue
+      <span class="de-compte">{{ versions_h|length }}
+        voix{{ 'x' if versions_h|length > 1 else '' }}</span>
+    </div>
+    <div class="de-audio-voix-boutons" role="group" aria-label="Choisir une voix">
+      {% for v in versions_h %}
+      <button type="button" class="de-voix-btn{{ ' est-active' if loop.first }}"
+              data-src="{{ url_for('static', filename=v.fichier) }}"
+              aria-pressed="{{ 'true' if loop.first else 'false' }}">
+        <span class="de-voix-icone" aria-hidden="true">{{ v.icone }}</span>
+        <span class="de-voix-nom">{{ v.libelle }}</span>
+        {% if v.duree %}<span class="de-voix-duree">{{ '%d:%02d'|format(v.duree|int // 60, v.duree|int % 60) }}</span>{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+    <audio class="de-audio de-voix-lecteur" controls preload="none"
+           src="{{ url_for('static', filename=versions_h[0].fichier) }}">
+      Votre navigateur ne peut pas lire cet audio :
+      <a href="{{ url_for('static', filename=versions_h[0].fichier) }}">télécharger</a>.
+    </audio>
+    <p class="de-voix-note de-texte-fr">
+      Ne regardez pas la transcription avant d'avoir répondu. Le dialogue
+      est lu par une seule voix : c'est le texte qui distingue les rôles.
+    </p>
+  </div>
+  {% elif bloc.audio %}
   <audio class="de-audio" controls preload="metadata" src="{{ url_for('static', filename=bloc.audio) }}">
     Votre navigateur ne peut pas lire cet audio :
     <a href="{{ url_for('static', filename=bloc.audio) }}">télécharger l'enregistrement</a>.
@@ -288,6 +352,51 @@
     return String(t == null ? '' : t)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
+
+  // ---- Lecteurs multi-voix : une seule lecture à la fois ----
+  // Choisir une voix coupe celle qui jouait et repart au début. Sur un même
+  // écran, deux textes peuvent avoir chacun son lecteur : ils ne se mélangent pas.
+  var lecteurs = Array.prototype.slice.call(document.querySelectorAll('.de-audio-voix'));
+  lecteurs.forEach(function (bloc) {
+    var audio = bloc.querySelector('.de-voix-lecteur');
+    var boutons = bloc.querySelectorAll('.de-voix-btn');
+    if (!audio) { return; }
+
+    boutons.forEach(function (bouton) {
+      bouton.addEventListener('click', function () {
+        var src = bouton.dataset.src;
+        if (!src) { return; }
+        // Les autres lecteurs se taisent : impossible d'écouter deux textes.
+        lecteurs.forEach(function (autre) {
+          if (autre === bloc) { return; }
+          var a = autre.querySelector('.de-voix-lecteur');
+          if (a) { a.pause(); }
+        });
+        if (audio.getAttribute('src') !== src) {
+          audio.setAttribute('src', src);
+          audio.load();
+        }
+        boutons.forEach(function (b) {
+          b.classList.toggle('est-active', b === bouton);
+          b.setAttribute('aria-pressed', b === bouton ? 'true' : 'false');
+        });
+        var lecture = audio.play();
+        if (lecture && lecture.catch) {
+          // Navigateur qui exige un geste : le bouton EST le geste, on ignore.
+          lecture.catch(function () {});
+        }
+      });
+    });
+
+    // Barre de progression : le bouton choisi reste marqué même après la fin.
+    audio.addEventListener('play', function () {
+      lecteurs.forEach(function (autre) {
+        if (autre === bloc) { return; }
+        var a = autre.querySelector('.de-voix-lecteur');
+        if (a && !a.paused) { a.pause(); }
+      });
+    });
+  });
 
   // ---- Quiz Lesen / Hören : même moteur que les exercices ----
   document.querySelectorAll('.b1-quiz').forEach(function (form) {

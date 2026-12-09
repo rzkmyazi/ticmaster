@@ -23,7 +23,8 @@ import json
 import re
 import unicodedata
 
-from flask import Blueprint, abort, g, jsonify, render_template, request
+from flask import (Blueprint, abort, current_app, g, jsonify, render_template,
+                     request)
 
 from ..b1_chargement import verifier_integrite
 from ..b1_contenu.competences01 import COMPETENCES as _COMPETENCES_M01
@@ -598,9 +599,15 @@ def competences():
         famille = r.exercice_cle.split("-")[1]
         resultats.setdefault(famille, r)
 
+    #: Enregistrements disponibles pour les textes de ce module. Le registre
+    #: lit les fichiers réellement présents : aucune entrée morte à l'écran.
+    from ..b1_audios import registre as _registre_audio
+    audios = _registre_audio(current_app._get_current_object(),
+                             bloc.get("lesen", []))
+
     return render_template("allemagne/b1/competences.html", onglet="b1",
                            bloc=bloc, module=module_obj, bloc_module=bloc_module,
-                           modules_dispo=modules_dispo,
+                           modules_dispo=modules_dispo, audios=audios,
                            resultats=resultats, etat=_etat_modules(uid),
                            b1_actif=True)
 
