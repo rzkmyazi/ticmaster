@@ -179,6 +179,7 @@ def ensure_schema(app=None) -> list[str]:
     applied.extend(_normaliser_v36())
     applied.extend(_normaliser_v39())
     applied.extend(_normaliser_v40())
+    applied.extend(_elargir_b1_v1044())
     return applied
 
 
@@ -280,6 +281,62 @@ EXTRA_INDEXES = (
     # Build 1.039.0 — lister les salles d'une arène (Étudiants / Allemagne).
     ("battle_rooms", "universe"),
 )
+
+
+def _elargir_b1_v1044() -> list[str]:
+    """Build 1.044.1 — élargit deux colonnes B1 trop courtes pour leur contenu.
+
+    Le défaut qui a vidé le programme B1 en production tient à un seul chiffre.
+    `b1_exercices.difficulte` était déclaré `String(12)` ; la valeur
+    « intermédiaire » en compte **13**. SQLite ne vérifie pas la longueur d'un
+    VARCHAR, PostgreSQL si : l'INSERT échouait sur chaque exercice de difficulté
+    intermédiaire, l'exception était journalisée puis ignorée, et la table
+    restait vide. Le site affichait honnêtement « Aucune leçon n'est encore
+    ouverte ».
+
+    Même piège pour `b1_examens_tentatives.note` (`String(40)`) : le message
+    d'écart telc en fait 67.
+
+    `create_all` ne modifie pas une colonne existante : sans cette migration,
+    corriger le modèle ne suffirait pas sur la base déjà en service.
+
+    Les deux élargissements sont traités **séparément** : si l'un est déjà fait,
+    l'autre doit quand même s'appliquer. L'opération est sans risque — élargir
+    un VARCHAR ne peut rien tronquer — et idempotente.
+    """
+    if db.engine.dialect.name != "postgresql":
+        return []
+
+    applique: list[str] = []
+
+    #: (table, colonne, longueur refusée, longueur cible)
+    elargissements = (
+        ("b1_exercices", "difficulte", 12, 32),
+        ("b1_examens_tentatives", "note", 40, 120),
+    )
+
+    for table, colonne, ancienne, cible in elargissements:
+        try:
+            inspecteur = inspect(db.engine)
+            if table not in inspecteur.get_table_names():
+                continue
+            info = next((c for c in inspecteur.get_columns(table)
+                         if c["name"] == colonne), None)
+            if info is None:
+                continue
+            longueur = getattr(info.get("type"), "length", None)
+            if longueur != ancienne:
+                continue          # déjà élargie, ou d'un type inattendu
+
+            db.session.execute(text(
+                f"ALTER TABLE {table} ALTER COLUMN {colonne} "
+                f"TYPE VARCHAR({cible})"))
+            db.session.commit()
+            applique.append(f"{table}.{colonne} élargi à {cible}")
+        except Exception:          # droits limités, table absente, déjà fait…
+            db.session.rollback()
+
+    return applique
 
 
 def ensure_indexes() -> list[str]:

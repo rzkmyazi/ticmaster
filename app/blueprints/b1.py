@@ -478,7 +478,18 @@ def api_corriger(cle):
     ex = _exercice(cle)
     questions = _questions(ex)
     data = request.get_json(silent=True) or {}
-    reponses = data.get("reponses") or []
+    reponses = data.get("reponses")
+    # Une entrée mal formée ne doit jamais produire une erreur 500 : un
+    # apprenant verrait alors un écran blanc à la place de sa correction.
+    # On accepte une liste ; un dictionnaire indexé « 0 », « 1 »… est converti ;
+    # tout le reste est traité comme « aucune réponse ».
+    if isinstance(reponses, dict):
+        try:
+            reponses = [reponses[i] for i in range(len(questions))]
+        except KeyError:
+            reponses = [reponses.get(str(i)) for i in range(len(questions))]
+    elif not isinstance(reponses, list):
+        reponses = []
 
     detail = []
     points = 0

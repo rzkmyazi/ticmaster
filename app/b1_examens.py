@@ -314,7 +314,11 @@ def enregistrer_tentative(user_id: int, cle: str, points: dict) -> "B1ExamenTent
     else:
         note = bilan.get("note_fr") or ""
         if not bilan.get("reussi") and bilan.get("ecart_fr"):
-            note = bilan["ecart_fr"]
+            # Cette phrase est stockée dans `note` (String(40)). Un message
+            # détaillé peut la dépasser — PostgreSQL refuserait l'INSERT et la
+            # tentative serait perdue. On enregistre donc un libellé court, et
+            # le détail complet reste dans `bilan` (Text, sans limite).
+            note = "non réussi"
     ligne = B1ExamenTentative(
         user_id=user_id,
         examen_cle=cle,

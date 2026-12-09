@@ -138,12 +138,28 @@ def charger_module01() -> dict:
             obj.actif = False
             desactivees += 1
 
+    # On vérifie AVANT de valider, et on refuse de valider un contenu
+    # incohérent. Un chargement à moitié appliqué laisserait la plateforme
+    # dans un état pire que vide : des leçons sans leurs exercices.
+    anomalies = verifier_longueurs()
+    if anomalies:
+        db.session.rollback()
+        raise ValueError(
+            "Contenu B1 refusé avant écriture (aucune trace en base) : "
+            + " | ".join(anomalies))
+
     db.session.commit()
 
+    # Compte-rendu **mesuré en base**, pas déduit des fichiers sources : c'est
+    # la seule façon de voir qu'un INSERT a échoué. La version précédente
+    # annonçait « 4 leçons, 20 exercices » alors que la table était vide.
+    from .b1_models import B1Exercice, B1Lecon
     return {
         "module": module.cle,
-        "lecons": len(module01.LECONS),
-        "exercices": len(exercices01.EXERCICES),
+        "lecons": B1Lecon.query.filter_by(actif=True).count(),
+        "exercices": B1Exercice.query.filter_by(actif=True).count(),
+        "lecons_attendues": len(module01.LECONS),
+        "exercices_attendus": len(exercices01.EXERCICES),
         "desactivees": desactivees,
         "competences": sorted(competences01.COMPETENCES.get("m01", {}).keys()),
     }
@@ -289,4 +305,101 @@ def verifier_examens() -> list[str]:
                     anomalies.append(f"{nom} : fichier audio manquant — {audio}.")
                 if not partie.get("duree_secondes"):
                     anomalies.append(f"{nom} : durée non déclarée pour {audio}.")
+    return anomalies
+
+
+def verifier_longueurs() -> list[str]:
+    """Contrôle de longueur de chaque valeur avant écriture en base.
+
+    **Pourquoi ce contrôle existe.** SQLite ne vérifie pas la longueur d'un
+    `VARCHAR(n)` ; PostgreSQL la refuse. Une valeur trop longue passe donc tous
+    les tests locaux et échoue en production — c'est exactement ce qui est
+    arrivé au build 1.043.0 : `difficulte = 'intermédiaire'` (13 caractères)
+    dans une colonne `String(12)`. L'INSERT a échoué sur chaque exercice, la
+    transaction a été annulée, et la plateforme a servi un programme vide
+    pendant que les tests restaient au vert.
+
+    Ce contrôle parcourt le contenu réel et compare chaque chaîne à la
+    longueur déclarée par le modèle. Il tourne avec les tests : désormais, une
+    valeur trop longue se voit avant le déploiement, pas après.
+    """
+    from .b1_contenu import examen_goethe, examen_telc, exercices01, module01
+    from .b1_models import (B1Exercice, B1ExamenContenu, B1ExamenTentative,
+                            B1Lecon, B1Module, B1ProgressionLecon, B1Resultat,
+                            B1VersionContenu)
+
+    modeles = {m.__tablename__: m for m in (
+        B1Module, B1Lecon, B1Exercice, B1ProgressionLecon, B1Resultat,
+        B1VersionContenu, B1ExamenContenu, B1ExamenTentative)}
+
+    def limites(table: str) -> dict[str, int]:
+        model = modeles[table]
+        return {c.name: c.type.length for c in model.__table__.columns
+                if c.type.__class__.__name__ == "String" and c.type.length}
+
+    anomalies: list[str] = []
+
+    def controler(table: str, valeurs: dict) -> None:
+        bornes = limites(table)
+        for champ, valeur in valeurs.items():
+            if champ in bornes and isinstance(valeur, str) and len(valeur) > bornes[champ]:
+                anomalies.append(
+                    f"{table}.{champ} : « {valeur} » fait {len(valeur)} "
+                    f"caractères pour une colonne {bornes[champ]}.")
+
+    controler("b1_modules", {
+        "cle": module01.MODULE["cle"],
+        "titre_de": module01.MODULE.get("titre_de", ""),
+        "titre_fr": module01.MODULE.get("titre_fr", ""),
+        "chapitre_manuel": module01.MODULE.get("chapitre_manuel", ""),
+    })
+    for lecon in module01.LECONS:
+        controler("b1_lecons", {
+            "cle": lecon["cle"],
+            "titre_de": lecon.get("titre_de", ""),
+            "titre_fr": lecon.get("titre_fr", ""),
+        })
+    for ex in exercices01.EXERCICES:
+        controler("b1_exercices", {
+            "cle": ex["cle"],
+            "module_cle": ex.get("module_cle", ""),
+            "lecon_cle": ex.get("lecon_cle", ""),
+            "type": ex.get("type", ""),
+            "difficulte": ex.get("difficulte", ""),
+        })
+    for source in (examen_goethe, examen_telc):
+        examen = source.EXAMEN
+        controler("b1_examens", {
+            "cle": examen["cle"],
+            "organisme": examen.get("organisme", ""),
+            "nom_de": examen.get("nom_de", ""),
+            "niveau": examen.get("niveau", ""),
+        })
+
+    # Les notes calculées sont écrites dans `b1_examens_tentatives.note`.
+    # On les fait toutes calculer, sur toute la plage de points possible : un
+    # message d'écart trop long ferait échouer l'enregistrement d'une
+    # tentative — exactement le défaut corrigé au build 1.044.1.
+    from .b1_examens import noter_goethe, noter_telc
+
+    bornes = limites("b1_examens_tentatives").get("note", 0)
+    plus_longue, exemple = 0, ""
+    for points_module in range(0, 101):
+        r = noter_goethe({"lesen": 30, "hoeren": 30,
+                          "schreiben": points_module, "sprechen": 100})
+        note = f"{r['modules_reussis']}/4 modules réussis"
+        if len(note) > plus_longue:
+            plus_longue, exemple = len(note), note
+    for lesen in (0, 37, 75):
+        for oral in range(0, 76):
+            r = noter_telc({"lesen": lesen, "sprachbausteine": 30, "hoeren": 30,
+                            "schreiben": 15, "sprechen": oral})
+            for note in (r["note_fr"], r["ecart_fr"]):
+                if note and len(note) > plus_longue:
+                    plus_longue, exemple = len(note), note
+    if bornes and plus_longue > bornes:
+        anomalies.append(
+            f"b1_examens_tentatives.note : la note calculée la plus longue "
+            f"fait {plus_longue} caractères pour une colonne {bornes} "
+            f"(« {exemple} »).")
     return anomalies

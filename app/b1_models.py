@@ -125,7 +125,11 @@ class B1Exercice(db.Model):
     module_cle = db.Column(db.String(12), nullable=False, index=True)
     lecon_cle = db.Column(db.String(24), nullable=False, default="", index=True)
     type = db.Column(db.String(24), nullable=False, default="qcm")
-    difficulte = db.Column(db.String(12), nullable=False, default="facile")
+    #: « facile », « intermédiaire », « avancé ». 32 caractères et non 12 :
+    #: « intermédiaire » en fait 13, et PostgreSQL refuse net un dépassement là
+    #: où SQLite laisse passer. C'est exactement ce qui a vidé le programme en
+    #: production — voir la note dans `b1_chargement.py`.
+    difficulte = db.Column(db.String(32), nullable=False, default="facile")
     consigne = db.Column(db.Text, default="")          # en français
     donnees = db.Column(db.Text, nullable=False)       # JSON : questions, choix…
     correction = db.Column(db.Text, default="")        # JSON : réponses + explications
@@ -262,7 +266,10 @@ class B1ExamenTentative(db.Model):
     #: Résultat lisible calculé au moment de la passation, en JSON.
     bilan = db.Column(db.Text, default="")
     #: Note finale telle qu'elle a été prononcée ce jour-là.
-    note = db.Column(db.String(40), default="")
+    #: 120 et non 40 : les messages d'écart telc (« Il manque 60 point(s) à
+    #: l'écrit — un très bon oral ne compense pas. ») atteignent 67 caractères,
+    #: et PostgreSQL refuse un dépassement là où SQLite laisse passer.
+    note = db.Column(db.String(120), default="")
     reussi = db.Column(db.Boolean, default=False, nullable=False, index=True)
     fait_le = db.Column(db.DateTime, default=utcnow, nullable=False, index=True)
 

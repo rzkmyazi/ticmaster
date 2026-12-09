@@ -332,3 +332,183 @@ def test_exercice_orphelin_signale_mais_conserve(app):
         assert B1Exercice.query.filter_by(lecon_cle="m01-l04").count() > 0
         lecon.actif = True
         db.session.commit()
+
+
+# ---------------------------------------------------------------------------
+# NON-RÉGRESSION — le programme vide en production (build 1.044.1)
+# ---------------------------------------------------------------------------
+# Le build 1.043.0 a été déployé avec succès et a servi un programme **vide**
+# pendant que les 1 857 tests restaient au vert. Cause : `difficulte` était
+# déclaré `String(12)` et la valeur « intermédiaire » en fait 13. SQLite ne
+# vérifie pas la longueur d'un VARCHAR, PostgreSQL la refuse. L'INSERT
+# échouait, l'exception était journalisée puis ignorée, et la table restait
+# vide. Ces tests vérifient désormais la longueur, pas seulement la présence.
+def test_aucune_valeur_ne_depasse_sa_colonne(app):
+    """Toute chaîne écrite doit tenir dans la colonne qui la reçoit."""
+    from app.b1_chargement import verifier_longueurs
+    with app.app_context():
+        anomalies = verifier_longueurs()
+        assert anomalies == [], (
+            "des valeurs dépassent leur colonne : PostgreSQL refusera l'INSERT "
+            "là où SQLite laisse passer\n  " + "\n  ".join(anomalies))
+
+
+def test_la_difficulte_intermediaire_tient_dans_sa_colonne(app):
+    """Le cas exact du bug : « intermédiaire » fait 13 caractères."""
+    from app.b1_models import B1Exercice
+    with app.app_context():
+        longueur = B1Exercice.__table__.columns["difficulte"].type.length
+        assert longueur is not None and longueur >= len("intermédiaire"), (
+            f"difficulte est String({longueur}) : « intermédiaire » (13 "
+            "caractères) ne peut pas être inséré sur PostgreSQL")
+
+
+def test_le_controle_de_longueur_detecte_vraiment_une_erreur(app):
+    """Un garde-fou qui ne détecte rien ne protège de rien : on le piège."""
+    from app.b1_chargement import verifier_longueurs
+    from app.b1_models import B1Exercice
+    with app.app_context():
+        colonne = B1Exercice.__table__.columns["difficulte"]
+        ancien = colonne.type.length
+        try:
+            colonne.type.length = 12          # l'état fautif du build 1.043.0
+            anomalies = verifier_longueurs()
+            assert anomalies, "le contrôle aurait dû signaler le dépassement"
+            assert any("intermédiaire" in a for a in anomalies)
+        finally:
+            colonne.type.length = ancien
+
+
+def test_le_chargement_refuse_un_contenu_incoherent_avant_ecriture(app):
+    """Un contenu refusé ne doit laisser aucune trace partielle en base."""
+    from app.b1_chargement import charger_module01
+    from app.b1_models import B1Exercice
+    from app.extensions import db as _db
+    with app.app_context():
+        colonne = B1Exercice.__table__.columns["difficulte"]
+        ancien = colonne.type.length
+        try:
+            colonne.type.length = 12
+            with pytest.raises(ValueError) as err:
+                charger_module01()
+            assert "refusé avant écriture" in str(err.value)
+        finally:
+            colonne.type.length = ancien
+            _db.session.rollback()
+    # Le contenu reste intact et rechargeable.
+    with app.app_context():
+        historique = charger_module01()
+        assert historique["lecons"] == 4
+        assert historique["exercices"] == 20
+
+
+def test_le_compte_rendu_est_mesure_en_base(app):
+    """Le rapport annonce ce qui est **en base**, pas ce que disent les fichiers.
+
+    L'ancienne version annonçait « 4 leçons, 20 exercices » alors que la table
+    était vide : impossible de voir l'échec dans les journaux.
+    """
+    from app.b1_chargement import charger_module01
+    from app.b1_models import B1Exercice, B1Lecon
+    with app.app_context():
+        bilan = charger_module01()
+        assert bilan["lecons"] == B1Lecon.query.filter_by(actif=True).count()
+        assert bilan["exercices"] == B1Exercice.query.filter_by(actif=True).count()
+        assert bilan["lecons_attendues"] == 4
+        assert bilan["exercices_attendus"] == 20
+        # Les deux compteurs coïncident quand tout va bien.
+        assert bilan["lecons"] == bilan["lecons_attendues"]
+        assert bilan["exercices"] == bilan["exercices_attendus"]
+
+
+def test_les_trois_difficultes_sont_bien_chargees(app):
+    """Les 7 exercices « intermédiaire » sont ceux qui faisaient échouer l'INSERT."""
+    from app.b1_models import B1Exercice
+    with app.app_context():
+        for niveau, attendu in (("facile", 7), ("intermédiaire", 7), ("avancé", 6)):
+            n = B1Exercice.query.filter_by(difficulte=niveau, actif=True).count()
+            assert n == attendu, f"{niveau} : {n} exercices au lieu de {attendu}"
+
+
+def test_une_reponse_mal_formee_ne_produit_pas_d_erreur_500(app):
+    """Un formulaire défaillant doit donner une correction, pas un écran blanc."""
+    c = app.test_client()
+    c.get("/auth/connexion")
+    with c.session_transaction() as sess:
+        jeton = sess.get("csrf_token")
+    c.post("/auth/connexion", data={"csrf_token": jeton,
+                                    "identifier": "b1apprenant",
+                                    "password": "MotDePasse2026!"})
+    c.get("/allemagne/b1/")
+    with c.session_transaction() as sess:
+        jeton = sess.get("csrf_token")
+    for forme in ({"0": "a", "1": "b"}, "texte", 42, None, [[1, 2]]):
+        r = c.post("/allemagne/b1/api/exercice/m01-l01-ex01/corriger",
+                   json={"reponses": forme, "csrf_token": jeton},
+                   headers={"X-CSRFToken": jeton})
+        assert r.status_code == 200, f"forme {forme!r} → {r.status_code}"
+        assert r.get_json()["ok"] is True
+
+
+def test_les_notes_d_examen_tiennent_dans_leur_colonne(app):
+    """Second cas du même piège : le message d'écart telc fait 67 caractères.
+
+    « Il manque 60 point(s) à l'écrit — un très bon oral ne compense pas. » ne
+    tenait pas dans `note` (String(40)). Sur PostgreSQL, enregistrer une
+    tentative telc ratée aurait donc échoué — la note perdue, sans message.
+    """
+    from app.b1_examens import noter_goethe, noter_telc
+    from app.b1_models import B1ExamenTentative
+    with app.app_context():
+        borne = B1ExamenTentative.__table__.columns["note"].type.length
+        assert borne and borne >= 67
+
+        # On recalcule toutes les notes possibles et on mesure la plus longue.
+        plus_longue = 0
+        for oral in range(0, 76):
+            r = noter_telc({"lesen": 0, "sprachbausteine": 0, "hoeren": 0,
+                            "schreiben": 0, "sprechen": oral})
+            for note in (r["note_fr"], r["ecart_fr"]):
+                if note:
+                    plus_longue = max(plus_longue, len(note))
+        assert plus_longue <= borne, (
+            f"la note d'écart la plus longue ({plus_longue}) dépasse la "
+            f"colonne ({borne})")
+
+
+def test_une_tentative_telc_ratee_s_enregistre(app):
+    """Le parcours complet : écrire une tentative non réussie, sans erreur."""
+    import json
+    from app.b1_examens import enregistrer_tentative
+    from app.b1_models import B1ExamenTentative
+    with app.app_context():
+        uid = app.config["B1_UID"]
+        avant = B1ExamenTentative.query.filter_by(user_id=uid).count()
+        ligne = enregistrer_tentative(uid, "telc-b1", {
+            "lesen": 10, "sprachbausteine": 5, "hoeren": 10,
+            "schreiben": 5, "sprechen": 20})
+        assert ligne.reussi is False
+        assert ligne.note == "non réussi"
+        # Le détail complet, lui, est conservé sans limite dans `bilan`.
+        bilan = json.loads(ligne.bilan)
+        assert "oral" in bilan["ecart_fr"].lower()
+        assert B1ExamenTentative.query.filter_by(user_id=uid).count() == avant + 1
+
+
+def test_les_deux_elargissements_sont_independants(app):
+    """Un élargissement déjà fait ne doit pas empêcher le second.
+
+    Défaut réellement commis en écrivant la migration : un `return` précoce
+    quand `difficulte` était déjà élargi sautait l'élargissement de `note`. La
+    correction d'un problème en masquait un autre.
+    """
+    from app import schema
+    import inspect as _inspect
+
+    source = _inspect.getsource(schema._elargir_b1_v1044)
+    # Les deux colonnes doivent être décrites dans la même table de couples,
+    # et non dans deux blocs successifs dont le premier peut interrompre le second.
+    assert "b1_exercices" in source and "difficulte" in source
+    assert "b1_examens_tentatives" in source and "note" in source
+    assert "for table, colonne, ancienne, cible in" in source, (
+        "les élargissements doivent être traités en boucle, indépendamment")
