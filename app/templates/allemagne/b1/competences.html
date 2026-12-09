@@ -16,8 +16,14 @@
   </h2>
   <p class="de-hero-desc">
     Un examen B1 évalue quatre choses, et chacune s'entraîne séparément.
+    {% if bloc.hoeren and bloc.hoeren[0].audio %}
     L'écoute se fait sur un <strong>vrai enregistrement</strong> : le texte
     n'est pas une écoute déguisée.
+    {% else %}
+    L'écoute de ce module se fait en <strong>lisant le dialogue à voix
+    haute</strong> : aucun enregistrement n'est proposé, et nous le disons
+    plutôt que de le laisser croire.
+    {% endif %}
   </p>
   <div class="de-hero-actions">
     <a class="de-btn de-btn--sm" href="{{ url_for('b1.accueil') }}">{{ icon('arrow-left', 15) }} Le programme</a>
