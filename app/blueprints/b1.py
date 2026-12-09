@@ -61,7 +61,23 @@ def de_gras(texte) -> str:
         if fin == -1:
             break
         sur = sur[:debut] + "<strong>" + sur[debut + 2:fin] + "</strong>" + sur[fin + 2:]
-    return Markup(sur)
+
+    # *…* → <em>…</em>. À faire **après** le gras, sinon les astérisques du
+    # gras seraient pris pour de l'italique. Le contenu des leçons emploie les
+    # deux notations (exemples en italique dans l'explication).
+    morceaux = re.split(r"(<[^>]+>)", sur)
+    for i, morceau in enumerate(morceaux):
+        if morceau.startswith("<"):
+            continue
+        while "*" in morceau:
+            debut = morceau.find("*")
+            fin = morceau.find("*", debut + 1)
+            if fin == -1:
+                break
+            morceau = (morceau[:debut] + "<em>" + morceau[debut + 1:fin]
+                       + "</em>" + morceau[fin + 1:])
+        morceaux[i] = morceau
+    return Markup("".join(morceaux))
 
 
 # ---------------------------------------------------------------------------

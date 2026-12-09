@@ -67,17 +67,18 @@ def create_app(config_object: str | None = None) -> Flask:
                 if not app.config.get("TESTING"):
                     try:
                         from .b1_chargement import (charger_examens,
-                                                     charger_module01)
+                                                     charger_programme)
 
-                        bilan = charger_module01()
+                        bilan = charger_programme()
                         # Build 1.044.0 — les deux examens blancs. Leur contenu
                         # vit dans sa propre table : une révision du sujet ne
                         # touche jamais l'historique des passations.
                         examens = charger_examens()
                         app.logger.info(
-                            "Programme B1 chargé : %s leçons, %s exercices, "
-                            "%s examens blancs",
-                            bilan["lecons"], bilan["exercices"], len(examens))
+                            "Programme B1 chargé : %s modules, %s leçons, "
+                            "%s exercices, %s examens blancs",
+                            bilan.get("modules"), bilan["lecons"],
+                            bilan["exercices"], len(examens))
                     except Exception:  # pragma: no cover
                         app.logger.exception("Chargement du programme B1 ignoré")
 

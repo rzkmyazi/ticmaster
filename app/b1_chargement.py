@@ -49,10 +49,58 @@ def _charger_module(module: dict) -> "B1Module":
     return obj
 
 
+def _decouper_replique(ligne: str, separateurs: tuple[str, ...]) -> tuple[str, str]:
+    """Sépare « Qui : texte » en (qui, texte). Le nom reste tel quel."""
+    for sep in separateurs:
+        if sep in ligne:
+            qui, _, texte = ligne.partition(sep)
+            if qui.strip() and len(qui) <= 30:
+                return qui.strip(), texte.strip()
+    return "", ligne.strip()
+
+
+def _normaliser_dialogue(dialogue: dict) -> dict:
+    """Met le dialogue au format attendu par le gabarit : `lignes` = [qui, de, fr].
+
+    Les fichiers de contenu écrivent le dialogue en deux listes parallèles
+    (`de` et `fr`) — plus lisible à rédiger et à relire. Le gabarit, lui,
+    affiche des répliques appariées. La conversion se fait ici, une fois,
+    plutôt que dans les 42 leçons.
+    """
+    if not isinstance(dialogue, dict):
+        return {"titre": "", "presentation": "", "lignes": [], "notes": []}
+    if dialogue.get("lignes"):
+        normalise = dict(dialogue)
+        normalise.setdefault("notes", [])
+        return normalise
+
+    de = dialogue.get("de") or []
+    fr = dialogue.get("fr") or []
+    lignes = []
+    for i, replique_de in enumerate(de):
+        qui_de, texte_de = _decouper_replique(replique_de, (": ", ":"))
+        texte_fr = fr[i] if i < len(fr) else ""
+        qui_fr, texte_fr = _decouper_replique(texte_fr, (" : ", ": ", ":"))
+        lignes.append([qui_de or qui_fr or "", texte_de, texte_fr])
+
+    return {"titre": dialogue.get("titre", ""),
+            "presentation": dialogue.get("presentation", ""),
+            "lignes": lignes,
+            "notes": dialogue.get("notes", [])}
+
+
+def _normaliser_lecon(lecon: dict) -> dict:
+    """Copie de la leçon prête pour la base, sans modifier la source."""
+    normalisee = dict(lecon)
+    normalisee["dialogue"] = _normaliser_dialogue(lecon.get("dialogue"))
+    return normalisee
+
+
 def _charger_lecon(module_id: int, lecon: dict) -> None:
     from .b1_models import B1Lecon, B1VersionContenu
 
     _CLES_VUES.add(lecon["cle"])
+    lecon = _normaliser_lecon(lecon)
     corps = _json(lecon)
     objectifs = "\n".join(lecon.get("objectifs", []))
 
@@ -114,29 +162,52 @@ def _charger_exercice(ex: dict) -> None:
     obj.actif = True
 
 
-def charger_module01() -> dict:
-    """Charge le Module 1. Retourne un compte-rendu chiffré, jamais inventé."""
+def charger_programme() -> dict:
+    """Charge **tout** le programme B1. Retourne un compte-rendu chiffré.
+
+    Le programme est découpé en fichiers (`modules_01_03`, `modules_04_06`…) et
+    les exercices vivent dans leur propre fichier. On itère sur `MODULES` :
+    ajouter un module ne demande donc aucun changement ici.
+    """
     from .b1_models import B1Lecon
 
     _CLES_VUES.clear()
-    from .b1_contenu import competences01, exercices01
-    from .b1_contenu import module01
+    from .b1_contenu import MODULES
+    from .b1_contenu.exercices_modules_all import EXERCICES
 
-    module = _charger_module(module01.MODULE)
-    db.session.flush()
+    for module in MODULES:
+        obj = _charger_module(module)
+        db.session.flush()
+        for lecon in module.get("lecons", []):
+            _charger_lecon(obj.id, lecon)
 
-    for lecon in module01.LECONS:
-        _charger_lecon(module.id, lecon)
-
-    for ex in exercices01.EXERCICES:
+    for ex in EXERCICES:
         _charger_exercice(ex)
 
-    # Leçons disparues de la source : désactivées, jamais supprimées.
+    # Leçons disparues de la source : désactivées, jamais supprimées. On
+    # parcourt **tous** les modules, pas seulement le dernier chargé.
     desactivees = 0
-    for obj in B1Lecon.query.filter_by(module_id=module.id, actif=True).all():
-        if obj.cle not in _CLES_VUES:
+    from .b1_models import B1Module
+
+    for mod in B1Module.query.all():
+        for obj in B1Lecon.query.filter_by(module_id=mod.id, actif=True).all():
+            if obj.cle not in _CLES_VUES:
+                obj.actif = False
+                desactivees += 1
+
+    # Exercices disparus de la source : désactivés eux aussi. Sans ce contrôle,
+    # un ancien exercice resterait affiché dans « Exercices B1 » alors que sa
+    # leçon a été remplacée ou supprimée — c'est exactement ce qui est arrivé à
+    # la refonte : trois exercices du programme précédent sont restés visibles.
+    # Les résultats déjà enregistrés restent en base, intacts.
+    from .b1_models import B1Exercice
+
+    cles_exercices = {ex["cle"] for ex in EXERCICES}
+    exercices_desactives = 0
+    for obj in B1Exercice.query.filter_by(actif=True).all():
+        if obj.cle not in cles_exercices:
             obj.actif = False
-            desactivees += 1
+            exercices_desactives += 1
 
     # On vérifie AVANT de valider, et on refuse de valider un contenu
     # incohérent. Un chargement à moitié appliqué laisserait la plateforme
@@ -155,14 +226,21 @@ def charger_module01() -> dict:
     # annonçait « 4 leçons, 20 exercices » alors que la table était vide.
     from .b1_models import B1Exercice, B1Lecon
     return {
-        "module": module.cle,
+        "module": MODULES[0]["cle"] if MODULES else "",
+        "modules": B1Module.query.filter_by(actif=True).count(),
         "lecons": B1Lecon.query.filter_by(actif=True).count(),
         "exercices": B1Exercice.query.filter_by(actif=True).count(),
-        "lecons_attendues": len(module01.LECONS),
-        "exercices_attendus": len(exercices01.EXERCICES),
+        "modules_attendus": len(MODULES),
+        "lecons_attendues": sum(len(m.get("lecons", [])) for m in MODULES),
+        "exercices_attendus": len(EXERCICES),
         "desactivees": desactivees,
-        "competences": sorted(competences01.COMPETENCES.get("m01", {}).keys()),
+        "exercices_desactives": exercices_desactives,
+        "competences": [],
     }
+
+
+#: Ancien nom conservé pour les appels existants (tests, application).
+charger_module01 = charger_programme
 
 
 def verifier_integrite() -> list[str]:
@@ -323,7 +401,8 @@ def verifier_longueurs() -> list[str]:
     longueur déclarée par le modèle. Il tourne avec les tests : désormais, une
     valeur trop longue se voit avant le déploiement, pas après.
     """
-    from .b1_contenu import examen_goethe, examen_telc, exercices01, module01
+    from .b1_contenu import MODULES, examen_goethe, examen_telc
+    from .b1_contenu.exercices_modules_all import EXERCICES
     from .b1_models import (B1Exercice, B1ExamenContenu, B1ExamenTentative,
                             B1Lecon, B1Module, B1ProgressionLecon, B1Resultat,
                             B1VersionContenu)
@@ -347,19 +426,20 @@ def verifier_longueurs() -> list[str]:
                     f"{table}.{champ} : « {valeur} » fait {len(valeur)} "
                     f"caractères pour une colonne {bornes[champ]}.")
 
-    controler("b1_modules", {
-        "cle": module01.MODULE["cle"],
-        "titre_de": module01.MODULE.get("titre_de", ""),
-        "titre_fr": module01.MODULE.get("titre_fr", ""),
-        "chapitre_manuel": module01.MODULE.get("chapitre_manuel", ""),
-    })
-    for lecon in module01.LECONS:
-        controler("b1_lecons", {
-            "cle": lecon["cle"],
-            "titre_de": lecon.get("titre_de", ""),
-            "titre_fr": lecon.get("titre_fr", ""),
+    for module in MODULES:
+        controler("b1_modules", {
+            "cle": module["cle"],
+            "titre_de": module.get("titre_de", ""),
+            "titre_fr": module.get("titre_fr", ""),
+            "chapitre_manuel": module.get("chapitre_manuel", ""),
         })
-    for ex in exercices01.EXERCICES:
+        for lecon in module.get("lecons", []):
+            controler("b1_lecons", {
+                "cle": lecon["cle"],
+                "titre_de": lecon.get("titre_de", ""),
+                "titre_fr": lecon.get("titre_fr", ""),
+            })
+    for ex in EXERCICES:
         controler("b1_exercices", {
             "cle": ex["cle"],
             "module_cle": ex.get("module_cle", ""),

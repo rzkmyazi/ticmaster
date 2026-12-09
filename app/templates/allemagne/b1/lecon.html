@@ -32,14 +32,14 @@
 <section class="de-bloc" style="margin-top:1rem">
   <div class="de-bloc-titre"><span aria-hidden="true">🎯</span> Objectifs</div>
   <ul class="de-puces">
-    {% for o in corps.objectifs %}<li>{{ o }}</li>{% endfor %}
+    {% for o in corps.objectifs %}<li>{{ o|de_gras }}</li>{% endfor %}
   </ul>
 </section>
 
 {# ------------------------- 2. Introduction ------------------------ #}
 <section class="de-bloc" style="margin-top:1rem">
   <div class="de-bloc-titre"><span aria-hidden="true">📌</span> Introduction</div>
-  <p class="de-texte-fr">{{ corps.intro }}</p>
+  <p class="de-texte-fr">{{ corps.intro|de_gras }}</p>
 </section>
 
 {# --------------------- 3. Explication détaillée ------------------- #}
@@ -50,10 +50,10 @@
   {% for partie in corps.explication %}
   <article class="de-cours-partie">
     <h3 class="de-cours-titre">{{ partie.titre }}</h3>
-    {% if partie.texte %}<p class="de-texte-fr">{{ partie.texte }}</p>{% endif %}
+    {% if partie.texte %}<p class="de-texte-fr">{{ partie.texte|de_gras }}</p>{% endif %}
 
     {% if partie.liste %}
-    <ul class="de-puces">{% for item in partie.liste %}<li>{{ item }}</li>{% endfor %}</ul>
+    <ul class="de-puces">{% for item in partie.liste %}<li>{{ item|de_gras }}</li>{% endfor %}</ul>
     {% endif %}
 
     {% if partie.tableau %}
@@ -76,7 +76,7 @@
 {# ---------------- 4. Comparaison avec le français ----------------- #}
 <section class="de-bloc" style="margin-top:1rem">
   <div class="de-bloc-titre"><span aria-hidden="true">🇫🇷</span> Comparaison avec le français</div>
-  <p class="de-texte-fr">{{ corps.comparaison_fr }}</p>
+  <p class="de-texte-fr">{{ corps.comparaison_fr|de_gras }}</p>
 </section>
 
 {# ------------------ 5. Erreurs des francophones ------------------- #}
@@ -85,9 +85,9 @@
     <span class="de-compte">{{ corps.erreurs|length }}</span></div>
   {% for e in corps.erreurs %}
   <div class="de-erreur">
-    <p class="de-erreur-faux"><span class="de-erreur-tag de-erreur-tag--faux">À éviter</span> {{ e.faux }}</p>
-    <p class="de-erreur-juste"><span class="de-erreur-tag de-erreur-tag--juste">Correct</span> {{ e.juste }}</p>
-    <p class="de-erreur-pourquoi">{{ e.pourquoi }}</p>
+    <p class="de-erreur-faux"><span class="de-erreur-tag de-erreur-tag--faux">À éviter</span> {{ e.faux|de_gras }}</p>
+    <p class="de-erreur-juste"><span class="de-erreur-tag de-erreur-tag--juste">Correct</span> {{ e.juste|de_gras }}</p>
+    <p class="de-erreur-pourquoi">{{ e.pourquoi|de_gras }}</p>
   </div>
   {% endfor %}
 </section>
@@ -112,8 +112,8 @@
           <td class="de-mot-de">{{ v[0] }}</td>
           <td>{{ v[1] }}</td>
           <td>{{ v[2] }}</td>
-          <td class="de-mot-ex">{{ v[3] }}</td>
-          <td class="de-mot-fr">{{ v[4] }}</td>
+          <td class="de-mot-ex">{{ v[3]|de_gras }}</td>
+          <td class="de-mot-fr">{{ v[4]|de_gras }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -129,11 +129,11 @@
     <div>
       <h3 class="de-cours-titre">Synonymes</h3>
       <ul class="de-puces">
-        {% for s in corps.synonymes %}<li><strong>{{ s[0] }}</strong> ≈ {{ s[1] }} — {{ s[2] }}</li>{% endfor %}
+        {% for s in corps.synonymes %}<li><strong>{{ s[0]|de_gras }}</strong> ≈ {{ s[1]|de_gras }} — {{ s[2]|de_gras }}</li>{% endfor %}
       </ul>
       <h3 class="de-cours-titre">Antonymes</h3>
       <ul class="de-puces">
-        {% for a in corps.antonymes %}<li><strong>{{ a[0] }}</strong> ↔ {{ a[1] }} — {{ a[2] }}</li>{% endfor %}
+        {% for a in corps.antonymes %}<li><strong>{{ a[0]|de_gras }}</strong> ↔ {{ a[1]|de_gras }} — {{ a[2]|de_gras }}</li>{% endfor %}
       </ul>
     </div>
     <div>
@@ -155,7 +155,7 @@
       <thead><tr><th>Allemand</th><th>Français</th><th>Usage</th></tr></thead>
       <tbody>
         {% for e in corps.expressions %}
-        <tr><td class="de-mot-de">{{ e[0] }}</td><td>{{ e[1] }}</td><td class="de-mot-fr">{{ e[2] }}</td></tr>
+        <tr><td class="de-mot-de">{{ e[0]|de_gras }}</td><td>{{ e[1]|de_gras }}</td><td class="de-mot-fr">{{ e[2] }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -166,15 +166,15 @@
 <section class="de-bloc" style="margin-top:1rem">
   <div class="de-bloc-titre"><span aria-hidden="true">🎭</span> Dialogue d'application</div>
   <p class="de-cours-titre">{{ corps.dialogue.titre }}</p>
-  <p class="de-texte-fr">{{ corps.dialogue.presentation }}</p>
+  <p class="de-texte-fr">{{ corps.dialogue.presentation|de_gras }}</p>
 
   <div class="de-dialogue">
     {% for ligne in corps.dialogue.lignes %}
     <div class="de-replique">
       <span class="de-replique-qui">{{ ligne[0] }}</span>
       <div class="de-replique-corps">
-        <p class="de-replique-de">{{ ligne[1] }}</p>
-        <p class="de-replique-fr">{{ ligne[2] }}</p>
+        <p class="de-replique-de">{{ ligne[1]|de_gras }}</p>
+        <p class="de-replique-fr">{{ ligne[2]|de_gras }}</p>
       </div>
     </div>
     {% endfor %}
@@ -182,18 +182,18 @@
 
   {% if corps.dialogue.notes %}
   <h3 class="de-cours-titre">À remarquer dans le dialogue</h3>
-  <ul class="de-puces">{% for n in corps.dialogue.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  <ul class="de-puces">{% for n in corps.dialogue.notes %}<li>{{ n|de_gras }}</li>{% endfor %}</ul>
   {% endif %}
 </section>
 
 {# ------------------------ 11. Résumé + essentiel ------------------ #}
 <section class="de-bloc" style="margin-top:1rem">
   <div class="de-bloc-titre"><span aria-hidden="true">✅</span> Résumé</div>
-  <p class="de-texte-fr">{{ corps.resume }}</p>
+  <p class="de-texte-fr">{{ corps.resume|de_gras }}</p>
 
   <h3 class="de-cours-titre">Points essentiels</h3>
   <ol class="de-puces">
-    {% for p in corps.essentiel %}<li>{{ p }}</li>{% endfor %}
+    {% for p in corps.essentiel %}<li>{{ p|de_gras }}</li>{% endfor %}
   </ol>
 </section>
 

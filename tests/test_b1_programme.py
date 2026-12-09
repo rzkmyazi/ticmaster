@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests du programme d'allemand B1 — build 1.043.0.
+"""Tests du programme d'allemand B1 — refonte 12 modules (build 1.045.0).
 
 Ces tests vérifient les règles du cahier des charges, une par une :
 
@@ -32,9 +32,9 @@ CHAMPS_OBLIGATOIRES = {
 def app():
     application = create_app("testing")
     with application.app_context():
-        from app.b1_chargement import charger_module01
+        from app.b1_chargement import charger_programme
         db.create_all()
-        charger_module01()
+        charger_programme()
         from app.models import STATUS_ACTIVE, User
         u = User(username="b1apprenant", full_name="B1 Apprenant",
                  email="b1apprenant@example.com", role="user",
@@ -72,12 +72,37 @@ def _post(client, url, charge):
 # ---------------------------------------------------------------------------
 # Contenu
 # ---------------------------------------------------------------------------
-def test_module_1_a_quatre_lecons(app):
+def test_douze_modules_charges(app):
+    """La refonte couvre les 12 chapitres du sommaire du manuel."""
     with app.app_context():
-        from app.b1_models import B1Lecon
-        lecons = B1Lecon.query.filter_by(actif=True).order_by(B1Lecon.ordre).all()
-        assert [l.cle for l in lecons] == ["m01-l01", "m01-l02", "m01-l03", "m01-l04"]
-        assert [l.ordre for l in lecons] == [1, 2, 3, 4]
+        from app.b1_models import B1Module
+        modules = B1Module.query.filter_by(actif=True).order_by(B1Module.numero).all()
+        assert [m.cle for m in modules] == [f"m{i:02d}" for i in range(1, 13)]
+        assert [m.numero for m in modules] == list(range(1, 13))
+        assert all(m.titre_de and m.titre_fr and m.grammaire for m in modules)
+
+
+def test_chaque_module_a_ses_lecons_numerotees(app):
+    """Les leçons d'un module sont numérotées 1..n sans trou."""
+    with app.app_context():
+        from app.b1_models import B1Lecon, B1Module
+        for module in B1Module.query.filter_by(actif=True).all():
+            lecons = (B1Lecon.query.filter_by(module_id=module.id, actif=True)
+                      .order_by(B1Lecon.ordre).all())
+            assert lecons, f"{module.cle} : aucune leçon"
+            assert [l.ordre for l in lecons] == list(range(1, len(lecons) + 1))
+            assert all(l.cle.startswith(module.cle + "-") for l in lecons)
+
+
+def test_le_programme_couvre_les_douze_chapitres(app):
+    """Chaque chapitre du manuel est représenté par un module."""
+    from app.b1_contenu import MODULES
+    attendus = ["Gute Reise!", "Das ist ja praktisch!", "Veränderungen",
+                "Arbeitswelt", "Umweltfreundlich?", "Blick nach vorn",
+                "Zwischenmenschliches", "Rund um Körper und Geist",
+                "Kunststücke", "Miteinander", "Stadt, Land, Fluss",
+                "Geld regiert die Welt?"]
+    assert [m["titre_de"] for m in MODULES] == attendus
 
 
 def test_chaque_lecon_a_ses_19_champs(app):
@@ -117,7 +142,9 @@ def test_exercices_separes_de_lecons(app):
     """Partie 1 : deux sections indépendantes, deux fichiers de contenu."""
     with app.app_context():
         from app.b1_models import B1Exercice, B1Lecon
-        assert B1Exercice.query.filter_by(actif=True).count() == 20
+        from app.b1_contenu.exercices_modules_all import EXERCICES
+        assert B1Exercice.query.filter_by(actif=True).count() == len(EXERCICES)
+        assert len(EXERCICES) >= 100, "un exercice par leçon au minimum"
         # Chaque exercice renvoie à une leçon réelle, et chaque leçon a les siens.
         cles = {l.cle for l in B1Lecon.query.filter_by(actif=True).all()}
         for ex in B1Exercice.query.filter_by(actif=True).all():
@@ -204,8 +231,8 @@ def test_qcm_corrige(client):
 
 def test_vrai_faux_accepte_plusieurs_formes(client):
     """Une même réponse vrai/faux peut arriver en booléen, entier ou texte."""
-    variantes = [[False, True, False, True], [0, 1, 0, 1],
-                 ["faux", "vrai", "faux", "vrai"]]
+    variantes = [[False, True, True, False], [0, 1, 1, 0],
+                 ["faux", "vrai", "vrai", "faux"]]
     for reponses in variantes:
         corps = _post(client, "/allemagne/b1/api/exercice/m01-l01-ex05/corriger",
                       {"reponses": reponses}).get_json()
@@ -214,29 +241,30 @@ def test_vrai_faux_accepte_plusieurs_formes(client):
 
 def test_traduction_accepte_variantes(client):
     """Accents, majuscules et ponctuation finale ne doivent pas pénaliser."""
-    corps = _post(client, "/allemagne/b1/api/exercice/m01-l01-ex04/corriger",
+    corps = _post(client, "/allemagne/b1/api/exercice/m01-l04-ex03/corriger",
                   {"reponses": [
-                      "ich werde morgen nach antananarivo fahren",
-                      "Wir werden zusammen Deutsch lernen",
-                      "Er wird morgen nicht kommen.",
-                      "Wirst du heute Abend deine Hausaufgaben machen?"]}).get_json()
+                      "die landschaft hat mir sehr gefallen",
+                      "Wir waren zwei Wochen am Meer",
+                      "Obwohl das Hotel teuer ist, gefällt es mir.",
+                      "ich kann ihnen diese region empfehlen"]}).get_json()
     assert corps["score"] == 4
 
 
 def test_reponse_fausse_refusee(client):
-    corps = _post(client, "/allemagne/b1/api/exercice/m01-l01-ex04/corriger",
-                  {"reponses": ["Ich fahre morgen nach Antananarivo.",
-                                "Wir lernen zusammen Deutsch.",
-                                "Er kommt morgen nicht.",
-                                "Machst du heute Abend deine Hausaufgaben?"]}).get_json()
-    assert corps["score"] == 0, "des réponses au présent ne valident pas le futur"
+    corps = _post(client, "/allemagne/b1/api/exercice/m01-l04-ex03/corriger",
+                  {"reponses": ["Ich habe die Landschaft gemocht.",
+                                "Wir bleiben zwei Wochen am Meer.",
+                                "Das Hotel ist teuer, aber es gefällt mir.",
+                                "Ich empfehle diese Region."]}).get_json()
+    assert corps["score"] == 0, "une autre formulation n'est pas la traduction attendue"
 
 
 def test_reponse_lisible_dans_la_correction(client):
-    corps = _post(client, "/allemagne/b1/api/exercice/m01-l01-ex01/corriger",
-                  {"reponses": [0, 1, 1, 1]}).get_json()
-    assert corps["detail"][0]["donnee_texte"] == "werde"
-    assert corps["detail"][2]["bonne_texte"] == "werden"
+    corps = _post(client, "/allemagne/b1/api/exercice/m01-l03-ex01/corriger",
+                  {"reponses": [0, 1, 2, 1]}).get_json()
+    assert corps["detail"][0]["donnee_texte"] == "Obwohl"
+    assert corps["detail"][2]["bonne_texte"] == "Trotz"
+    assert corps["detail"][3]["juste"] is False
 
 
 def test_chaque_tentative_est_conservee(client, app):
@@ -263,6 +291,7 @@ def test_horen_a_un_vrai_fichier_audio(app):
 
 
 def test_les_quatre_competences_existent(app):
+    """Les quatre compétences restent disponibles dans « Compréhension »."""
     from app.b1_contenu.competences01 import COMPETENCES
     bloc = COMPETENCES["m01"]
     for nom in ("lesen", "hoeren", "schreiben", "sprechen"):
@@ -282,13 +311,14 @@ def test_texte_lesen_traduit_en_aide(app):
 # ---------------------------------------------------------------------------
 def test_rechargement_ne_perd_rien(app):
     with app.app_context():
-        from app.b1_chargement import charger_module01, verifier_integrite
+        from app.b1_chargement import charger_programme, verifier_integrite
         from app.b1_models import B1Exercice, B1Lecon
         avant = (B1Lecon.query.count(), B1Exercice.query.count())
-        charger_module01()
-        charger_module01()
+        charger_programme()
+        charger_programme()
         apres = (B1Lecon.query.count(), B1Exercice.query.count())
-        assert avant == apres == (4, 20)
+        assert avant == apres
+        assert avant[0] >= 42 and avant[1] >= 104
         assert verifier_integrite() == []
 
 
@@ -296,19 +326,19 @@ def test_rechargement_conserve_les_resultats(client, app):
     _post(client, "/allemagne/b1/api/exercice/m01-l01-ex01/corriger",
           {"reponses": [0, 1, 0, 1]})
     with app.app_context():
-        from app.b1_chargement import charger_module01
+        from app.b1_chargement import charger_programme
         from app.b1_models import B1Resultat
         avant = B1Resultat.query.count()
-        charger_module01()
+        charger_programme()
         assert B1Resultat.query.count() == avant, "un rechargement efface des résultats"
 
 
 def test_modification_archive_l_ancienne_version(app):
     """Réécrire une leçon doit copier son ancien état dans le journal."""
     with app.app_context():
-        from app.b1_chargement import _charger_lecon, charger_module01
+        from app.b1_chargement import _charger_lecon, charger_programme
         from app.b1_models import B1Lecon, B1VersionContenu
-        charger_module01()
+        charger_programme()
         lecon = B1Lecon.query.filter_by(cle="m01-l04").one()
         modifie = dict(json.loads(lecon.corps))
         modifie["resume"] = "Résumé de test."
@@ -381,7 +411,7 @@ def test_le_controle_de_longueur_detecte_vraiment_une_erreur(app):
 
 def test_le_chargement_refuse_un_contenu_incoherent_avant_ecriture(app):
     """Un contenu refusé ne doit laisser aucune trace partielle en base."""
-    from app.b1_chargement import charger_module01
+    from app.b1_chargement import charger_programme
     from app.b1_models import B1Exercice
     from app.extensions import db as _db
     with app.app_context():
@@ -390,16 +420,16 @@ def test_le_chargement_refuse_un_contenu_incoherent_avant_ecriture(app):
         try:
             colonne.type.length = 12
             with pytest.raises(ValueError) as err:
-                charger_module01()
+                charger_programme()
             assert "refusé avant écriture" in str(err.value)
         finally:
             colonne.type.length = ancien
             _db.session.rollback()
     # Le contenu reste intact et rechargeable.
     with app.app_context():
-        historique = charger_module01()
-        assert historique["lecons"] == 4
-        assert historique["exercices"] == 20
+        historique = charger_programme()
+        assert historique["lecons"] == historique["lecons_attendues"]
+        assert historique["exercices"] == historique["exercices_attendus"]
 
 
 def test_le_compte_rendu_est_mesure_en_base(app):
@@ -408,26 +438,32 @@ def test_le_compte_rendu_est_mesure_en_base(app):
     L'ancienne version annonçait « 4 leçons, 20 exercices » alors que la table
     était vide : impossible de voir l'échec dans les journaux.
     """
-    from app.b1_chargement import charger_module01
+    from app.b1_chargement import charger_programme
     from app.b1_models import B1Exercice, B1Lecon
     with app.app_context():
-        bilan = charger_module01()
+        bilan = charger_programme()
         assert bilan["lecons"] == B1Lecon.query.filter_by(actif=True).count()
         assert bilan["exercices"] == B1Exercice.query.filter_by(actif=True).count()
-        assert bilan["lecons_attendues"] == 4
-        assert bilan["exercices_attendus"] == 20
+        from app.b1_contenu import MODULES
+        from app.b1_contenu.exercices_modules_all import EXERCICES
+        assert bilan["lecons_attendues"] == sum(len(m["lecons"]) for m in MODULES)
+        assert bilan["exercices_attendus"] == len(EXERCICES)
+        assert bilan["modules_attendus"] == len(MODULES)
         # Les deux compteurs coïncident quand tout va bien.
         assert bilan["lecons"] == bilan["lecons_attendues"]
         assert bilan["exercices"] == bilan["exercices_attendus"]
 
 
 def test_les_trois_difficultes_sont_bien_chargees(app):
-    """Les 7 exercices « intermédiaire » sont ceux qui faisaient échouer l'INSERT."""
+    """« intermédiaire » (13 caractères) est la valeur qui faisait échouer l'INSERT."""
     from app.b1_models import B1Exercice
     with app.app_context():
-        for niveau, attendu in (("facile", 7), ("intermédiaire", 7), ("avancé", 6)):
+        for niveau in ("facile", "intermédiaire", "avancé"):
             n = B1Exercice.query.filter_by(difficulte=niveau, actif=True).count()
-            assert n == attendu, f"{niveau} : {n} exercices au lieu de {attendu}"
+            assert n > 0, f"{niveau} : aucun exercice chargé"
+        total = B1Exercice.query.filter_by(actif=True).count()
+        assert sum(B1Exercice.query.filter_by(difficulte=n, actif=True).count()
+                   for n in ("facile", "intermédiaire", "avancé")) == total
 
 
 def test_une_reponse_mal_formee_ne_produit_pas_d_erreur_500(app):
@@ -512,3 +548,73 @@ def test_les_deux_elargissements_sont_independants(app):
     assert "b1_examens_tentatives" in source and "note" in source
     assert "for table, colonne, ancienne, cible in" in source, (
         "les élargissements doivent être traités en boucle, indépendamment")
+
+
+# ---------------------------------------------------------------------------
+# REFONTE 1.045.0 — remplacement total du programme
+# ---------------------------------------------------------------------------
+def test_chaque_module_a_sa_page_de_lecon(client, app):
+    """Les 12 modules sont réellement consultables, pas seulement chargés."""
+    with app.app_context():
+        from app.b1_models import B1Lecon, B1Module
+        attendus = []
+        for module in B1Module.query.filter_by(actif=True).all():
+            lecon = (B1Lecon.query.filter_by(module_id=module.id, actif=True)
+                     .order_by(B1Lecon.ordre).first())
+            attendus.append(lecon.cle)
+    assert len(attendus) == 12
+    for cle in attendus:
+        r = client.get(f"/allemagne/b1/lecon/{cle}", follow_redirects=True)
+        assert r.status_code == 200, f"page inaccessible : {cle}"
+
+
+def test_chaque_lecon_a_un_exercice_dans_la_section_exercices(client, app):
+    """Aucune leçon sans exercice : la section Exercices couvre tout le programme."""
+    with app.app_context():
+        from app.b1_models import B1Exercice, B1Lecon
+        lecons = {l.cle for l in B1Lecon.query.filter_by(actif=True).all()}
+        couvertes = {e.lecon_cle for e in B1Exercice.query.filter_by(actif=True).all()}
+        assert lecons <= couvertes, f"leçons sans exercice : {sorted(lecons - couvertes)}"
+
+
+def test_les_anciens_exercices_sont_desactives(app):
+    """Remplacement total : aucun exercice hors du fichier source ne reste actif.
+
+    À la première refonte, trois exercices du programme précédent
+    (`m01-l02-ex05`, `m01-l04-ex05`, `m01-test`) sont restés visibles dans la
+    section Exercices parce que la désactivation ne portait que sur les leçons.
+    """
+    from app.b1_contenu.exercices_modules_all import EXERCICES
+    with app.app_context():
+        from app.b1_chargement import charger_programme
+        from app.b1_models import B1Exercice
+        charger_programme()
+        attendus = {e["cle"] for e in EXERCICES}
+        actifs = {e.cle for e in B1Exercice.query.filter_by(actif=True).all()}
+        assert actifs == attendus, (
+            "exercices actifs hors source : " + str(sorted(actifs - attendus)))
+
+
+def test_aucune_lecon_orpheline_de_module(app):
+    """Chaque leçon appartient à un module actif et porte sa clé préfixée."""
+    with app.app_context():
+        from app.b1_models import B1Lecon, B1Module
+        actifs = {m.id: m.cle for m in B1Module.query.filter_by(actif=True).all()}
+        for lecon in B1Lecon.query.filter_by(actif=True).all():
+            assert lecon.module_id in actifs, f"{lecon.cle} : module absent"
+            assert lecon.cle.startswith(actifs[lecon.module_id] + "-"), \
+                f"{lecon.cle} : clé incohérente avec son module"
+
+
+def test_le_dialogue_est_affiche_en_deux_langues(app):
+    """Le format `de`/`fr` des fichiers est converti en répliques appariées."""
+    with app.app_context():
+        from app.b1_models import B1Lecon
+        for lecon in B1Lecon.query.filter_by(actif=True).all():
+            dialogue = json.loads(lecon.corps)["dialogue"]
+            assert dialogue["lignes"], f"{lecon.cle} : dialogue vide"
+            for replique in dialogue["lignes"]:
+                assert len(replique) == 3, f"{lecon.cle} : réplique mal formée"
+                assert replique[0].strip(), f"{lecon.cle} : locuteur manquant"
+                assert replique[1].strip() and replique[2].strip(), \
+                    f"{lecon.cle} : réplique non traduite"
