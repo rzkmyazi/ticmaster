@@ -22,6 +22,7 @@ from .donnees._ex_m0406 import EXEMPLES as _EX_0406
 from .donnees._ex_m07 import EXEMPLES as _EX_07
 from .donnees._ex_m0812 import EXEMPLES as _EX_0812
 from .donnees._lecons_grammaire import LECON_ADJEKTIV, LECON_WECHSEL
+from .donnees._lecons_livre import LECONS_LIVRE_86_135
 from .donnees._methodes import LECONS_METHODES
 from .donnees._tableaux import TABLEAUX
 
@@ -31,7 +32,8 @@ EXEMPLES: dict[str, list[dict]] = {
 }
 
 #: Leçons ajoutées, à insérer dans leur module **dans l'ordre de `ordre`**.
-LECONS_AJOUTEES: list[dict] = [LECON_WECHSEL, LECON_ADJEKTIV, *LECONS_METHODES]
+LECONS_AJOUTEES: list[dict] = [LECON_WECHSEL, LECON_ADJEKTIV, *LECONS_METHODES,
+                               *LECONS_LIVRE_86_135]
 
 
 def _verifier_cles(modules: list[dict]) -> None:

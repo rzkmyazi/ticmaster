@@ -1053,9 +1053,10 @@ COMPETENCES.update({"m08": {
  "titre_fr": "Un texte de conseils pour des amis",
  "niveau": "B1", "minutes": 30,
  "longueur": "80 à 100 mots",
- "consigne_fr": ("Écrivez un court texte de conseils sur le sommeil ou le "
-                 "stress. Employez **nicht** et **kein** correctement, "
-                 "**brauchen + nur + zu** et **entweder … oder**."),
+ "consigne_fr": ("Écrivez un court texte de conseils sur le sommeil, le "
+                 "stress ou l'alimentation. Employez **nicht** et **kein** "
+                 "correctement, **brauchen + nur + zu**, **entweder … oder** "
+                 "et **zwar …, aber**."),
  "points_obligatoires": [
    "Le problème visé.",
    "Un conseil à faire.",
@@ -1208,7 +1209,8 @@ COMPETENCES.update({"m09": {
  "longueur": "80 à 100 mots",
  "consigne_fr": ("Décrivez une œuvre que vous avez vue (image, film, "
                  "musique) et donnez votre avis. Employez **quatre adjectifs "
-                 "déclinés** et **deux adjectifs employés comme adverbes**."),
+                 "déclinés**, **deux adjectifs employés comme adverbes** et "
+                 "**deux degrés d'appréciation** (total, ziemlich, eher)."),
  "points_obligatoires": [
    "Ce que représente l'œuvre.",
    "Deux détails précis.",
@@ -1513,6 +1515,7 @@ COMPETENCES.update({"m11": {
    "Deux avantages de la campagne.",
    "Votre choix personnel.",
    "Une concession avec allerdings ou aber.",
+   "Une phrase qui propose de trancher (Ich würde vorschlagen, dass …).",
  ],
  "modele_de": ["Ich habe in beiden gewohnt, und ich kenne die Unterschiede.\n\nIn der Stadt gibt es mehr Arbeitsplätze, und die Wege sind kürzer. Meine Wohnung dort war kleiner als diese, aber ich brauchte kein Auto. Auf dem Land ist es ruhiger, und solche Orte sind besser für Familien mit Kindern. Allerdings gibt es weniger Ärzte und weniger Busse.\n\nIch würde trotzdem die Stadt wählen, weil ich Leute um mich brauche. Meine Schwester sieht das anders: Ihre Entscheidung ist das Dorf."],
  "modele_fr": ["J'ai habité dans les deux, et je connais les différences.\n\nEn ville, il y a plus d'emplois, et les trajets sont plus courts. Mon appartement là-bas était plus petit que celui-ci, mais je n'avais pas besoin de voiture. À la campagne, c'est plus calme, et de tels endroits sont meilleurs pour les familles avec enfants. Toutefois, il y a moins de médecins et moins de bus.\n\nJe choisirais quand même la ville, parce que j'ai besoin de gens autour de moi. Ma sœur voit les choses autrement : sa décision, c'est le village."],
