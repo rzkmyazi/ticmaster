@@ -230,11 +230,14 @@ def _normaliser_v36() -> list[str]:
     générale, non épinglée, non masquée). Aucune ligne n'est supprimée ni
     déplacée ; l'opération ne touche que les valeurs manquantes.
     """
+    #: Oracle ne connaît pas les littéraux TRUE / FALSE : ses booléens sont des
+    #: nombres. On écrit donc 0, que SQLAlchemy relit comme « faux » sur tous
+    #: les moteurs — la correction reste identique, la syntaxe devient valable.
     corrections: list[str] = []
     for table, colonne, valeur in (
         ("posts", "kind", "'general'"),
-        ("posts", "pinned", "FALSE"),
-        ("posts", "hidden", "FALSE"),
+        ("posts", "pinned", "0"),
+        ("posts", "hidden", "0"),
         ("post_comments", "parent_id", "NULL"),
     ):
         try:
@@ -340,15 +343,21 @@ def _elargir_b1_v1044() -> list[str]:
 
 
 def ensure_indexes() -> list[str]:
-    """Crée les index manquants sur les tables les plus sollicitées."""
+    """Crée les index manquants sur les tables les plus sollicitées.
+
+    Deux syntaxes, parce que les moteurs ne s'accordent pas : SQLite et
+    PostgreSQL acceptent `CREATE INDEX IF NOT EXISTS`, **Oracle non**. Sur
+    Oracle on tente la création simple et on ignore l'erreur « nom déjà
+    utilisé » — c'est exactement la garantie recherchée ici.
+    """
     applied: list[str] = []
     moteur = db.engine.dialect.name
     for table, colonne in EXTRA_INDEXES:
         nom = f"ix_{table}_{colonne}"
         try:
-            if moteur == "postgresql":
+            if moteur == "oracle":
                 db.session.execute(text(
-                    f'CREATE INDEX IF NOT EXISTS "{nom}" ON {table} ({colonne})'))
+                    f'CREATE INDEX "{nom}" ON {table} ({colonne})'))
             else:
                 db.session.execute(text(
                     f'CREATE INDEX IF NOT EXISTS "{nom}" ON {table} ({colonne})'))

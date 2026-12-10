@@ -15,3 +15,7 @@ psycopg2-binary==2.9.10
 # Optimisation de la bannière d'accueil (redimensionnement + WebP) — build 1.005.7.
 # Facultative : sans elle l'image est stockée telle quelle (code prévu pour les deux cas).
 Pillow>=10,<12
+# Oracle Cloud (Autonomous Database) : pilote « mince », aucun client Oracle à
+# installer sur le serveur. Utilisé seulement si ORACLE_USER / ORACLE_PASSWORD /
+# ORACLE_DSN sont définis — sinon le projet reste sur sa base habituelle.
+oracledb==2.5.1

@@ -22,7 +22,37 @@ if (BASE_DIR / ".env.local").exists():
     load_dotenv(BASE_DIR / ".env.local", override=True)
 
 
+def _oracle_uri_autonome() -> str:
+    """Construit l'URL Oracle à partir de variables simples.
+
+    Oracle Cloud (Autonomous Database) fournit un « nom de connexion » du type
+    `ticmaster_high`, à télécharger avec un fichier de portefeuille. Pour éviter
+    d'installer ce portefeuille, on accepte aussi la forme directe :
+
+        ORACLE_USER, ORACLE_PASSWORD, ORACLE_DSN
+
+    avec `ORACLE_DSN = "tcps://adb.eu-frankfurt-1.oraclecloud.com:1522/xxxx_high.adb.oraclecloud.com"`.
+    Le mode « mince » (thin) du pilote `python-oracledb` n'exige alors aucun
+    client Oracle sur la machine — c'est ce qui rend l'hébergement possible.
+    """
+    dsn = os.environ.get("ORACLE_DSN", "").strip()
+    utilisateur = os.environ.get("ORACLE_USER", "").strip()
+    mot_de_passe = os.environ.get("ORACLE_PASSWORD", "")
+    if not (dsn and utilisateur and mot_de_passe):
+        return ""
+    from urllib.parse import quote
+    #: SQLAlchemy attend `oracle+oracledb://user:pass@dsn`. L'utilisateur et le
+    #: mot de passe sont encodés ; le DSN garde ses « : » et ses « / » (ils font
+    #: partie de l'adresse) et n'est donc pas encodé.
+    return (f"oracle+oracledb://{quote(utilisateur, safe='')}:"
+            f"{quote(mot_de_passe, safe='')}@{dsn}")
+
+
 def _database_uri() -> str:
+    # 1) Oracle Cloud, si les trois variables sont fournies.
+    oracle = _oracle_uri_autonome()
+    if oracle:
+        return oracle
     url = os.environ.get("DATABASE_URL", "").strip()
     if not url:
         instance = BASE_DIR / "instance"
@@ -31,6 +61,9 @@ def _database_uri() -> str:
     # Render/Heroku fournissent parfois "postgres://" (non supporté par SQLAlchemy 2)
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+    # Oracle via une seule variable DATABASE_URL : le pilote mince suffit.
+    if url.startswith("oracle://"):
+        url = url.replace("oracle://", "oracle+oracledb://", 1)
     # SQLAlchemy 2.1 utilise psycopg (v3) par défaut ; on force le pilote psycopg2,
     # seul présent dans requirements.txt (évite « No module named 'psycopg' »).
     if url.startswith("postgresql://"):
