@@ -12,6 +12,7 @@ Les opérations sont idempotentes : relancer l'application ne change rien.
 """
 from __future__ import annotations
 
+from flask import current_app
 from sqlalchemy import inspect, text
 
 from .extensions import db
@@ -143,6 +144,15 @@ def ensure_schema(app=None) -> list[str]:
     Retourne la liste des modifications appliquées (vide si tout était à jour).
     """
     applied: list[str] = []
+
+    # Oracle n'auto-incrémente pas un entier en clé primaire sans déclaration
+    # explicite. La préparation est neutre sur SQLite et PostgreSQL.
+    from .oracle_identite import preparer_identites
+    identites = preparer_identites(db.engine.dialect.name)
+    if identites:
+        app = app or current_app
+        app.logger.info("%s clés primaires marquées IDENTITY (Oracle)", identites)
+
     db.create_all()
 
     inspector = inspect(db.engine)
