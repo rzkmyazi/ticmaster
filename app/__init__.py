@@ -56,6 +56,14 @@ def create_app(config_object: str | None = None) -> Flask:
             with app.app_context():
                 from .schema import ensure_indexes, ensure_schema
 
+                # Le cache des réglages est une variable de classe : il ne doit
+                # jamais survivre à un redémarrage ni à une nouvelle base.
+                try:
+                    from .models import Setting
+                    Setting.invalider()
+                except Exception:      # pragma: no cover - jamais bloquant
+                    pass
+
                 applied = ensure_schema(app)
                 if applied:
                     app.logger.info("Colonnes ajoutées à la base : %s", ", ".join(applied))

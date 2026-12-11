@@ -929,18 +929,43 @@ class Setting(db.Model):
     key = db.Column(db.String(80), primary_key=True)
     value = db.Column(db.Text, default="")
 
-    @staticmethod
-    def get(key: str, default: str = "") -> str:
-        row = db.session.get(Setting, key)
+    #: Cache de lecture : la table `settings` compte quelques dizaines de lignes
+    #: et ne change qu'en administration. Sans ce cache, une page qui lit ses
+    #: réglages un par un déclenchait des dizaines d'allers-retours (mesuré :
+    #: 34 requêtes pour la seule page d'accueil). Le cache est vidé à chaque
+    #: écriture, dans `set()` comme dans `invalider()`.
+    _memoire = None          # ClassVar implicite : jamais mappée en colonne
+
+    @classmethod
+    def charger(cls) -> dict[str, str]:
+        """Tous les réglages en UNE requête, puis servis depuis la mémoire."""
+        if cls._memoire is None:
+            cls._memoire = dict(db.session.query(cls.key, cls.value).all())
+        return cls._memoire
+
+    @classmethod
+    def invalider(cls) -> None:
+        """Oublie le cache : à appeler après toute écriture de réglages."""
+        cls._memoire = None
+
+    @classmethod
+    def get(cls, key: str, default: str = "") -> str:
+        valeur = cls.charger().get(key)
+        if valeur is not None:
+            return valeur
+        # Valeur absente du cache : lecture directe, au cas où une écriture
+        # serait passée hors de `set()` (script, migration, commande).
+        row = db.session.get(cls, key)
         return row.value if row else default
 
-    @staticmethod
-    def set(key: str, value: str) -> None:
-        row = db.session.get(Setting, key)
+    @classmethod
+    def set(cls, key: str, value: str) -> None:
+        row = db.session.get(cls, key)
         if row:
             row.value = value
         else:
-            db.session.add(Setting(key=key, value=value))
+            db.session.add(cls(key=key, value=value))
+        cls.invalider()
 
 
 # ---------------------------------------------------------------------------

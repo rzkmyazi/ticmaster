@@ -415,16 +415,53 @@ def _class_rooms_for(user: User) -> list[dict]:
                            "label": _class_room_label(_class_room(level=user.study_level,
                                                                   group=int(user.class_group)))})
 
-    out, seen = [], set()
+    # Les salons retenus, sans doublon.
+    retenus = []
+    vus = set()
     for cible in cibles:
-        if cible["room"] in seen:
+        if cible["room"] in vus:
             continue
+        vus.add(cible["room"])
+        retenus.append(cible)
+
+    # Une SEULE requête pour tous les derniers messages, une seule pour les
+    # non-lus. Avant : deux requêtes par salon, soit une vingtaine d'allers-
+    # retours identiques pour afficher la page.
+    from sqlalchemy import func as _func
+    salles = [c["room"] for c in retenus]
+    derniers_ids = {}
+    for salle, plus_grand in (
+        db.session.query(Message.room, _func.max(Message.id))
+        .filter(Message.room.in_(salles), Message.deleted.is_(False))
+        .group_by(Message.room)
+    ):
+        derniers_ids[salle] = plus_grand
+    derniers = {}
+    if derniers_ids:
+        for message in Message.query.filter(Message.id.in_(list(derniers_ids.values()))):
+            derniers[message.room] = message
+    non_lus_par_salle = {}
+    if derniers_ids:
+        for salle, nombre in (
+            db.session.query(Message.room, _func.count(Message.id))
+            .filter(Message.room.in_(list(derniers_ids)),
+                    Message.deleted.is_(False),
+                    Message.sender_id != user.id,
+                    ~Message.reads.any(MessageRead.user_id == user.id))
+            .group_by(Message.room)
+        ):
+            non_lus_par_salle[salle] = nombre
+
+    out, seen = [], set()
+    for cible in retenus:
         seen.add(cible["room"])
-        requete = Message.query.filter_by(room=cible["room"], deleted=False)
         condition = _condition_visibilite(user) if _is_class_room(cible["room"]) else None
-        if condition is not None:
-            requete = requete.filter(condition)
-        dernier = requete.order_by(Message.id.desc()).first()
+        dernier = derniers.get(cible["room"])
+        if condition is not None and dernier is not None:
+            # Le filtre de visibilité peut masquer le dernier message trouvé :
+            # dans ce cas seulement, on refait la lecture précise du salon.
+            requete = Message.query.filter_by(room=cible["room"], deleted=False).filter(condition)
+            dernier = requete.order_by(Message.id.desc()).first()
         if not user.is_admin and dernier is None:
             continue            # l'élève ne voit que les classes où l'on a écrit
         non_lus = 0
@@ -434,13 +471,14 @@ def _class_rooms_for(user: User) -> list[dict]:
         else:
             nombre = 1
             if dernier is not None:
-                filtre = Message.query.filter(Message.room == cible["room"],
-                                              Message.deleted.is_(False),
-                                              Message.sender_id != user.id,
-                                              ~Message.reads.any(MessageRead.user_id == user.id))
-                if condition is not None:
-                    filtre = filtre.filter(condition)
-                non_lus = filtre.count()
+                if condition is None:
+                    non_lus = non_lus_par_salle.get(cible["room"], 0)
+                else:
+                    filtre = Message.query.filter(Message.room == cible["room"],
+                                                  Message.deleted.is_(False),
+                                                  Message.sender_id != user.id,
+                                                  ~Message.reads.any(MessageRead.user_id == user.id))
+                    non_lus = filtre.filter(condition).count()
         out.append({**cible, "last": dernier, "destinataires": nombre, "non_lus": non_lus})
     return out
 

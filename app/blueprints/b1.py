@@ -155,10 +155,18 @@ def _etat_modules(user_id: int) -> dict:
     faites = B1ProgressionLecon.query.filter_by(
         user_id=user_id, terminee=True).count()
 
+    # Une SEULE requête pour toutes les leçons actives, puis regroupement en
+    # mémoire. Avant : une requête par module (12 allers-retours identiques,
+    # mesurés à ~310 ms chacun sur Oracle comme sur PostgreSQL).
+    from collections import defaultdict
+    lecons_par_module = defaultdict(list)
+    for lecon in (B1Lecon.query.filter_by(actif=True)
+                  .order_by(B1Lecon.module_id, B1Lecon.ordre).all()):
+        lecons_par_module[lecon.module_id].append(lecon)
+
     par_module = []
     for m in modules:
-        lecons = (B1Lecon.query.filter_by(module_id=m.id, actif=True)
-                  .order_by(B1Lecon.ordre).all())
+        lecons = lecons_par_module.get(m.id, [])
         faites_m = sum(1 for l in lecons if prog.get(l.cle) and prog[l.cle].terminee)
         par_module.append({
             "cle": m.cle,

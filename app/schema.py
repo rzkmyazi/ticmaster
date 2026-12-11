@@ -153,6 +153,14 @@ def ensure_schema(app=None) -> list[str]:
         app = app or current_app
         app.logger.info("%s clés primaires marquées IDENTITY (Oracle)", identites)
 
+    # Oracle n'a pas de chaîne vide : `''` y vaut `NULL`, ce qui fait échouer
+    # les 88 colonnes `NOT NULL` dont le défaut est `""`. La substitution
+    # `''` <-> `' '` est branchée au niveau du pilote, uniquement sur Oracle.
+    from .oracle_texte import installer as installer_texte_oracle
+    if installer_texte_oracle(db.engine.dialect.name):
+        app = app or current_app
+        app.logger.info("Chaîne vide traduite en espace (Oracle)")
+
     db.create_all()
 
     inspector = inspect(db.engine)

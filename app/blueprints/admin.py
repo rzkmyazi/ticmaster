@@ -169,11 +169,21 @@ def dashboard():
     now = utcnow()
     week_ago = now - timedelta(days=7)
 
+    # Les compteurs de comptes étaient calculés par 4 requêtes séparées (et
+    # jusqu'à 13 sur la page rendue) : une seule requête conditionnelle suffit.
+    from sqlalchemy import case
+    comptes = db.session.query(
+        func.count(User.id),
+        func.coalesce(func.sum(case((User.status == STATUS_ACTIVE, 1), else_=0)), 0),
+        func.coalesce(func.sum(case((User.role.in_([ROLE_ADMIN, ROLE_SUPER_ADMIN]), 1), else_=0)), 0),
+        func.coalesce(func.sum(case((User.created_at >= week_ago, 1), else_=0)), 0),
+    ).one()
+
     stats = {
-        "users": User.query.count(),
-        "users_active": User.query.filter_by(status=STATUS_ACTIVE).count(),
-        "admins": User.query.filter(User.role.in_([ROLE_ADMIN, ROLE_SUPER_ADMIN])).count(),
-        "new_users_week": User.query.filter(User.created_at >= week_ago).count(),
+        "users": int(comptes[0] or 0),
+        "users_active": int(comptes[1] or 0),
+        "admins": int(comptes[2] or 0),
+        "new_users_week": int(comptes[3] or 0),
         "modules": Module.query.filter_by(status="published").count(),
         "lessons": Lesson.query.count(),
         "exercises": Exercise.query.filter_by(kind="exercise").count(),
@@ -262,24 +272,44 @@ def dashboard():
     modules = modules_for(g.user).filter_by(status="published").order_by(Module.order_index).all()
     module_stats = []
     total_learners = max(1, User.query.filter_by(role=ROLE_USER).count())
+
+    # Une seule requête pour toutes les progressions (avant : une par module).
+    toutes_les_lecons = [l.id for m in modules for l in m.published_lessons]
+    progressions = {}
+    if toutes_les_lecons:
+        for lecon_id, nombre in (
+            db.session.query(LessonProgress.lesson_id, func.count(LessonProgress.id))
+            .filter(LessonProgress.lesson_id.in_(toutes_les_lecons))
+            .group_by(LessonProgress.lesson_id)
+        ):
+            progressions[lecon_id] = nombre
+
     for module in modules:
         lesson_ids = [l.id for l in module.published_lessons]
-        done = 0
-        if lesson_ids:
-            done = LessonProgress.query.filter(LessonProgress.lesson_id.in_(lesson_ids)).count()
+        done = sum(progressions.get(lid, 0) for lid in lesson_ids)
         possible = total_learners * max(1, len(lesson_ids))
         module_stats.append({
             "module": module,
             "percent": min(100, round(done * 100 / possible)) if possible else 0,
         })
 
-    signups = []
-    for offset in range(6, -1, -1):
-        day = (now - timedelta(days=offset)).date()
-        count = User.query.filter(
-            User.created_at >= day, User.created_at < day + timedelta(days=1)
-        ).count()
-        signups.append({"label": day.strftime("%d/%m"), "value": count})
+    # Une seule requête pour la semaine (avant : un comptage par jour, 7 au total).
+    # Le groupement se fait en Python : `CAST(... AS DATE)` ne se comporte pas
+    # pareil sur SQLite, PostgreSQL et Oracle, et une semaine de comptes reste
+    # une poignée de lignes.
+    jours = [(now - timedelta(days=offset)).date() for offset in range(6, -1, -1)]
+    debut = jours[0]
+    par_jour = {jour: 0 for jour in jours}
+    for (quand,) in (
+        db.session.query(User.created_at)
+        .filter(User.created_at >= debut, User.created_at < now + timedelta(days=1))
+    ):
+        if quand is not None:
+            par_jour[quand.date()] = par_jour.get(quand.date(), 0) + 1
+    signups = [
+        {"label": day.strftime("%d/%m"), "value": par_jour.get(day, 0)}
+        for day in jours
+    ]
     max_signup = max([s["value"] for s in signups] + [1])
 
     return render_template(
