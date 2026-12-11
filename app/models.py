@@ -932,21 +932,34 @@ class Setting(db.Model):
     #: Cache de lecture : la table `settings` compte quelques dizaines de lignes
     #: et ne change qu'en administration. Sans ce cache, une page qui lit ses
     #: réglages un par un déclenchait des dizaines d'allers-retours (mesuré :
-    #: 34 requêtes pour la seule page d'accueil). Le cache est vidé à chaque
-    #: écriture, dans `set()` comme dans `invalider()`.
+    #: 34 requêtes pour la seule page d'accueil).
+    #:
+    #: En production, plusieurs processus servent les requêtes en parallèle
+    #: (gunicorn `--workers 2`). Vider le cache dans celui qui écrit ne suffit
+    #: donc pas : les autres continueraient de servir l'ancienne valeur, et un
+    #: passage en maintenance resterait invisible pour la moitié des visiteurs.
+    #: D'où la **durée de vie** : au-delà de `DUREE_CACHE`, la valeur est relue.
     _memoire = None          # ClassVar implicite : jamais mappée en colonne
+    _memoire_le = 0.0
+
+    DUREE_CACHE = 5.0        # secondes
 
     @classmethod
     def charger(cls) -> dict[str, str]:
         """Tous les réglages en UNE requête, puis servis depuis la mémoire."""
-        if cls._memoire is None:
+        from time import monotonic
+
+        maintenant = monotonic()
+        if cls._memoire is None or (maintenant - cls._memoire_le) > cls.DUREE_CACHE:
             cls._memoire = dict(db.session.query(cls.key, cls.value).all())
+            cls._memoire_le = maintenant
         return cls._memoire
 
     @classmethod
     def invalider(cls) -> None:
         """Oublie le cache : à appeler après toute écriture de réglages."""
         cls._memoire = None
+        cls._memoire_le = 0.0
 
     @classmethod
     def get(cls, key: str, default: str = "") -> str:
