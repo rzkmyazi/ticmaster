@@ -1,0 +1,101 @@
+{% extends "allemagne/a1/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# Un chapitre : ses leçons (espace LEÇON), puis ses exercices (espace
+   EXERCICE). Les deux blocs sont nettement séparés à l'écran. #}
+
+{% block page_title %}Chapitre {{ module.numero }} — {{ module.titre_de }}{% endblock %}
+
+{% block a1_bandeau %}
+<section class="a1-hero a1-hero--chapitre">
+  <div class="a1-hero-haut">
+    <div class="a1-hero-titre">
+      <span class="a1-hero-badge">{{ '%02d'|format(module.numero) }}</span>
+      <div>
+        <h2>{{ module.titre_de }}</h2>
+        <p class="a1-hero-fr">{{ module.titre_fr }}</p>
+      </div>
+    </div>
+  </div>
+  {% if module.resume_fr %}<p class="a1-hero-desc">{{ module.resume_fr }}</p>{% endif %}
+  {% if module.objectifs %}
+  <ul class="a1-hero-obj">
+    {% for o in module.objectifs.split('\n') %}<li>{{ o }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block a1_espaces %}{% endblock %}
+
+{% block a1_contenu %}
+
+{# ---------------- ESPACE A : LES LEÇONS -------------------------------- #}
+<section class="a1-zone a1-zone--lecon">
+  <header class="a1-zone-tete">
+    <span class="a1-zone-ic" aria-hidden="true">{{ icon('book-open', 22) }}</span>
+    <div>
+      <h3>Leçons</h3>
+      <p>Apprendre et comprendre l'allemand — la théorie, expliquée en français.</p>
+    </div>
+    <span class="a1-zone-nb">{{ lecons|length }}</span>
+  </header>
+
+  <div class="a1-liste">
+    {% for item in lecons %}
+    {% set l = item.lecon %}{% set p = item.progression %}
+    <a class="a1-ligne" href="{{ url_for('a1.lecon', cle=l.cle) }}">
+      <span class="a1-ligne-num">{{ loop.index }}</span>
+      <span class="a1-ligne-texte">
+        <strong>{{ l.titre_de }}</strong>
+        <em>{{ l.titre_fr }}</em>
+      </span>
+      <span class="a1-ligne-meta">{{ l.minutes }} min</span>
+      {% if p and p.terminee %}
+      <span class="a1-etat a1-etat--fini">{{ icon('check', 12) }} Terminée</span>
+      {% elif p and p.lue %}
+      <span class="a1-etat a1-etat--cours">Lue</span>
+      {% else %}
+      <span class="a1-etat a1-etat--neuf">À lire</span>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---------------- ESPACE B : LES EXERCICES ----------------------------- #}
+<section class="a1-zone a1-zone--exo">
+  <header class="a1-zone-tete">
+    <span class="a1-zone-ic" aria-hidden="true">{{ icon('edit', 22) }}</span>
+    <div>
+      <h3>Exercices</h3>
+      <p>Pratiquer et vérifier ses connaissances — correction expliquée à chaque réponse.</p>
+    </div>
+    <span class="a1-zone-nb">{{ exercices|length }}</span>
+  </header>
+
+  {% set types = exercices|groupby('type') %}
+  <div class="a1-liste">
+    {% for ex in exercices %}
+    <a class="a1-ligne a1-ligne--exo" href="{{ url_for('a1.exercice', cle=ex.cle) }}">
+      <span class="a1-ligne-num a1-ligne-num--exo">{{ icon('pencil', 13) }}</span>
+      <span class="a1-ligne-texte">
+        <strong>{{ ex.consigne }}</strong>
+        <em>{{ ex.type|replace('_', ' ') }} · {{ ex.difficulte }}</em>
+      </span>
+      {% if ex.fait %}
+      <span class="a1-etat a1-etat--fini">{{ icon('check', 12) }} {{ ex.meilleur }} %</span>
+      {% elif ex.meilleur %}
+      <span class="a1-etat a1-etat--cours">{{ ex.meilleur }} %</span>
+      {% else %}
+      <span class="a1-etat a1-etat--neuf">À faire</span>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<nav class="a1-nav-lecon">
+  <a class="a1-retour" href="{{ url_for('a1.accueil') }}">{{ icon('arrow-left', 15) }} Les douze chapitres</a>
+</nav>
+{% endblock %}

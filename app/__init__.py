@@ -90,6 +90,20 @@ def create_app(config_object: str | None = None) -> Flask:
                     except Exception:  # pragma: no cover
                         app.logger.exception("Chargement du programme B1 ignoré")
 
+                # Build 1.056.0 — contenu du parcours A1. Mêmes garanties :
+                # idempotent, non destructeur, aucune progression touchée.
+                if not app.config.get("TESTING"):
+                    try:
+                        from .a1_chargement import charger_programme as charger_a1
+
+                        bilan_a1 = charger_a1()
+                        app.logger.info(
+                            "Parcours A1 chargé : %s modules, %s leçons, %s exercices",
+                            bilan_a1.get("modules"), bilan_a1["lecons"],
+                            bilan_a1["exercices"])
+                    except Exception:  # pragma: no cover
+                        app.logger.exception("Chargement du parcours A1 ignoré")
+
                 # V2.4 : les cinq matières fondatrices (TIC, Histoire-Géographie,
                 # EPS, Anglais, Philosophie). Idempotent : ne s'exécute qu'une
                 # fois, ne modifie ni ne supprime aucune donnée existante.
@@ -400,6 +414,13 @@ def create_app(config_object: str | None = None) -> Flask:
     # aucune route, aucun gabarit, aucune table n'est réutilisé de force.
     from .blueprints.b1 import bp as b1_bp
     app.register_blueprint(b1_bp)
+
+    # Build 1.056.0 — PARCOURS D'ALLEMAND A1 : les douze chapitres du niveau,
+    # leurs leçons et leurs exercices, sous /allemagne/a1. Deux espaces
+    # strictement séparés (LEÇON / EXERCICE). Tables propres (`a1_`), routes
+    # propres : rien de l'existant n'est modifié.
+    from .blueprints.a1 import bp as a1_bp
+    app.register_blueprint(a1_bp)
 
     # Build 1.040.0 — GESTION DES ÉTUDIANTS DEUTSCH : espace Super Admin
     # (création, rôle, niveau, autorisations exceptionnelles, suspension).

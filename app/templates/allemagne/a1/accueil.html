@@ -1,0 +1,108 @@
+{% extends "allemagne/a1/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# Vue d'ensemble du parcours : les 12 chapitres, puis les 4 plateformes. #}
+
+{% block page_title %}Parcours A1 — Deutsch komplett{% endblock %}
+
+{% block a1_contenu %}
+
+{# ======================= LES 12 CHAPITRES ============================== #}
+<div class="a1-section-tete">
+  <h3><span aria-hidden="true">📚</span> Les douze chapitres</h3>
+  <p>Dans l'ordre. Chaque chapitre s'ouvre sur ses leçons, puis se vérifie par ses exercices.</p>
+</div>
+
+<div class="a1-grille">
+  {% for m in chapitres %}
+  <article class="a1-carte a1-carte--{{ m.statut }}{{ ' is-vide' if not m.disponible }}">
+    <a class="a1-carte-lien" href="{{ url_for('a1.chapitre', cle=m.cle) }}"
+       aria-label="Chapitre {{ m.numero }} : {{ m.titre_de }}">
+      <header class="a1-carte-tete">
+        <span class="a1-carte-num" aria-hidden="true">{{ '%02d'|format(m.numero) }}</span>
+        <div class="a1-carte-titres">
+          <h4>{{ m.titre_de }}</h4>
+          <p>{{ m.titre_fr }}</p>
+        </div>
+      </header>
+
+      {% if m.couvre %}<p class="a1-carte-couvre">Révision des chapitres {{ m.couvre }}</p>{% endif %}
+
+      {% if m.objectifs %}
+      <ul class="a1-carte-obj">
+        {% for o in m.objectifs[:3] %}<li>{{ o }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      <div class="a1-carte-jauge">
+        <div class="a1-carte-barre"><span style="width:{{ m.part }}%"></span></div>
+        <div class="a1-carte-meta">
+          <span>{{ m.nb_lecons }} leçon{{ 's' if m.nb_lecons > 1 }}</span>
+          <span>{{ m.nb_exercices }} exercice{{ 's' if m.nb_exercices > 1 }}</span>
+          <span class="a1-carte-pct">{{ m.part }} %</span>
+        </div>
+      </div>
+
+      <footer class="a1-carte-pied">
+        {% if not m.disponible %}
+        <span class="a1-etat a1-etat--vide">{{ icon('clock', 12) }} En préparation</span>
+        {% elif m.statut == 'termine' %}
+        <span class="a1-etat a1-etat--fini">{{ icon('check', 12) }} Terminé</span>
+        {% elif m.statut == 'encours' %}
+        <span class="a1-etat a1-etat--cours">{{ icon('play', 12) }} En cours</span>
+        {% else %}
+        <span class="a1-etat a1-etat--neuf">Non commencé</span>
+        {% endif %}
+        <span class="a1-carte-ouvrir">Ouvrir {{ icon('arrow-right', 13) }}</span>
+      </footer>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+
+{# ======================= LES PLATEFORMES =============================== #}
+{% if revisions %}
+<div class="a1-section-tete" style="margin-top:2rem">
+  <h3><span aria-hidden="true">🏛️</span> Les plateformes de révision</h3>
+  <p>Quatre grandes révisions, après chaque groupe de trois chapitres : consolider avant d'avancer.</p>
+</div>
+
+<div class="a1-grille a1-grille--plates">
+  {% for m in revisions %}
+  <article class="a1-carte a1-carte--plate{{ ' is-vide' if not m.disponible }}">
+    <a class="a1-carte-lien" href="{{ url_for('a1.chapitre', cle=m.cle) }}">
+      <header class="a1-carte-tete">
+        <span class="a1-carte-num a1-carte-num--plate" aria-hidden="true">★</span>
+        <div class="a1-carte-titres">
+          <h4>{{ m.titre_de }}</h4>
+          <p>{{ m.titre_fr }}</p>
+        </div>
+      </header>
+      {% if m.couvre %}<p class="a1-carte-couvre">Chapitres {{ m.couvre }}</p>{% endif %}
+      <div class="a1-carte-jauge">
+        <div class="a1-carte-barre"><span style="width:{{ m.part }}%"></span></div>
+        <div class="a1-carte-meta">
+          <span>{{ m.nb_lecons }} révision{{ 's' if m.nb_lecons > 1 }}</span>
+          <span>{{ m.nb_exercices }} exercice{{ 's' if m.nb_exercices > 1 }}</span>
+          <span class="a1-carte-pct">{{ m.part }} %</span>
+        </div>
+      </div>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+
+{# ======================= RACCOURCIS ==================================== #}
+<div class="a1-raccourcis">
+  <a class="a1-raccourci" href="{{ url_for('a1.progression') }}">
+    <span aria-hidden="true">📈</span>
+    <div><strong>Ma progression</strong><em>Historique et résultats</em></div>
+  </a>
+  <a class="a1-raccourci" href="{{ url_for('a1.favoris') }}">
+    <span aria-hidden="true">⭐</span>
+    <div><strong>Mes mots difficiles</strong><em>Réviser le vocabulaire</em></div>
+  </a>
+</div>
+
+{% endblock %}

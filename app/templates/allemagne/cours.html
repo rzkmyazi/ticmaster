@@ -1,5 +1,9 @@
 {% extends "allemagne/_base.html" %}
 {% from "macros.html" import icon %}
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/a1.css') }}">
+{% endblock %}
 
 {% block title %}Mes cours d'allemand{% endblock %}
 {% block page_title %}Mes cours d'allemand{% endblock %}
@@ -18,6 +22,19 @@
   <div class="de-barre-legend"><span>{{ etat.part_globale }} % du parcours</span>
     <span>{{ etat.faites }}/{{ etat.total }}</span></div>
 </section>
+
+{#- Build 1.056.0 — LE PARCOURS A1 COMPLET : douze chapitres, avec les leçons
+    et les exercices dans deux espaces séparés. Il est placé en tête parce que
+    c'est le programme de référence du niveau A1 ; les leçons historiques
+    restent en dessous, intactes. -#}
+<a class="a1-entree" href="{{ url_for('a1.accueil') }}">
+  <span class="a1-entree-ic" aria-hidden="true">📘</span>
+  <span class="a1-entree-texte">
+    <strong>Parcours A1 complet — 12 chapitres</strong>
+    <em>Leçons · Exercices · Révisions · Évaluations</em>
+  </span>
+  <span class="a1-entree-cta">Ouvrir →</span>
+</a>
 
 {% for niveau in etat.niveaux %}
 <section class="de-bloc de-niveau" id="niveau-{{ niveau.meta.cle }}">

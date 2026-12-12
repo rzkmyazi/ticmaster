@@ -2100,3 +2100,11 @@ class DemandeInscription(db.Model):
 # change. Les six tables sont préfixées `b1_` : aucun risque de collision.
 # ---------------------------------------------------------------------------
 from . import b1_models  # noqa: E402,F401  (import pour effet de bord)
+
+# ---------------------------------------------------------------------------
+# Build 1.056.0 — PARCOURS D'ALLEMAND A1 (12 chapitres + 4 plateformes).
+# Même principe que pour le B1 : les tables sont préfixées `a1_`, l'import en
+# fin de fichier les inscrit dans les métadonnées de `db` sans toucher à aucun
+# modèle existant. Aucun compte, aucune progression n'est concerné.
+# ---------------------------------------------------------------------------
+from . import a1_models  # noqa: E402,F401  (import pour effet de bord)

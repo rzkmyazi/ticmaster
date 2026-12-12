@@ -1,0 +1,38 @@
+{% extends "allemagne/a1/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# ESPACE EXERCICE — tous les exercices, groupés par chapitre. Pas de théorie. #}
+
+{% block page_title %}Exercices d'allemand A1{% endblock %}
+{% block a1_espaces %}{% endblock %}
+
+{% block a1_contenu %}
+{% for bloc in modules %}
+<section class="a1-zone a1-zone--exo" style="margin-top:1rem">
+  <header class="a1-zone-tete">
+    <span class="a1-zone-ic" aria-hidden="true">{{ icon('edit', 22) }}</span>
+    <div>
+      <h3>Chapitre {{ bloc.module.numero }} — {{ bloc.module.titre_de }}</h3>
+      <p>{{ bloc.module.titre_fr }}</p>
+    </div>
+    <span class="a1-zone-nb">{{ bloc.reussis }}/{{ bloc.total }}</span>
+  </header>
+  <div class="a1-liste">
+    {% for ex in bloc.exercices %}
+    <a class="a1-ligne a1-ligne--exo" href="{{ url_for('a1.exercice', cle=ex.cle) }}">
+      <span class="a1-ligne-num a1-ligne-num--exo">{{ icon('pencil', 13) }}</span>
+      <span class="a1-ligne-texte">
+        <strong>{{ ex.consigne }}</strong>
+        <em>{{ ex.type|replace('_', ' ') }} · {{ ex.difficulte }}</em>
+      </span>
+      {% if ex.fait %}<span class="a1-etat a1-etat--fini">{{ icon('check', 12) }} {{ ex.meilleur }} %</span>
+      {% elif ex.meilleur %}<span class="a1-etat a1-etat--cours">{{ ex.meilleur }} %</span>
+      {% else %}<span class="a1-etat a1-etat--neuf">À faire</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="a1-note">Les exercices paraîtront chapitre par chapitre.</p>
+{% endfor %}
+{% endblock %}

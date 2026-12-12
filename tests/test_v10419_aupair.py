@@ -71,6 +71,13 @@ PAGES_ALLEMAGNE = [
     "/allemagne/b1/examen/goethe-b1",
     "/allemagne/b1/examen/telc-b1",
     "/allemagne/b1/examens/historique",
+    # Build 1.056.0 — PARCOURS A1 : ses pages entrent dans le balayage, elles
+    # sont donc vérifiées pour les sept rôles comme les autres.
+    "/allemagne/a1/",
+    "/allemagne/a1/lecons",
+    "/allemagne/a1/exercices",
+    "/allemagne/a1/progression",
+    "/allemagne/a1/favoris",
 ]
 
 

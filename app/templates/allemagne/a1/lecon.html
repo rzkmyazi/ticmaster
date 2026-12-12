@@ -1,0 +1,231 @@
+{% extends "allemagne/a1/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# ==========================================================================
+   ESPACE LEÇON — la théorie seule.
+   Aucune question, aucune correction : les exercices de cette leçon sont
+   seulement *signalés* par un compteur, jamais affichés ici.
+   ========================================================================== #}
+
+{% block page_title %}{{ lecon.titre_de }} · A1{% endblock %}
+
+{% block a1_bandeau %}{% endblock %}
+{% block a1_espaces %}
+<a class="a1-retour" href="{{ url_for('a1.lecons') }}">{{ icon('arrow-left', 15) }} Toutes les leçons</a>
+{% endblock %}
+
+{% block a1_contenu %}
+<article class="a1-lecon">
+
+  {# ---------- En-tête de la leçon --------------------------------------- #}
+  <header class="a1-lecon-tete">
+    <div class="a1-lecon-rubrique">
+      <span class="a1-puce">Chapitre {{ module.numero }}</span>
+      <span class="a1-puce a1-puce--fr">{{ module.titre_fr }}</span>
+      <span class="a1-puce a1-puce--min">{{ icon('clock', 12) }} {{ lecon.minutes }} min</span>
+      {% if progression and progression.terminee %}
+      <span class="a1-puce a1-puce--fini">{{ icon('check', 12) }} Terminée</span>
+      {% endif %}
+    </div>
+    <h1>{{ lecon.titre_de }}</h1>
+    <p class="a1-lecon-sous">{{ lecon.titre_fr }}</p>
+  </header>
+
+  {# ---------- Objectifs ------------------------------------------------ #}
+  {% if corps.objectifs %}
+  <section class="a1-bloc a1-bloc--obj">
+    <h2><span aria-hidden="true">🎯</span> Objectifs de la leçon</h2>
+    <ul class="a1-objectifs">{% for o in corps.objectifs %}<li>{{ o }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {# ---------- Introduction -------------------------------------------- #}
+  {% if corps.intro %}
+  <section class="a1-bloc a1-bloc--intro">
+    <h2><span aria-hidden="true">📌</span> Introduction</h2>
+    <p class="a1-fr">{{ corps.intro|de_gras }}</p>
+  </section>
+  {% endif %}
+
+  {# ---------- Explication grammaticale -------------------------------- #}
+  {% if corps.explication %}
+  <section class="a1-bloc">
+    <h2><span aria-hidden="true">📖</span> Explication en français
+      <span class="a1-compte">{{ corps.explication|length }} parties</span></h2>
+    {% for partie in corps.explication %}
+    <div class="a1-partie">
+      <h3>{{ partie.titre }}</h3>
+      <div class="a1-fr">{{ partie.texte|de_gras }}</div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {# ---------- Prononciation ------------------------------------------- #}
+  {% if corps.prononciation and corps.prononciation.points %}
+  <section class="a1-bloc a1-bloc--pronon">
+    <h2><span aria-hidden="true">🔊</span> {{ corps.prononciation.titre }}</h2>
+    <p class="a1-note">
+      Les transcriptions entre crochets donnent une <em>approche</em> du son en français :
+      ce ne sont pas des notations phonétiques officielles. Écoute un locuteur
+      natif dès que possible — aucune transcription ne remplace l'oreille.
+    </p>
+    <div class="a1-pronon">
+      {% for p in corps.prononciation.points %}
+      <div class="a1-pronon-item">
+        <div class="a1-pronon-son">{{ p.son }}</div>
+        <div>
+          <p class="a1-fr">{{ p.explication }}</p>
+          <ul class="a1-pronon-ex">
+            {% for e in p.exemples %}<li>{{ e }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------- Vocabulaire : trois colonnes ---------------------------- #}
+  {% if corps.vocabulaire and corps.vocabulaire.entrees %}
+  <section class="a1-bloc">
+    <h2><span aria-hidden="true">🗂️</span> {{ corps.vocabulaire.titre }}
+      <span class="a1-compte">{{ corps.vocabulaire.entrees|length }} mots</span></h2>
+    <p class="a1-note">
+      Pour chaque nom : <strong>article + pluriel</strong>. Pour chaque verbe : infinitif,
+      conjugaison au présent, puis exemple. Clique sur le ⭐ pour ranger un mot
+      dans tes mots difficiles.
+    </p>
+    <div class="a1-tableau-cadre">
+      <table class="a1-tableau a1-tableau--voc">
+        <thead>
+          <tr>
+            <th scope="col">Allemand</th>
+            <th scope="col">Français</th>
+            <th scope="col">Exemple</th>
+            <th scope="col" class="a1-col-fav"><span class="sr-only">Favori</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in corps.vocabulaire.entrees %}
+          <tr>
+            <td class="a1-voc-de"><strong>{{ v.de }}</strong></td>
+            <td class="a1-voc-fr">{{ v.fr }}</td>
+            <td class="a1-voc-ex">{{ v.exemple }}<br><em>{{ v.exemple_fr }}</em></td>
+            <td class="a1-col-fav">
+              <button type="button" class="a1-fav" data-mot="{{ v.de }}"
+                      data-fr="{{ v.fr }}" data-ex="{{ v.exemple }}"
+                      data-lecon="{{ lecon.cle }}"
+                      aria-label="Ajouter {{ v.de }} aux mots difficiles"
+                      title="Ajouter à mes mots difficiles">☆</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------- Erreurs fréquentes -------------------------------------- #}
+  {% if corps.erreurs %}
+  <section class="a1-bloc a1-bloc--erreurs">
+    <h2><span aria-hidden="true">⚠️</span> Erreurs fréquentes des francophones</h2>
+    {% for e in corps.erreurs %}
+    <div class="a1-erreur">
+      <p class="a1-erreur-paire">
+        <span class="a1-faux">✗ {{ e.faux }}</span>
+        <span class="a1-juste">✓ {{ e.juste }}</span>
+      </p>
+      <p class="a1-fr">{{ e.pourquoi }}</p>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {# ---------- Dialogues (au moins deux) ------------------------------- #}
+  {% set liste_dialogues = corps.dialogues if corps.dialogues else ([corps.dialogue] if corps.dialogue else []) %}
+  {% for d in liste_dialogues %}
+  <section class="a1-bloc a1-bloc--dialogue">
+    <h2><span aria-hidden="true">💬</span> Dialogue {{ loop.index if liste_dialogues|length > 1 }} : {{ d.titre }}</h2>
+    <p class="a1-fr a1-situation">{{ d.presentation }}</p>
+    <div class="a1-dialogue">
+      {% for ligne in d.lignes %}
+      <div class="a1-replique">
+        <span class="a1-qui">{{ ligne.qui }}</span>
+        <p class="a1-de">{{ ligne.de }}</p>
+        <p class="a1-fr a1-tr">{{ ligne.fr }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% if d.explications %}
+    <h3 class="a1-sous-titre">Expressions à retenir</h3>
+    <div class="a1-expressions">
+      {% for e in d.explications %}
+      <div class="a1-expression">
+        <strong>{{ e.expression }}</strong>
+        <span>{{ e.sens }}</span>
+        <p class="a1-fr">{{ e.note }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  {# ---------- Résumé -------------------------------------------------- #}
+  {% if corps.resume %}
+  <section class="a1-bloc a1-bloc--resume">
+    <h2><span aria-hidden="true">✅</span> Résumé</h2>
+    <p class="a1-fr">{{ corps.resume|de_gras }}</p>
+    {% if corps.essentiel %}
+    <h3 class="a1-sous-titre">L'essentiel à retenir</h3>
+    <ul class="a1-essentiel">{% for e in corps.essentiel %}<li>{{ e|de_gras }}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {# ---------- Passerelle vers les exercices (sans les afficher) -------- #}
+  <section class="a1-passerelle">
+    <div>
+      <h3>Leçon terminée ?</h3>
+      <p>La leçon se valide en la marquant lue <strong>et</strong> en réussissant
+         au moins un de ses exercices.</p>
+      {% if exercices %}
+      <p class="a1-note">
+        {% if exercices|length == 1 %}Un exercice disponible pour cette leçon.
+        {% else %}{{ exercices|length }} exercices disponibles pour cette leçon.{% endif %}
+      </p>
+      {% endif %}
+    </div>
+    <div class="a1-passerelle-actions">
+      <button type="button" class="a1-btn a1-btn--or" id="a1-terminer"
+              data-cle="{{ lecon.cle }}">
+        {{ icon('check', 15) }} J'ai terminé cette leçon
+      </button>
+      {% if exercices %}
+      <a class="a1-btn a1-btn--fantome" href="{{ url_for('a1.exercice', cle=exercices[0].cle) }}">
+        {{ icon('edit', 15) }} Passer aux exercices
+      </a>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ---------- Navigation ---------------------------------------------- #}
+  <nav class="a1-nav-lecon">
+    {% if precedente %}
+    <a class="a1-nav-item" href="{{ url_for('a1.lecon', cle=precedente.cle) }}">
+      <span>← Précédente</span><strong>{{ precedente.titre_de }}</strong></a>
+    {% else %}<span></span>{% endif %}
+    {% if suivante %}
+    <a class="a1-nav-item a1-nav-item--droite" href="{{ url_for('a1.lecon', cle=suivante.cle) }}">
+      <span>Suivante →</span><strong>{{ suivante.titre_de }}</strong></a>
+    {% endif %}
+  </nav>
+</article>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/a1.js') }}" defer></script>
+{% endblock %}

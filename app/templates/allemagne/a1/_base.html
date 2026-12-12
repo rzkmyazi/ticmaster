@@ -1,0 +1,81 @@
+{% extends "allemagne/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# ==========================================================================
+   PARCOURS A1 — socle commun (build 1.056.0)
+   --------------------------------------------------------------------------
+   Deux espaces strictement séparés, comme le demande le cahier des charges :
+     · LEÇON   — la théorie, en français, avec l'allemand en contexte ;
+     · EXERCICE — la pratique, corrigée et expliquée.
+   Ce socle porte la barre de progression, la navigation entre les deux
+   espaces, et la feuille de style propre au parcours A1.
+   ========================================================================== #}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/a1.css') }}">
+{% endblock %}
+
+{% block page_title %}Parcours A1{% endblock %}
+
+{% block de_contenu %}
+<div class="a1-page">
+
+  {# ---- Bandeau : où en est la personne, et les deux espaces ------------- #}
+  {% block a1_bandeau %}
+  <section class="a1-hero">
+    <div class="a1-hero-haut">
+      <div class="a1-hero-titre">
+        <span class="a1-hero-badge">A1</span>
+        <div>
+          <h2>Deutsch A1 <span class="a1-or">komplett</span></h2>
+          <p>Les douze chapitres du niveau A1, dans l'ordre, avec leurs leçons et
+             leurs exercices.</p>
+        </div>
+      </div>
+      <div class="a1-hero-chiffres">
+        <div class="a1-chiffre">
+          <strong>{{ etat.faites }}</strong><span>/ {{ etat.total_lecons }} leçons</span>
+        </div>
+        <div class="a1-chiffre">
+          <strong>{{ etat.reussis }}</strong><span>/ {{ etat.total_exercices }} exercices réussis</span>
+        </div>
+        <div class="a1-chiffre a1-chiffre--or">
+          <strong>{{ etat.part_globale }} %</strong><span>du parcours</span>
+        </div>
+      </div>
+    </div>
+    <div class="a1-barre" role="progressbar" aria-valuenow="{{ etat.part_globale }}"
+         aria-valuemin="0" aria-valuemax="100" aria-label="Progression du parcours A1">
+      <span style="width:{{ etat.part_globale }}%"></span>
+    </div>
+  </section>
+  {% endblock %}
+
+  {# ---- Les deux espaces, côte à côte, jamais confondus ------------------ #}
+  {% block a1_espaces %}
+  <nav class="a1-espaces" aria-label="Les deux espaces du parcours">
+    <a class="a1-espace a1-espace--lecon {{ 'is-actif' if espace == 'lecon' }}"
+       href="{{ url_for('a1.lecons') }}">
+      <span class="a1-espace-ic" aria-hidden="true">{{ icon('book-open', 26) }}</span>
+      <span class="a1-espace-texte">
+        <strong>Leçons</strong>
+        <em>Apprendre et comprendre l'allemand</em>
+      </span>
+      <span class="a1-espace-nb">{{ etat.faites }}/{{ etat.total_lecons }}</span>
+    </a>
+    <a class="a1-espace a1-espace--exo {{ 'is-actif' if espace == 'exercice' }}"
+       href="{{ url_for('a1.exercices') }}">
+      <span class="a1-espace-ic" aria-hidden="true">{{ icon('edit', 26) }}</span>
+      <span class="a1-espace-texte">
+        <strong>Exercices</strong>
+        <em>Pratiquer et vérifier ses connaissances</em>
+      </span>
+      <span class="a1-espace-nb">{{ etat.reussis }}/{{ etat.total_exercices }}</span>
+    </a>
+  </nav>
+  {% endblock %}
+
+  {% block a1_contenu %}{% endblock %}
+</div>
+{% endblock %}

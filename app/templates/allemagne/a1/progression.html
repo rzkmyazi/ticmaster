@@ -1,0 +1,62 @@
+{% extends "allemagne/a1/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block page_title %}Ma progression A1{% endblock %}
+{% block a1_espaces %}{% endblock %}
+
+{% block a1_contenu %}
+<section class="a1-zone">
+  <header class="a1-zone-tete">
+    <span class="a1-zone-ic" aria-hidden="true">📈</span>
+    <div><h3>Ma progression</h3><p>Chapitre par chapitre — uniquement la mienne.</p></div>
+  </header>
+  <div class="a1-tableau-cadre">
+    <table class="a1-tableau">
+      <thead>
+        <tr><th>Chapitre</th><th>Leçons</th><th>Exercices</th><th>Avancement</th></tr>
+      </thead>
+      <tbody>
+        {% for m in etat.modules %}
+        <tr>
+          <td><strong>{{ m.titre_de }}</strong><br><em>{{ m.titre_fr }}</em></td>
+          <td>{{ m.faites }}/{{ m.nb_lecons }}</td>
+          <td>{{ m.reussis }}/{{ m.nb_exercices }}</td>
+          <td>
+            <div class="a1-carte-barre"><span style="width:{{ m.part }}%"></span></div>
+            <span class="a1-carte-pct">{{ m.part }} %</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="a1-zone" style="margin-top:1rem">
+  <header class="a1-zone-tete">
+    <span class="a1-zone-ic" aria-hidden="true">🕘</span>
+    <div><h3>Mes trente dernières tentatives</h3>
+         <p>Chaque essai est conservé : c'est le meilleur score qui compte.</p></div>
+  </header>
+  {% if historique %}
+  <div class="a1-tableau-cadre">
+    <table class="a1-tableau a1-tableau--histo">
+      <thead><tr><th>Date</th><th>Exercice</th><th>Score</th><th>Résultat</th></tr></thead>
+      <tbody>
+        {% for h in historique %}
+        <tr>
+          <td>{{ h.fait_le.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td><code>{{ h.exercice_cle }}</code></td>
+          <td><strong>{{ h.score }}/{{ h.total }}</strong> ({{ h.pourcentage }} %)</td>
+          <td>{% if h.reussite %}<span class="a1-etat a1-etat--fini">Réussi</span>
+              {% else %}<span class="a1-etat a1-etat--cours">À revoir</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="a1-note">Aucune tentative pour le moment. Commence par un exercice : <a href="{{ url_for('a1.exercices') }}">voir les exercices</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

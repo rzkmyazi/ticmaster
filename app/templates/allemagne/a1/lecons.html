@@ -1,0 +1,40 @@
+{% extends "allemagne/a1/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# ESPACE LEÇON — toutes les leçons, chapitre par chapitre. Aucun exercice. #}
+
+{% block page_title %}Leçons d'allemand A1{% endblock %}
+{% block a1_espaces %}{% endblock %}
+
+{% block a1_contenu %}
+<div class="a1-section-tete" style="display:none"></div>
+{% for bloc in modules %}
+<section class="a1-zone a1-zone--lecon" style="margin-top:1rem">
+  <header class="a1-zone-tete">
+    <span class="a1-zone-ic" aria-hidden="true">{{ icon('book-open', 22) }}</span>
+    <div>
+      <h3>Chapitre {{ bloc.module.numero }} — {{ bloc.module.titre_de }}</h3>
+      <p>{{ bloc.module.titre_fr }}</p>
+    </div>
+    <span class="a1-zone-nb">{{ bloc.faites }}/{{ bloc.lecons|length }}</span>
+  </header>
+  <div class="a1-liste">
+    {% for item in bloc.lecons %}
+    {% set l = item.lecon %}{% set p = item.progression %}
+    <a class="a1-ligne" href="{{ url_for('a1.lecon', cle=l.cle) }}">
+      <span class="a1-ligne-num">{{ loop.index }}</span>
+      <span class="a1-ligne-texte">
+        <strong>{{ l.titre_de }}</strong><em>{{ l.titre_fr }}</em>
+      </span>
+      <span class="a1-ligne-meta">{{ l.minutes }} min</span>
+      {% if p and p.terminee %}<span class="a1-etat a1-etat--fini">{{ icon('check', 12) }} Terminée</span>
+      {% elif p and p.lue %}<span class="a1-etat a1-etat--cours">Lue</span>
+      {% else %}<span class="a1-etat a1-etat--neuf">À lire</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="a1-note">Les leçons paraîtront chapitre par chapitre.</p>
+{% endfor %}
+{% endblock %}

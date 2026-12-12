@@ -1,0 +1,34 @@
+{% extends "allemagne/a1/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block page_title %}Mes mots difficiles · A1{% endblock %}
+{% block a1_espaces %}{% endblock %}
+
+{% block a1_contenu %}
+<section class="a1-zone">
+  <header class="a1-zone-tete">
+    <span class="a1-zone-ic" aria-hidden="true">⭐</span>
+    <div><h3>Mes mots difficiles</h3>
+         <p>Les mots que tu as mis de côté pendant les leçons.</p></div>
+    <span class="a1-zone-nb">{{ mots|length }}</span>
+  </header>
+  {% if mots %}
+  <div class="a1-tableau-cadre">
+    <table class="a1-tableau a1-tableau--voc">
+      <thead><tr><th>Allemand</th><th>Français</th><th>Exemple</th></tr></thead>
+      <tbody>
+        {% for m in mots %}
+        <tr>
+          <td class="a1-voc-de"><strong>{{ m.mot_de }}</strong></td>
+          <td>{{ m.mot_fr }}</td>
+          <td class="a1-voc-ex">{{ m.exemple }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="a1-note">Aucun mot de côté. Dans une leçon, clique sur ☆ à côté d'un mot du vocabulaire.</p>
+  {% endif %}
+</section>
+{% endblock %}
