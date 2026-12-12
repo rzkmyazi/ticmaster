@@ -389,6 +389,37 @@ LEÇONS = [
                     "Deutscher → Deutsche."
                 ),
             },
+            {
+                "titre": "6. Ein Formular ausfüllen — remplir un formulaire",
+                "texte": (
+                    "Dès l'arrivée en Allemagne, on remplit des formulaires : "
+                    "inscription à un cours, **Anmeldung** en mairie, dossier de "
+                    "sécurité sociale. Les mêmes champs reviennent toujours.\n\n"
+                    "| Champ du formulaire | Ce qu'on écrit |\n|---|---|\n"
+                    "| **Familienname / Nachname** | Le nom de famille |\n"
+                    "| **Vorname** | Le prénom |\n"
+                    "| **Geburtsdatum** | La date de naissance : *12.05.2004* |\n"
+                    "| **Geburtsort** | Le lieu de naissance |\n"
+                    "| **Staatsangehörigkeit** | La nationalité : *madagassisch* |\n"
+                    "| **Familienstand** | La situation de famille : *ledig* (célibataire), *verheiratet* (marié), *geschieden* (divorcé) |\n"
+                    "| **Anschrift** | L'adresse : rue, numéro, code postal, ville |\n"
+                    "| **Telefon / E-Mail** | Les coordonnées |\n"
+                    "| **Unterschrift** | La signature — toujours à la fin |\n\n"
+                    "**Deux pièges concrets :**\n"
+                    "1. **La date s'écrit à l'envers** : jour.mois.année → *12.05.2004* "
+                    "pour le 12 mai 2004. Un formulaire allemand ne comprendra pas "
+                    "*05/12/2004*.\n"
+                    "2. **Une case à cocher se remplit d'une croix** (✗), jamais d'un "
+                    "point ni d'une coche ✓ — qui, elle, sert à sélectionner à l'écran.\n\n"
+                    "**Vocabulaire du formulaire** : *ausfüllen* (remplir), *das Feld* "
+                    "(le champ), *die Zeile* (la ligne), *die Unterschrift* (la "
+                    "signature), *unterschreiben* (signer), *ankreuzen* (cocher), "
+                    "*die Angaben* (les informations).\n\n"
+                    "**Phrases utiles au guichet** : *Können Sie mir bitte helfen?* · "
+                    "*Was muss ich hier schreiben?* (qu'est-ce que je dois écrire "
+                    "ici ?) · *Ist das so richtig?* (est-ce correct ainsi ?)"
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — famille et métiers",
@@ -450,6 +481,30 @@ LEÇONS = [
                  "exemple": "Ich arbeite in einem Büro.", "exemple_fr": "Je travaille dans un bureau."},
                 {"de": "groß", "fr": "grand",
                  "exemple": "Meine Familie ist groß.", "exemple_fr": "Ma famille est grande."},
+                {"de": "das Formular, -e", "fr": "le formulaire",
+                 "exemple": "Bitte füllen Sie das Formular aus.", "exemple_fr": "Veuillez remplir le formulaire, s'il vous plaît."},
+                {"de": "ausfüllen (füllt aus)", "fr": "remplir (un formulaire)",
+                 "exemple": "Ich fülle das Formular aus.", "exemple_fr": "Je remplis le formulaire."},
+                {"de": "das Feld, -er", "fr": "le champ, la case",
+                 "exemple": "Schreiben Sie Ihren Namen in dieses Feld.", "exemple_fr": "Écrivez votre nom dans ce champ."},
+                {"de": "die Anmeldung, -en", "fr": "l'inscription, l'enregistrement",
+                 "exemple": "Die Anmeldung ist am Montag.", "exemple_fr": "L'inscription est lundi."},
+                {"de": "das Geburtsdatum", "fr": "la date de naissance",
+                 "exemple": "Mein Geburtsdatum ist der 12.05.2004.", "exemple_fr": "Ma date de naissance est le 12/05/2004."},
+                {"de": "der Geburtsort, -e", "fr": "le lieu de naissance",
+                 "exemple": "Mein Geburtsort ist Antananarivo.", "exemple_fr": "Mon lieu de naissance est Antananarivo."},
+                {"de": "die Staatsangehörigkeit", "fr": "la nationalité",
+                 "exemple": "Meine Staatsangehörigkeit ist madagassisch.", "exemple_fr": "Ma nationalité est malgache."},
+                {"de": "der Familienstand", "fr": "la situation de famille",
+                 "exemple": "Familienstand: ledig.", "exemple_fr": "Situation de famille : célibataire."},
+                {"de": "die Anschrift, -en", "fr": "l'adresse postale",
+                 "exemple": "Wie ist Ihre Anschrift?", "exemple_fr": "Quelle est votre adresse ?"},
+                {"de": "die Unterschrift, -en", "fr": "la signature",
+                 "exemple": "Hier fehlt Ihre Unterschrift.", "exemple_fr": "Votre signature manque ici."},
+                {"de": "unterschreiben (unterschreibt)", "fr": "signer",
+                 "exemple": "Unterschreiben Sie bitte hier.", "exemple_fr": "Signez ici, s'il vous plaît."},
+                {"de": "ankreuzen (kreuzt an)", "fr": "cocher (d'une croix)",
+                 "exemple": "Kreuzen Sie die richtige Antwort an.", "exemple_fr": "Cochez la bonne réponse."},
             ],
         },
         "erreurs": [
@@ -463,6 +518,10 @@ LEÇONS = [
              "pourquoi": "Deux phrases indépendantes : en allemand, on les sépare par un point, pas par une virgule."},
             {"faux": "Mein Vater ist eine Arzt.", "juste": "Mein Vater ist Arzt.",
              "pourquoi": "Le métier s'emploie sans article, et sans marque de genre rattachée au verbe."},
+            {"faux": "Geburtsdatum: 05/12/2004", "juste": "Geburtsdatum: 12.05.2004",
+             "pourquoi": "En Allemagne, la date s'écrit jour.mois.année, séparée par des points. L'ordre américain mois/jour est illisible pour un guichet."},
+            {"faux": "ein Formular machen", "juste": "ein Formular ausfüllen",
+             "pourquoi": "« Remplir un formulaire » se dit ausfüllen. « Machen » est trop vague pour un document officiel."},
         ],
         "dialogue": {
             "titre": "Das ist meine Familie",
@@ -1038,6 +1097,42 @@ _ex("c02-l03-ex04", "c02-l03", "traduction", "consolidation",
         {"q": "C'est trop cher.",
          "bonne": ["Das ist zu teuer.", "Das ist zu teuer"],
          "explication": "zu + adjectif = trop : zu teuer."},
+    ])
+
+# --- Leçon 2 bis : le formulaire ------------------------------------------
+_ex("c02-l02-ex05", "c02-l02", "qcm", "decouverte",
+    "Choisissez le champ du formulaire qui correspond.",
+    [
+        {"q": "On demande votre nom de famille. Quel champ ?",
+         "choix": ["Vorname", "Familienname", "Geburtsort", "Anschrift"], "bonne": 1,
+         "explication": "Familienname (ou Nachname) = nom de famille."},
+        {"q": "On demande votre date de naissance :",
+         "choix": ["Geburtsdatum", "Geburtsort", "Familienstand", "Unterschrift"],
+         "bonne": 0, "explication": "Geburtsdatum = date de naissance."},
+        {"q": "On demande votre nationalité :",
+         "choix": ["Anschrift", "Staatsangehörigkeit", "Vorname", "Unterschrift"],
+         "bonne": 1, "explication": "Staatsangehörigkeit = nationalité."},
+        {"q": "Comment écrit-on le 12 mai 2004 sur un formulaire allemand ?",
+         "choix": ["05/12/2004", "2004-05-12", "12.05.2004", "12/05/2004"], "bonne": 2,
+         "explication": "Jour.mois.année, séparés par des points : 12.05.2004."},
+        {"q": "Comment remplit-on une case à cocher allemande ?",
+         "choix": ["d'un point", "d'une croix ✗", "d'une coche ✓", "en écrivant « ja »"],
+         "bonne": 1, "explication": "On met une croix (ankreuzen), jamais un point ni une coche."},
+    ])
+
+_ex("c02-l02-ex06", "c02-l02", "complete", "entrainement",
+    "Complétez avec le verbe du formulaire.",
+    [
+        {"q": "Bitte ___ Sie das Formular aus. (remplir)", "bonne": ["füllen"],
+         "explication": "ausfüllen : le verbe se sépare, füllen … aus."},
+        {"q": "Bitte ___ Sie hier. (signer)", "bonne": ["unterschreiben"],
+         "explication": "unterschreiben = signer (insépareble)."},
+        {"q": "Meine ___ ist Antananarivo. (lieu de naissance)", "bonne": ["Geburtsort"],
+         "explication": "der Geburtsort = le lieu de naissance."},
+        {"q": "Familienstand: ___ . (célibataire)", "bonne": ["ledig"],
+         "explication": "ledig = célibataire, verheiratet = marié(e)."},
+        {"q": "Hier fehlt Ihre ___ . (signature)", "bonne": ["Unterschrift"],
+         "explication": "die Unterschrift = la signature."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

@@ -112,6 +112,36 @@ LEÇONS = [
                     "- ***Feierabend!*** — C'est la fin de la journée ! (mot très utilisé)"
                 ),
             },
+            {
+                "titre": "6. L'article au datif — et mit + datif",
+                "texte": (
+                    "Au **datif**, les articles changent de forme. C'est le cas du "
+                    "destinataire, de la personne à qui l'on parle ou pour qui l'on "
+                    "fait quelque chose.\n\n"
+                    "| | Masculin | Neutre | Féminin | Pluriel |\n|---|---|---|---|---|\n"
+                    "| Nominatif | der Mann | das Kind | die Frau | die Kollegen |\n"
+                    "| **Datif** | **dem** Mann | **dem** Kind | **der** Frau | **den** Kollegen (+ -n au nom) |\n\n"
+                    "Au pluriel, le nom prend en plus un **-n** : *die Kollegen → mit den "
+                    "Kolleg**en***.\n\n"
+                    "**Les prépositions qui imposent le datif** : *aus, bei, mit, nach, "
+                    "seit, von, zu*. Sept mots à mémoriser d'un seul bloc — c'est la "
+                    "liste la plus rentable du niveau A1, car elle sert ensuite toute "
+                    "la vie.\n\n"
+                    "**mit + datif** en situation de travail :\n"
+                    "- *Ich spreche **mit dem** Chef.* — Je parle avec le chef.\n"
+                    "- *Ich arbeite **mit der** Kollegin aus Hamburg.* — Je travaille "
+                    "avec la collègue de Hambourg.\n"
+                    "- *Ich fahre **mit dem** Bus zur Arbeit.* — Je vais au travail en bus.\n"
+                    "- *Kannst du **mit mir** sprechen?* — Peux-tu parler avec moi ?\n"
+                    "- *Ich komme **mit den** Unterlagen.* — Je viens avec les documents.\n\n"
+                    "**Contractions obligatoires** : *bei + dem = beim* · *von + dem = "
+                    "vom* · *zu + dem = zum* · *zu + der = zur*.\n"
+                    "- *Ich arbeite **beim** Finanzamt.* — Je travaille à la "
+                    "perception.\n"
+                    "- *Ich komme **vom** Büro.* — Je viens du bureau.\n"
+                    "- *Ich gehe **zum** Arzt.* — Je vais chez le médecin."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — métiers",
@@ -172,6 +202,32 @@ LEÇONS = [
                  "exemple": "Ich suche eine Stelle.", "exemple_fr": "Je cherche un poste."},
                 {"de": "der Lebenslauf, -̈e", "fr": "le CV",
                  "exemple": "Ich schreibe meinen Lebenslauf.", "exemple_fr": "J'écris mon CV."},
+                {"de": "dem (Dativ)", "fr": "l' (datif : à + article masculin ou neutre)",
+                 "exemple": "Ich spreche mit dem Chef.", "exemple_fr": "Je parle avec le chef."},
+                {"de": "der (Dativ féminin)", "fr": "à la (datif féminin)",
+                 "exemple": "Ich arbeite mit der Kollegin.", "exemple_fr": "Je travaille avec la collègue."},
+                {"de": "mit + datif", "fr": "avec + datif",
+                 "exemple": "Ich fahre mit dem Bus.", "exemple_fr": "Je vais en bus."},
+                {"de": "beim (= bei + dem)", "fr": "chez le, à (lieu d'emploi)",
+                 "exemple": "Ich arbeite beim Finanzamt.", "exemple_fr": "Je travaille à la perception."},
+                {"de": "zum / zur", "fr": "vers le / vers la (+ datif)",
+                 "exemple": "Ich gehe zum Arzt.", "exemple_fr": "Je vais chez le médecin."},
+                {"de": "und", "fr": "et",
+                 "exemple": "Ich arbeite bei Siemens und wohne in München.",
+                 "exemple_fr": "Je travaille chez Siemens et j'habite à Munich."},
+                {"de": "oder", "fr": "ou",
+                 "exemple": "Möchten Sie Tee oder Kaffee?", "exemple_fr": "Vous voulez du thé ou du café ?"},
+                {"de": "aber", "fr": "mais",
+                 "exemple": "Die Arbeit ist interessant, aber die Arbeitszeit ist lang.",
+                 "exemple_fr": "Le travail est intéressant, mais les horaires sont longs."},
+                {"de": "aus", "fr": "de (provenance, + datif)",
+                 "exemple": "Ich komme aus der Schweiz.", "exemple_fr": "Je viens de Suisse."},
+                {"de": "nach", "fr": "après / vers (+ datif)",
+                 "exemple": "Nach der Besprechung rufe ich Sie an.", "exemple_fr": "Après la réunion, je vous appelle."},
+                {"de": "seit", "fr": "depuis (+ datif)",
+                 "exemple": "Ich arbeite seit einem Monat hier.", "exemple_fr": "Je travaille ici depuis un mois."},
+                {"de": "von", "fr": "de (+ datif)",
+                 "exemple": "Ich komme von der Arbeit.", "exemple_fr": "Je viens du travail."},
             ],
         },
         "erreurs": [
@@ -183,6 +239,10 @@ LEÇONS = [
              "pourquoi": "Pour une école, on dit « an einer Schule ». bei s'emploie pour une entreprise."},
             {"faux": "Ich mache einen Praktikum.", "juste": "Ich mache ein Praktikum.",
              "pourquoi": "das Praktikum est neutre : ein Praktikum."},
+            {"faux": "Ich spreche mit der Chef.", "juste": "Ich spreche mit dem Chef.",
+             "pourquoi": "der Chef est masculin ; au datif, l'article masculin devient dem."},
+            {"faux": "Die Arbeit ist gut, aber habe ich keine Zeit.", "juste": "Die Arbeit ist gut, aber ich habe keine Zeit.",
+             "pourquoi": "aber ne provoque pas l'inversion : le sujet vient après aber, puis le verbe."},
         ],
         "dialogue": {
             "titre": "Erster Arbeitstag bei Siemens",
@@ -390,6 +450,37 @@ LEÇONS = [
                     "Formules utiles : *Entschuldigen Sie die Verspätung* (excusez-moi "
                     "pour le retard) · *Vielen Dank für Ihr Verständnis* (merci de "
                     "votre compréhension)."
+                ),
+            },
+            {
+                "titre": "6. Relier deux phrases : und, oder, aber",
+                "texte": (
+                    "Trois petites conjonctions de coordination, très fréquentes au "
+                    "travail comme dans la vie quotidienne. Elles se placent **entre "
+                    "les deux propositions** et ne changent pas l'ordre des mots : "
+                    "sujet + verbe, comme dans une phrase normale.\n\n"
+                    "| Mot | Sens | Emploi |\n|---|---|---|\n"
+                    "| **und** | et | ajoute une information |\n"
+                    "| **oder** | ou | propose une alternative, ou pose une question |\n"
+                    "| **aber** | mais | marque une opposition, un contraste |\n\n"
+                    "**und**\n"
+                    "- *Ich arbeite bei Siemens **und** wohne in München.*\n"
+                    "- *Ich komme um acht **und** gehe gleich ins Büro.*\n\n"
+                    "**oder**\n"
+                    "- *Möchten Sie Tee **oder** Kaffee?*\n"
+                    "- *Wir treffen uns um elf **oder** um zwölf.*\n"
+                    "- *Kommst du mit, **oder** arbeitest du noch?*\n\n"
+                    "**aber** — le verbe reste en position 2, immédiatement après le sujet\n"
+                    "- *Ich arbeite viel, **aber** ich habe Spaß.*\n"
+                    "- *Die Stelle ist gut, **aber** ich verdiene wenig.*\n"
+                    "- *Es ist spät, **aber** ich bin noch im Büro.*\n\n"
+                    "**Point de vigilance** : *aber* ne déplace pas le verbe. On dit "
+                    "*…, aber **ich habe** Spaß* — jamais *aber habe ich Spaß*. "
+                    "L'inversion se produit avec *denn* (car), pas avec *aber*.\n\n"
+                    "**En situation professionnelle** :\n"
+                    "- *Ich habe den Termin am Montag **und** die Besprechung am Dienstag.*\n"
+                    "- *Ist Herr Weber heute da **oder** erst morgen?*\n"
+                    "- *Die Arbeit ist interessant, **aber** die Arbeitszeit ist lang.*"
                 ),
             },
         ],
@@ -1037,6 +1128,42 @@ _ex("c07-l03-ex03", "c07-l03", "traduction", "consolidation",
         {"q": "Je suis fiable et motivé.",
          "bonne": ["Ich bin zuverlässig und motiviert.", "Ich bin zuverlässig und motiviert"],
          "explication": "Adjectifs attributs, invariables après sein."},
+    ])
+
+# --- Leçon 1 bis : datif et conjonctions ----------------------------------
+_ex("c07-l01-ex05", "c07-l01", "qcm", "entrainement",
+    "Choisissez l'article correct au datif.",
+    [
+        {"q": "« Ich spreche mit ___ Chef. »",
+         "choix": ["der", "den", "dem", "des"], "bonne": 2,
+         "explication": "der Chef, masculin datif : dem."},
+        {"q": "« Ich arbeite mit ___ Kollegin. »",
+         "choix": ["der", "die", "dem", "den"], "bonne": 0,
+         "explication": "die Kollegin, féminin datif : der."},
+        {"q": "« Ich fahre mit ___ Bus. »",
+         "choix": ["der", "den", "dem", "die"], "bonne": 2,
+         "explication": "der Bus, masculin datif : dem."},
+        {"q": "« Ich komme mit ___ Kindern. »",
+         "choix": ["die", "den", "dem", "der"], "bonne": 1,
+         "explication": "Pluriel datif : den Kindern, avec -n au nom."},
+        {"q": "Quelle préposition ne demande PAS le datif ?",
+         "choix": ["mit", "nach", "für", "seit"], "bonne": 2,
+         "explication": "für demande l'accusatif ; mit, nach et seit demandent le datif."},
+    ])
+
+_ex("c07-l01-ex06", "c07-l01", "complete", "entrainement",
+    "Complétez avec und, oder ou aber.",
+    [
+        {"q": "Ich arbeite bei Siemens ___ wohne in München. (et)", "bonne": ["und"],
+         "explication": "und ajoute une information."},
+        {"q": "Die Arbeit ist interessant, ___ die Arbeitszeit ist lang. (mais)", "bonne": ["aber"],
+         "explication": "aber marque le contraste, sans inversion."},
+        {"q": "Möchten Sie Tee ___ Kaffee? (ou)", "bonne": ["oder"],
+         "explication": "oder propose une alternative."},
+        {"q": "Ist Herr Weber heute da ___ erst morgen? (ou)", "bonne": ["oder"],
+         "explication": "oder dans une question alternative."},
+        {"q": "Es ist spät, ___ ich bin noch im Büro. (mais)", "bonne": ["aber"],
+         "explication": "aber : le sujet vient après, puis le verbe."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

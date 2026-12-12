@@ -382,6 +382,42 @@ LEÇONS = [
                     "- *Er räumt **nie** auf.* (la particule reste à la fin)"
                 ),
             },
+            {
+                "titre": "6. Les possessifs à l'accusatif — et s'excuser d'un retard",
+                "texte": (
+                    "Au nominatif, le possessif ne prend de terminaison qu'au "
+                    "**masculin** et au **neutre** : *mein Vater*, *mein Kind*, mais "
+                    "*meine Mutter*, *meine Eltern*.\n\n"
+                    "À l'**accusatif**, seul le **masculin change** : il prend **-en**. "
+                    "Tout le reste est identique.\n\n"
+                    "| | Masculin | Neutre | Féminin | Pluriel |\n|---|---|---|---|---|\n"
+                    "| Nominatif | mein Vater | mein Kind | meine Mutter | meine Eltern |\n"
+                    "| Accusatif | mein**en** Vater | mein Kind | meine Mutter | meine Eltern |\n\n"
+                    "Même règle pour tous les possessifs : **dein-, sein-, ihr-, unser-, "
+                    "euer- (→ euren au masculin accusatif), ihr-, Ihr-**.\n\n"
+                    "Exemples :\n"
+                    "- *Ich rufe **meinen** Bruder an.* — J'appelle mon frère.\n"
+                    "- *Sie besucht **ihre** Großmutter.* — Elle rend visite à sa grand-mère.\n"
+                    "- *Wir besuchen **unsere** Eltern.* — Nous rendons visite à nos parents.\n"
+                    "- *Wie oft besuchst du **deinen** Vater?* — Combien de fois rends-tu visite à ton père ?\n\n"
+                    "**S'excuser d'un retard**\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **Es tut mir leid.** | Je suis désolé(e). |\n"
+                    "| **Entschuldigung!** | Excusez-moi ! / Pardon ! |\n"
+                    "| **Entschuldigen Sie bitte die Verspätung.** | Excusez-moi du retard, s'il vous plaît. |\n"
+                    "| **Ich komme zu spät.** | J'arrive trop tard. |\n"
+                    "| **Der Bus hatte Verspätung.** | Le bus a eu du retard. |\n"
+                    "| **Das passiert nicht wieder.** | Cela ne se reproduira pas. |\n\n"
+                    "**Réponse de la personne qui attendait** : *Kein Problem.* (pas de "
+                    "problème) · *Das macht nichts.* (ça ne fait rien) · *Wir haben "
+                    "gerade erst angefangen.* (nous venons juste de commencer).\n\n"
+                    "**Ponctualité** : en Allemagne, arriver 5 minutes après l'heure "
+                    "convenue est déjà un retard qui s'excuse. Arriver 5 minutes "
+                    "**avant** est la norme. Ne dites jamais *Ich komme später* pour "
+                    "« j'arrive bientôt » — cela signifie que vous ne serez pas là à "
+                    "l'heure."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — obligations et tâches",
@@ -441,6 +477,30 @@ LEÇONS = [
                  "exemple": "Ich putze oft die Küche.", "exemple_fr": "Je nettoie souvent la cuisine."},
                 {"de": "fertig", "fr": "fini, prêt",
                  "exemple": "Ich bin fertig!", "exemple_fr": "J'ai fini !"},
+                {"de": "meinen Bruder / meinen Vater", "fr": "mon frère / mon père (accusatif)",
+                 "exemple": "Ich besuche meinen Bruder.", "exemple_fr": "Je rends visite à mon frère."},
+                {"de": "deinen / deine", "fr": "ton / ta (accusatif)",
+                 "exemple": "Wie oft besuchst du deinen Vater?", "exemple_fr": "Combien de fois rends-tu visite à ton père ?"},
+                {"de": "seinen / ihren", "fr": "son / son (accusatif)",
+                 "exemple": "Er ruft seinen Chef an.", "exemple_fr": "Il appelle son chef."},
+                {"de": "unseren / Ihre", "fr": "notre / votre (accusatif)",
+                 "exemple": "Wir besuchen unsere Eltern.", "exemple_fr": "Nous rendons visite à nos parents."},
+                {"de": "die Verspätung, -en", "fr": "le retard",
+                 "exemple": "Der Zug hat zwanzig Minuten Verspätung.", "exemple_fr": "Le train a vingt minutes de retard."},
+                {"de": "zu spät", "fr": "trop tard",
+                 "exemple": "Ich komme leider zu spät.", "exemple_fr": "J'arrive malheureusement trop tard."},
+                {"de": "sich entschuldigen (entschuldigt sich)", "fr": "s'excuser",
+                 "exemple": "Ich entschuldige mich für die Verspätung.", "exemple_fr": "Je m'excuse pour le retard."},
+                {"de": "Es tut mir leid.", "fr": "Je suis désolé(e).",
+                 "exemple": "Es tut mir leid, dass ich zu spät komme.", "exemple_fr": "Je suis désolé(e) d'arriver en retard."},
+                {"de": "Entschuldigung!", "fr": "Excusez-moi ! / Pardon !",
+                 "exemple": "Entschuldigung, ist hier noch frei?", "exemple_fr": "Pardon, cette place est-elle libre ?"},
+                {"de": "Das macht nichts.", "fr": "Ça ne fait rien.",
+                 "exemple": "Sie kommen zu spät? Das macht nichts.", "exemple_fr": "Vous arrivez en retard ? Ça ne fait rien."},
+                {"de": "pünktlich", "fr": "à l'heure, ponctuel",
+                 "exemple": "Bitte seien Sie pünktlich.", "exemple_fr": "Soyez à l'heure, s'il vous plaît."},
+                {"de": "warten (wartet)", "fr": "attendre",
+                 "exemple": "Ich warte schon zehn Minuten.", "exemple_fr": "J'attends déjà depuis dix minutes."},
             ],
         },
         "erreurs": [
@@ -453,6 +513,10 @@ LEÇONS = [
              "pourquoi": "nicht müssen = pas obligé ; nicht dürfen = interdit. Pour une interdiction, c'est dürfen."},
             {"faux": "Ich will ein Kaffee, bitte.", "juste": "Ich möchte einen Kaffee, bitte.",
              "pourquoi": "wollen est direct, presque impoli dans un commerce. möchten est la forme de politesse, avec l'accusatif einen Kaffee."},
+            {"faux": "Ich besuche mein Bruder.", "juste": "Ich besuche meinen Bruder.",
+             "pourquoi": "bruder est masculin ; à l'accusatif, le possessif prend -en : meinen Bruder."},
+            {"faux": "Ich komme später. (pour « j'arrive bientôt »)", "juste": "Ich komme gleich. / Ich bin gleich da.",
+             "pourquoi": "« Ich komme später » annonce un retard. Pour dire « j'arrive tout de suite », on emploie gleich."},
         ],
         "dialogue": {
             "titre": "Wer macht was?",
@@ -1032,6 +1096,43 @@ _ex("c05-l03-ex04", "c05-l03", "traduction", "consolidation",
         {"q": "Je travaille de neuf heures à cinq heures.",
          "bonne": ["Ich arbeite von neun bis fünf Uhr.", "Ich arbeite von neun bis fünf."],
          "explication": "von … bis pour une plage horaire."},
+    ])
+
+# --- Leçon 2 bis : possessifs et retard -----------------------------------
+_ex("c05-l02-ex05", "c05-l02", "qcm", "entrainement",
+    "Choisissez la forme correcte du possessif.",
+    [
+        {"q": "« Ich besuche ___ Bruder. » (mon)",
+         "choix": ["mein", "meinen", "meine", "meiner"], "bonne": 1,
+         "explication": "Bruder est masculin à l'accusatif : meinen."},
+        {"q": "« Ich rufe ___ Mutter an. » (ma)",
+         "choix": ["mein", "meinen", "meine", "meiner"], "bonne": 2,
+         "explication": "Mutter est féminin : meine, identique au nominatif."},
+        {"q": "« Wir besuchen ___ Eltern. » (nos)",
+         "choix": ["unser", "unseren", "unsere", "unserer"], "bonne": 2,
+         "explication": "Pluriel : unsere, identique au nominatif."},
+        {"q": "« Wie oft besuchst du ___ Vater? » (ton)",
+         "choix": ["dein", "deinen", "deine", "deiner"], "bonne": 1,
+         "explication": "Vater est masculin à l'accusatif : deinen."},
+        {"q": "Comment s'excuser d'un retard ?",
+         "choix": ["Gute Besserung!", "Entschuldigen Sie bitte die Verspätung.",
+                   "Viel Spaß!", "Herzlichen Glückwunsch!"],
+         "bonne": 1, "explication": "Entschuldigen Sie bitte die Verspätung. = excusez-moi du retard."},
+    ])
+
+_ex("c05-l02-ex06", "c05-l02", "complete", "entrainement",
+    "Complétez avec le possessif à l'accusatif.",
+    [
+        {"q": "Ich besuche ___ Bruder. (mon)", "bonne": ["meinen"],
+         "explication": "masculin accusatif : meinen Bruder."},
+        {"q": "Er ruft ___ Chef an. (son)", "bonne": ["seinen"],
+         "explication": "masculin accusatif : seinen Chef."},
+        {"q": "Wir holen ___ Kinder ab. (nos)", "bonne": ["unsere"],
+         "explication": "pluriel : unsere, sans changement."},
+        {"q": "Sie besucht ___ Großmutter. (sa)", "bonne": ["ihre"],
+         "explication": "féminin accusatif : ihre, sans changement."},
+        {"q": "Ich habe ___ Handy zu Hause. (mon)", "bonne": ["mein"],
+         "explication": "neutre accusatif : mein, sans changement."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

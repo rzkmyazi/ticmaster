@@ -106,6 +106,38 @@ LEÇONS = [
                     "- **LG** est l'abréviation de « Liebe Grüße » dans les SMS."
                 ),
             },
+            {
+                "titre": "6. Les pronoms personnels à l'accusatif — mich, dich, ihn, sie, es",
+                "texte": (
+                    "Quand on veut éviter de répéter un nom déjà cité, on emploie un "
+                    "**pronom**. Comme ce nom est complément d'objet, le pronom se met "
+                    "à l'**accusatif**.\n\n"
+                    "| Nominatif | Accusatif | Français |\n|---|---|---|\n"
+                    "| ich | **mich** | moi |\n"
+                    "| du | **dich** | toi |\n"
+                    "| er | **ihn** | lui |\n"
+                    "| sie | **sie** | elle |\n"
+                    "| es | **es** | lui (neutre) |\n"
+                    "| wir | **uns** | nous |\n"
+                    "| ihr | **euch** | vous |\n"
+                    "| sie / Sie | **sie / Sie** | eux, elles / vous |\n\n"
+                    "Cinq formes seulement changent : **mich, dich, ihn, uns, euch**. "
+                    "Pour *sie* et *es*, rien ne bouge.\n\n"
+                    "**En contexte** :\n"
+                    "- *Kennst du Luca? — Ja, ich kenne **ihn** gut.*\n"
+                    "- *Wo ist die Einladung? — Ich habe **sie** schon.*\n"
+                    "- *Hast du das Geschenk? — Ja, ich habe **es**.*\n"
+                    "- *Ladet ihr uns ein? — Ja, wir laden **euch** ein.*\n"
+                    "- *Er ruft **mich** heute Abend an.* — Il m'appelle ce soir.\n\n"
+                    "**Position** : le pronom à l'accusatif vient **tout de suite après "
+                    "le verbe conjugué**, avant les compléments ordinaires : "
+                    "*Ich rufe **ihn** heute an.* (et non : Ich rufe heute ihn an.)\n\n"
+                    "**Piège fréquent** : *mich* n'est pas *mir*. *mich* est un "
+                    "complément d'objet direct, *mir* un destinataire. Comparez : "
+                    "*Sie hilft **mir**.* (elle m'aide — datif) / *Sie liebt **mich**.* "
+                    "(elle m'aime — accusatif)."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — invitations",
@@ -165,6 +197,30 @@ LEÇONS = [
                  "exemple": "Liebe Grüße!", "exemple_fr": "Affectueusement !"},
                 {"de": "sich treffen (trifft sich)", "fr": "se retrouver",
                  "exemple": "Wir treffen uns um acht.", "exemple_fr": "On se retrouve à huit heures."},
+                {"de": "mich", "fr": "moi (accusatif)",
+                 "exemple": "Ruft er mich heute an?", "exemple_fr": "Il m'appelle aujourd'hui ?"},
+                {"de": "dich", "fr": "toi (accusatif)",
+                 "exemple": "Ich habe dich gestern gesehen.", "exemple_fr": "Je t'ai vu hier."},
+                {"de": "ihn", "fr": "lui (accusatif, masculin)",
+                 "exemple": "Kennst du Jonas? Ja, ich kenne ihn.", "exemple_fr": "Tu connais Jonas ? Oui, je le connais."},
+                {"de": "sie (accusatif)", "fr": "la / les (accusatif)",
+                 "exemple": "Die Einladung? Ich habe sie schon.", "exemple_fr": "L'invitation ? Je l'ai déjà."},
+                {"de": "euch", "fr": "vous (accusatif, tutoiement pluriel)",
+                 "exemple": "Wir laden euch ein.", "exemple_fr": "Nous vous invitons."},
+                {"de": "kennen (kennt)", "fr": "connaître",
+                 "exemple": "Ich kenne ihn gut.", "exemple_fr": "Je le connais bien."},
+                {"de": "kennenlernen (lernt kennen)", "fr": "faire la connaissance de",
+                 "exemple": "Freut mich, dich kennenzulernen!", "exemple_fr": "Enchanté(e) de faire ta connaissance !"},
+                {"de": "besuchen (besucht)", "fr": "rendre visite à",
+                 "exemple": "Wir besuchen ihn am Samstag.", "exemple_fr": "Nous lui rendons visite samedi."},
+                {"de": "lieben (liebt)", "fr": "aimer (fortement)",
+                 "exemple": "Ich liebe meine Familie.", "exemple_fr": "J'aime ma famille."},
+                {"de": "abholen (holt ab)", "fr": "venir chercher",
+                 "exemple": "Ich hole dich um acht ab.", "exemple_fr": "Je viens te chercher à huit heures."},
+                {"de": "Wir sehen uns!", "fr": "On se voit ! / À bientôt !",
+                 "exemple": "Bis Samstag — wir sehen uns!", "exemple_fr": "À samedi — on se voit !"},
+                {"de": "das Treffen, -", "fr": "la rencontre, le rendez-vous",
+                 "exemple": "Das Treffen war sehr schön.", "exemple_fr": "La rencontre était très belle."},
             ],
         },
         "erreurs": [
@@ -176,6 +232,10 @@ LEÇONS = [
              "pourquoi": "Zeit est un nom : la négation est kein (keine Zeit), pas nicht."},
             {"faux": "Ich lade dich zum Essen ein. (sans « ein »)", "juste": "Ich lade dich zum Essen ein.",
              "pourquoi": "einladen est séparable : la particule ein reste à la fin. Sans elle, le verbe n'existe pas."},
+            {"faux": "Ich kenne er gut.", "juste": "Ich kenne ihn gut.",
+             "pourquoi": "Complément d'objet direct : accusatif. er → ihn."},
+            {"faux": "Sie hilft mich.", "juste": "Sie hilft mir.",
+             "pourquoi": "helfen demande le datif (mir), pas l'accusatif (mich)."},
         ],
         "dialogue": {
             "titre": "Eine Einladung am Telefon",
@@ -650,6 +710,40 @@ LEÇONS = [
                     "on fête un peu en retard."
                 ),
             },
+            {
+                "titre": "6. Le prétérit de haben et sein — war et hatte",
+                "texte": (
+                    "Le **parfait** (Perfekt) est la forme normale pour raconter un "
+                    "événement passé à l'oral. Mais deux verbes échappent à la règle : "
+                    "**haben** et **sein** s'emploient presque toujours au "
+                    "**prétérit** (*Präteritum*), même en parlant.\n\n"
+                    "| Personne | sein | haben |\n|---|---|---|\n"
+                    "| ich | **war** | **hatte** |\n"
+                    "| du | **warst** | **hattest** |\n"
+                    "| er / sie / es | **war** | **hatte** |\n"
+                    "| wir | **waren** | **hatten** |\n"
+                    "| ihr | **wart** | **hattet** |\n"
+                    "| sie / Sie | **waren** | **hatten** |\n\n"
+                    "On dit donc :\n"
+                    "- *Ich **war** gestern bei meiner Oma.* (plutôt que : Ich bin bei meiner Oma gewesen.)\n"
+                    "- *Wir **hatten** viel Spaß auf der Party.* (plutôt que : Wir haben viel Spaß gehabt.)\n"
+                    "- *Wo **warst** du am Wochenende?* — Où étais-tu ce week-end ?\n"
+                    "- *Das **war** super!* — C'était super !\n\n"
+                    "**Point de vigilance** : für **war**, il ne faut pas d'auxiliaire. "
+                    "« Ich habe gewesen » n'existe pas. De même, *haben* ne se met "
+                    "jamais au parfait dans la conversation : *Ich habe gehabt* est "
+                    "compréhensible mais maladroit — on dit *Ich hatte*.\n\n"
+                    "**Formules figées au prétérit**, très fréquentes :\n"
+                    "- *Es war einmal…* — Il était une fois…\n"
+                    "- *Ich war noch nie in Berlin.* — Je n'ai jamais été à Berlin.\n"
+                    "- *Wie war das Fest?* — Comment était la fête ?\n"
+                    "- *Das hätte ich nicht gedacht!* — Je ne l'aurais pas pensé !\n\n"
+                    "**Comparaison à retenir** :\n"
+                    "| Parfait (action, oral) | Prétérit (war/hatte) |\n|---|---|\n"
+                    "| Ich bin nach Hamburg gefahren. | Ich **war** in Hamburg. |\n"
+                    "| Ich habe ein Geschenk gekauft. | Ich **hatte** kein Geld mehr. |"
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — fêtes et souhaits",
@@ -711,6 +805,30 @@ LEÇONS = [
                  "exemple": "Ich möchte dich überraschen.", "exemple_fr": "Je voudrais te surprendre."},
                 {"de": "die Tradition, -en", "fr": "la tradition",
                  "exemple": "Das ist eine deutsche Tradition.", "exemple_fr": "C'est une tradition allemande."},
+                {"de": "war", "fr": "j'étais / il était (sein, prétérit)",
+                 "exemple": "Ich war gestern bei meiner Oma.", "exemple_fr": "Hier, j'étais chez ma grand-mère."},
+                {"de": "warst", "fr": "tu étais",
+                 "exemple": "Wo warst du am Wochenende?", "exemple_fr": "Où étais-tu ce week-end ?"},
+                {"de": "waren", "fr": "nous étions / ils étaient",
+                 "exemple": "Wir waren auf einer Party.", "exemple_fr": "Nous étions à une fête."},
+                {"de": "hatte", "fr": "j'avais / il avait (haben, prétérit)",
+                 "exemple": "Ich hatte viel Spaß.", "exemple_fr": "Je me suis beaucoup amusé."},
+                {"de": "hattest", "fr": "tu avais",
+                 "exemple": "Hattest du ein Geschenk?", "exemple_fr": "Avais-tu un cadeau ?"},
+                {"de": "hatten", "fr": "nous avions / ils avaient",
+                 "exemple": "Wir hatten keine Zeit.", "exemple_fr": "Nous n'avions pas le temps."},
+                {"de": "Das war super!", "fr": "C'était super !",
+                 "exemple": "Das war super, danke!", "exemple_fr": "C'était super, merci !"},
+                {"de": "Wie war das Fest?", "fr": "Comment était la fête ?",
+                 "exemple": "Wie war das Fest bei Luca?", "exemple_fr": "Comment était la fête chez Luca ?"},
+                {"de": "Es war einmal …", "fr": "Il était une fois …",
+                 "exemple": "Es war einmal ein kleines Dorf.", "exemple_fr": "Il était une fois un petit village."},
+                {"de": "Ich war noch nie …", "fr": "Je n'ai jamais été …",
+                 "exemple": "Ich war noch nie in Berlin.", "exemple_fr": "Je n'ai jamais été à Berlin."},
+                {"de": "das Wochenende, -n", "fr": "le week-end",
+                 "exemple": "Am Wochenende war ich zu Hause.", "exemple_fr": "Le week-end, j'étais à la maison."},
+                {"de": "das Geschenk, -e", "fr": "le cadeau",
+                 "exemple": "Ich hatte ein Geschenk für Lena.", "exemple_fr": "J'avais un cadeau pour Lena."},
             ],
         },
         "erreurs": [
@@ -722,6 +840,10 @@ LEÇONS = [
              "pourquoi": "En Allemagne, on ne souhaite pas l'anniversaire en avance : cela porterait malheur."},
             {"faux": "Ich schenke ein Buch meiner Mutter le jour.", "juste": "Ich schenke meiner Mutter ein Buch.",
              "pourquoi": "L'ordre est : datif (personne) puis accusatif (chose) — sauf si la chose est un pronom."},
+            {"faux": "Ich habe gewesen.", "juste": "Ich war.",
+             "pourquoi": "sein ne se met pas au parfait avec gewesen dans la conversation : on emploie le prétérit war."},
+            {"faux": "Ich habe gehabt viel Spaß.", "juste": "Ich hatte viel Spaß.",
+             "pourquoi": "haben s'emploie au prétérit (hatte). En outre, le complément se place après le verbe conjugué."},
         ],
         "dialogue": {
             "titre": "Der Geburtstag von Jonas",
@@ -1036,6 +1158,80 @@ _ex("c06-l03-ex04", "c06-l03", "traduction", "consolidation",
         {"q": "J'aide mon frère.",
          "bonne": ["Ich helfe meinem Bruder."],
          "explication": "helfen + datif : meinem Bruder."},
+    ])
+
+# --- Leçon 1 bis : pronoms accusatifs --------------------------------------
+_ex("c06-l01-ex05", "c06-l01", "qcm", "entrainement",
+    "Remplacez le nom par le pronom correct.",
+    [
+        {"q": "« Kennst du Jonas? — Ja, ich kenne ___ . »",
+         "choix": ["er", "ihn", "ihm", "es"], "bonne": 1,
+         "explication": "Jonas est masculin, complément d'objet direct : ihn."},
+        {"q": "« Wo ist die Einladung? — Ich habe ___ schon. »",
+         "choix": ["sie", "ihn", "es", "ihm"], "bonne": 0,
+         "explication": "die Einladung est féminin : sie (identique au nominatif)."},
+        {"q": "« Hast du das Geschenk? — Ja, ich habe ___ . »",
+         "choix": ["sie", "ihn", "es", "euch"], "bonne": 2,
+         "explication": "das Geschenk est neutre : es (identique au nominatif)."},
+        {"q": "« Ladet ihr uns ein? — Ja, wir laden ___ ein. »",
+         "choix": ["sie", "euch", "uns", "mich"], "bonne": 1,
+         "explication": "vous, tutoiement pluriel, accusatif : euch."},
+        {"q": "« Er ruft ___ heute Abend an. » (moi)",
+         "choix": ["mir", "mich", "ich", "meiner"], "bonne": 1,
+         "explication": "anrufen + accusatif : mich."},
+    ])
+
+_ex("c06-l01-ex06", "c06-l01", "vrai_faux", "entrainement",
+    "Vrai ou faux ?",
+    [
+        {"q": "À l'accusatif, « er » devient « ihn ».", "bonne": True,
+         "explication": "er → ihn, comme der → den."},
+        {"q": "« sie » change de forme à l'accusatif.", "bonne": False,
+         "explication": "sie reste sie à l'accusatif, singulier comme pluriel."},
+        {"q": "« Ich rufe heute ihn an » est la place habituelle du pronom.", "bonne": False,
+         "explication": "Le pronom vient juste après le verbe conjugué : Ich rufe ihn heute an."},
+        {"q": "helfen demande l'accusatif.", "bonne": False,
+         "explication": "helfen demande le datif : Sie hilft mir."},
+        {"q": "« dich » est l'accusatif de « du ».", "bonne": True,
+         "explication": "du → dich à l'accusatif."},
+    ])
+
+# --- Leçon 3 bis : war et hatte -------------------------------------------
+_ex("c06-l03-ex05", "c06-l03", "qcm", "decouverte",
+    "Choisissez la forme correcte du prétérit.",
+    [
+        {"q": "« Ich ___ gestern bei meiner Oma. »",
+         "choix": ["war", "hatte", "bin", "wäre"], "bonne": 0,
+         "explication": "sein au prétérit : ich war."},
+        {"q": "« Wir ___ viel Spaß auf der Party. »",
+         "choix": ["waren", "hatten", "sind", "haben"], "bonne": 1,
+         "explication": "haben au prétérit : wir hatten."},
+        {"q": "« Wo ___ du am Wochenende? »",
+         "choix": ["hattest", "warst", "bist", "hatte"], "bonne": 1,
+         "explication": "du de sein au prétérit : warst."},
+        {"q": "Quelle phrase est incorrecte ?",
+         "choix": ["Ich war in Berlin.", "Ich hatte keine Zeit.",
+                   "Ich habe gewesen in Berlin.", "Das war super!"],
+         "bonne": 2,
+         "explication": "« Ich habe gewesen » n'existe pas : on dit Ich war."},
+        {"q": "« Wie ___ das Fest? »",
+         "choix": ["war", "hatte", "ist", "hat"], "bonne": 0,
+         "explication": "Comment était la fête ? — Wie war das Fest?"},
+    ])
+
+_ex("c06-l03-ex06", "c06-l03", "complete", "entrainement",
+    "Complétez avec le prétérit de sein ou haben.",
+    [
+        {"q": "Ich ___ gestern im Kino. (sein)", "bonne": ["war"],
+         "explication": "ich war = j'étais."},
+        {"q": "Wir ___ keine Zeit. (haben)", "bonne": ["hatten"],
+         "explication": "wir hatten = nous avions."},
+        {"q": "___ du ein Geschenk? (haben)", "bonne": ["Hattest", "hattest"],
+         "explication": "du hattest = tu avais."},
+        {"q": "Wo ___ ihr am Wochenende? (sein)", "bonne": ["wart"],
+         "explication": "ihr wart = vous étiez."},
+        {"q": "Das Fest ___ sehr schön. (sein)", "bonne": ["war"],
+         "explication": "er/sie/es war = il/elle était."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

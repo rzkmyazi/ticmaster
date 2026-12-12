@@ -31,6 +31,20 @@ from ..security.core import login_required
 
 bp = Blueprint("a1", __name__, url_prefix="/allemagne/a1")
 
+
+@bp.app_template_filter("de_gras")
+def de_gras(texte) -> str:
+    """Rend la notation légère des leçons : gras, italique, tableaux, listes.
+
+    Le filtre de même nom du programme B1 ne sait rendre que le gras et
+    l'italique : les tableaux du parcours A1 s'y affichaient avec leurs barres
+    verticales. Ici, tout passe par ``a1_markdown.rendre``, qui échappe le
+    contenu avant de le transformer.
+    """
+    from ..a1_markdown import rendre
+
+    return rendre(texte)
+
 #: Seuil de réussite d'un exercice (%).
 SEUIL = 70
 

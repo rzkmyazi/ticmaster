@@ -652,6 +652,39 @@ LEÇONS = [
                     "Kaffee, eine Fahrkarte, ein Zimmer."
                 ),
             },
+            {
+                "titre": "6. Die Monate und die Jahreszeiten",
+                "texte": (
+                    "Les douze mois sont tous **masculins** : *der Januar, der "
+                    "Februar, der März, der April, der Mai, der Juni, der Juli, der "
+                    "August, der September, der Oktober, der November, der Dezember*.\n\n"
+                    "On les emploie avec **im** (in + dem) :\n"
+                    "- *Im Januar ist es kalt.* — En janvier, il fait froid.\n"
+                    "- *Im Juli fahren wir nach Hamburg.* — En juillet, nous allons à Hambourg.\n"
+                    "- *Der Film kommt im Oktober.* — Le film sort en octobre.\n\n"
+                    "**Les quatre saisons**\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **der Frühling** (ou *das Frühjahr*) | le printemps |\n"
+                    "| **der Sommer** | l'été |\n"
+                    "| **der Herbst** | l'automne |\n"
+                    "| **der Winter** | l'hiver |\n\n"
+                    "Même construction : *im Sommer*, *im Winter*.\n\n"
+                    "**Attention, deux mots différents pour la même idée :**\n"
+                    "- **der Monat** = le mois (du calendrier) : *Der Monat Mai hat 31 Tage.*\n"
+                    "- **die Monate** (pl.) = les mois.\n"
+                    "Et **die Jahreszeit, -en** = la saison : *der Sommer ist meine "
+                    "Lieblingsjahreszeit* (ma saison préférée).\n\n"
+                    "**Situer dans le temps** :\n"
+                    "- *seit einem Monat* — depuis un mois\n"
+                    "- *vor zwei Wochen* — il y a deux semaines\n"
+                    "- *nächsten Sommer* — l'été prochain\n"
+                    "- *letzten Winter* — l'hiver dernier\n\n"
+                    "**Repères culturels** : en Allemagne, *der Karneval* (février), "
+                    "les *Osterferien* (vacances de Pâques), *der Weihnachtsmarkt* "
+                    "(marché de Noël, en décembre) et la *Silvester* (Saint-Sylvestre, "
+                    "le 31 décembre)."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — la ville",
@@ -714,6 +747,46 @@ LEÇONS = [
                  "exemple": "Das ist ein guter Vorschlag.", "exemple_fr": "C'est une bonne proposition."},
                 {"de": "die Idee, -n", "fr": "l'idée",
                  "exemple": "Gute Idee!", "exemple_fr": "Bonne idée !"},
+                {"de": "der Januar", "fr": "janvier",
+                 "exemple": "Im Januar ist es sehr kalt.", "exemple_fr": "En janvier, il fait très froid."},
+                {"de": "der Februar", "fr": "février",
+                 "exemple": "Im Februar gibt es Karneval.", "exemple_fr": "En février, il y a le carnaval."},
+                {"de": "der März", "fr": "mars",
+                 "exemple": "Der Frühling beginnt im März.", "exemple_fr": "Le printemps commence en mars."},
+                {"de": "der April", "fr": "avril",
+                 "exemple": "Im April regnet es oft.", "exemple_fr": "En avril, il pleut souvent."},
+                {"de": "der Mai", "fr": "mai",
+                 "exemple": "Im Mai fahren wir ans Meer.", "exemple_fr": "En mai, nous allons à la mer."},
+                {"de": "der Juni", "fr": "juin",
+                 "exemple": "Im Juni ist es hell bis 22 Uhr.", "exemple_fr": "En juin, il fait jour jusqu'à 22 h."},
+                {"de": "der Juli", "fr": "juillet",
+                 "exemple": "Der Juli ist der wärmste Monat.", "exemple_fr": "Juillet est le mois le plus chaud."},
+                {"de": "der August", "fr": "août",
+                 "exemple": "Im August haben wir Ferien.", "exemple_fr": "En août, nous sommes en vacances."},
+                {"de": "der September", "fr": "septembre",
+                 "exemple": "Im September ist es noch warm.", "exemple_fr": "En septembre, il fait encore chaud."},
+                {"de": "der Oktober", "fr": "octobre",
+                 "exemple": "Im Oktober sind die Blätter rot.", "exemple_fr": "En octobre, les feuilles sont rouges."},
+                {"de": "der November", "fr": "novembre",
+                 "exemple": "Der November ist grau und kalt.", "exemple_fr": "Novembre est gris et froid."},
+                {"de": "der Dezember", "fr": "décembre",
+                 "exemple": "Im Dezember gibt es Weihnachtsmärkte.", "exemple_fr": "En décembre, il y a des marchés de Noël."},
+                {"de": "der Frühling", "fr": "le printemps",
+                 "exemple": "Im Frühling blühen die Blumen.", "exemple_fr": "Au printemps, les fleurs fleurissent."},
+                {"de": "der Sommer", "fr": "l'été",
+                 "exemple": "Der Sommer ist meine Lieblingsjahreszeit.", "exemple_fr": "L'été est ma saison préférée."},
+                {"de": "der Herbst", "fr": "l'automne",
+                 "exemple": "Im Herbst regnet es viel.", "exemple_fr": "En automne, il pleut beaucoup."},
+                {"de": "der Winter", "fr": "l'hiver",
+                 "exemple": "Im Winter schneit es in Hamburg selten.", "exemple_fr": "En hiver, il neige rarement à Hambourg."},
+                {"de": "der Monat, -e", "fr": "le mois",
+                 "exemple": "Der Monat Mai hat 31 Tage.", "exemple_fr": "Le mois de mai a 31 jours."},
+                {"de": "die Jahreszeit, -en", "fr": "la saison",
+                 "exemple": "Es gibt vier Jahreszeiten.", "exemple_fr": "Il y a quatre saisons."},
+                {"de": "im Januar", "fr": "en janvier",
+                 "exemple": "Im Januar bin ich in Berlin.", "exemple_fr": "En janvier, je suis à Berlin."},
+                {"de": "nächsten Sommer", "fr": "l'été prochain",
+                 "exemple": "Nächsten Sommer machen wir Urlaub.", "exemple_fr": "L'été prochain, nous partons en vacances."},
             ],
         },
         "erreurs": [
@@ -727,6 +800,10 @@ LEÇONS = [
              "pourquoi": "nehmen change de voyelle à l'impératif : e → i, sans -e final. Nimm!"},
             {"faux": "Das Museum ist geöffnet bis 18 Uhr.", "juste": "Das Museum ist bis 18 Uhr geöffnet.",
              "pourquoi": "Le complément de temps se place avant l'adjectif, qui reste à la fin."},
+            {"faux": "In Januar ist es kalt.", "juste": "Im Januar ist es kalt.",
+             "pourquoi": "in + dem se contracte obligatoirement en im : im Januar, im Sommer, im Winter."},
+            {"faux": "Der Sommer ist gut für Ferien (sans possessif).", "juste": "Im Sommer mache ich Ferien.",
+             "pourquoi": "Pour situer une saison, on emploie im + saison. « Der Sommer ist gut » est une phrase incomplète."},
         ],
         "dialogue": {
             "titre": "Ein Tag in Hamburg",
@@ -1020,6 +1097,46 @@ _ex("c03-l03-ex03", "c03-l03", "traduction", "consolidation",
         {"q": "Le musée est ouvert jusqu'à 18 heures.",
          "bonne": ["Das Museum ist bis 18 Uhr geöffnet.", "Das Museum ist bis 18 Uhr geöffnet"],
          "explication": "Complément de temps avant l'adjectif final : ist bis 18 Uhr geöffnet."},
+    ])
+
+# --- Leçon 3 bis : mois et saisons ----------------------------------------
+_ex("c03-l03-ex04", "c03-l03", "qcm", "decouverte",
+    "Choisissez la bonne réponse.",
+    [
+        {"q": "Quel mois vient après März ?",
+         "choix": ["Mai", "April", "Juni", "Februar"], "bonne": 1,
+         "explication": "L'ordre : März, April, Mai."},
+        {"q": "Quelle est la saison de Noël ?",
+         "choix": ["der Sommer", "der Herbst", "der Winter", "der Frühling"], "bonne": 2,
+         "explication": "Noël tombe en décembre : donc en hiver, der Winter."},
+        {"q": "« ___ Juli ist es warm. »",
+         "choix": ["In", "Im", "Am", "Um"], "bonne": 1,
+         "explication": "in + dem = im, obligatoire pour situer un mois."},
+        {"q": "Combien de saisons compte l'année allemande ?",
+         "choix": ["zwei", "drei", "vier", "fünf"], "bonne": 2,
+         "explication": "Vier Jahreszeiten : Frühling, Sommer, Herbst, Winter."},
+        {"q": "Quel est le genre de « Sommer » ?",
+         "choix": ["der", "die", "das", "aucun article"], "bonne": 0,
+         "explication": "der Sommer. Tous les mois et toutes les saisons sont masculins."},
+    ])
+
+_ex("c03-l03-ex05", "c03-l03", "traduction", "entrainement",
+    "Traduisez en allemand.",
+    [
+        {"q": "En janvier, il fait froid.",
+         "bonne": ["Im Januar ist es kalt.", "Im Januar ist es kalt"],
+         "explication": "im + mois : im Januar. es ist kalt = il fait froid."},
+        {"q": "En été, nous allons à Hambourg.",
+         "bonne": ["Im Sommer fahren wir nach Hamburg.", "Im Sommer fahren wir nach Hamburg"],
+         "explication": "im Sommer + verbe en position 2, puis le sujet."},
+        {"q": "L'automne est ma saison préférée.",
+         "bonne": ["Der Herbst ist meine Lieblingsjahreszeit.",
+                   "Der Herbst ist meine Lieblingsjahreszeit"],
+         "explication": "die Lieblingsjahreszeit = la saison préférée (mot composé)."},
+        {"q": "En décembre, il y a des marchés de Noël.",
+         "bonne": ["Im Dezember gibt es Weihnachtsmärkte.",
+                   "Im Dezember gibt es Weihnachtsmärkte"],
+         "explication": "es gibt + accusatif : Weihnachtsmärkte (pluriel)."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

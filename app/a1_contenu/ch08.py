@@ -117,6 +117,48 @@ LEÇONS = [
                     "- *Sie **sollten** zum Arzt gehen.* — Vous devriez aller chez le médecin."
                 ),
             },
+            {
+                "titre": "6. Krankheiten und das Krankenhaus",
+                "texte": (
+                    "Pour dire ce qu'on a, on emploie **haben** + le nom de la "
+                    "maladie, sans article : *Ich habe Fieber.* (j'ai de la fièvre). "
+                    "C'est l'inverse du français pour certaines expressions — "
+                    "*Ich bin erkältet* (je suis enrhumé) se dit avec sein.\n\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **das Fieber** | la fièvre |\n"
+                    "| **der Husten** | la toux |\n"
+                    "| **der Schnupfen** | le rhume (nez qui coule) |\n"
+                    "| **die Erkältung, -en** | le rhume, le refroidissement |\n"
+                    "| **die Grippe** | la grippe |\n"
+                    "| **die Halsschmerzen** (pl.) | les maux de gorge |\n"
+                    "| **die Kopfschmerzen** (pl.) | les maux de tête |\n"
+                    "| **die Bauchschmerzen** (pl.) | les maux de ventre |\n"
+                    "| **die Zahnschmerzen** (pl.) | les maux de dents |\n"
+                    "| **die Allergie, -n** | l'allergie |\n"
+                    "| **der Unfall, -̈e** | l'accident |\n\n"
+                    "**Remarque sur la construction** : les douleurs s'expriment avec "
+                    "**-schmerzen** au pluriel (*Halsschmerzen*) ou avec *weh tun* + "
+                    "datif (*Mir tut der Hals weh*). Les deux formes sont correctes ; "
+                    "la seconde est plus parlée.\n\n"
+                    "**Les lieux et les personnes du soin**\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **das Krankenhaus** | l'hôpital |\n"
+                    "| **die Praxis** | le cabinet médical |\n"
+                    "| **die Notaufnahme** | les urgences |\n"
+                    "| **die Apotheke** | la pharmacie |\n"
+                    "| **der Arzt / die Ärztin** | le médecin |\n"
+                    "| **der Hausarzt** | le médecin de famille |\n"
+                    "| **die Krankenschwester / der Krankenpfleger** | l'infirmière / l'infirmier |\n"
+                    "| **der Notarzt** | le médecin urgentiste |\n"
+                    "| **das Rezept, -e** | l'ordonnance |\n"
+                    "| **die Krankenkasse** | la caisse d'assurance maladie |\n\n"
+                    "**Phrases de l'urgence** : *Ich brauche einen Arzt!* · *Rufen Sie "
+                    "einen Krankenwagen!* (appelez une ambulance) · *Es ist ein "
+                    "Notfall.* (c'est une urgence) · *Wo ist die nächste Apotheke?*\n\n"
+                    "**Le numéro d'urgence en Allemagne : 112** — gratuit, depuis "
+                    "n'importe quel téléphone."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — corps et santé",
@@ -177,6 +219,48 @@ LEÇONS = [
                  "exemple": "Ich gehe ins Fitnessstudio.", "exemple_fr": "Je vais à la salle de sport."},
                 {"de": "das Training", "fr": "l'entraînement",
                  "exemple": "Das Training ist um sechs.", "exemple_fr": "L'entraînement est à six heures."},
+                {"de": "das Fieber", "fr": "la fièvre",
+                 "exemple": "Ich habe Fieber, 39 Grad.", "exemple_fr": "J'ai de la fièvre, 39 degrés."},
+                {"de": "der Husten", "fr": "la toux",
+                 "exemple": "Ich habe Husten und Schnupfen.", "exemple_fr": "J'ai de la toux et le nez qui coule."},
+                {"de": "der Schnupfen", "fr": "le rhume (nez qui coule)",
+                 "exemple": "Hast du Schnupfen?", "exemple_fr": "Tu as le nez qui coule ?"},
+                {"de": "die Erkältung, -en", "fr": "le rhume, le refroidissement",
+                 "exemple": "Ich habe eine Erkältung.", "exemple_fr": "J'ai un rhume."},
+                {"de": "die Grippe", "fr": "la grippe",
+                 "exemple": "Er hat die Grippe.", "exemple_fr": "Il a la grippe."},
+                {"de": "die Halsschmerzen (pl.)", "fr": "les maux de gorge",
+                 "exemple": "Ich habe Halsschmerzen.", "exemple_fr": "J'ai mal à la gorge."},
+                {"de": "die Kopfschmerzen (pl.)", "fr": "les maux de tête",
+                 "exemple": "Sie hat starke Kopfschmerzen.", "exemple_fr": "Elle a de violents maux de tête."},
+                {"de": "die Bauchschmerzen (pl.)", "fr": "les maux de ventre",
+                 "exemple": "Das Kind hat Bauchschmerzen.", "exemple_fr": "L'enfant a mal au ventre."},
+                {"de": "die Zahnschmerzen (pl.)", "fr": "les maux de dents",
+                 "exemple": "Ich habe Zahnschmerzen.", "exemple_fr": "J'ai mal aux dents."},
+                {"de": "die Allergie, -n", "fr": "l'allergie",
+                 "exemple": "Ich habe eine Allergie gegen Nüsse.", "exemple_fr": "Je suis allergique aux noix."},
+                {"de": "der Unfall, -̈e", "fr": "l'accident",
+                 "exemple": "Es gab einen Unfall auf der Autobahn.", "exemple_fr": "Il y a eu un accident sur l'autoroute."},
+                {"de": "das Krankenhaus, -̈er", "fr": "l'hôpital",
+                 "exemple": "Sie arbeitet im Krankenhaus.", "exemple_fr": "Elle travaille à l'hôpital."},
+                {"de": "die Praxis, Praxen", "fr": "le cabinet médical",
+                 "exemple": "Die Praxis ist am Montag geschlossen.", "exemple_fr": "Le cabinet est fermé le lundi."},
+                {"de": "die Notaufnahme, -n", "fr": "les urgences",
+                 "exemple": "Wir fahren in die Notaufnahme.", "exemple_fr": "Nous allons aux urgences."},
+                {"de": "die Apotheke, -n", "fr": "la pharmacie",
+                 "exemple": "Die Apotheke ist bis 20 Uhr offen.", "exemple_fr": "La pharmacie est ouverte jusqu'à 20 h."},
+                {"de": "der Hausarzt", "fr": "le médecin de famille",
+                 "exemple": "Mein Hausarzt heißt Dr. Weber.", "exemple_fr": "Mon médecin de famille s'appelle Dr Weber."},
+                {"de": "die Krankenschwester, -n", "fr": "l'infirmière",
+                 "exemple": "Die Krankenschwester kommt um acht.", "exemple_fr": "L'infirmière vient à huit heures."},
+                {"de": "der Krankenpfleger, -", "fr": "l'infirmier",
+                 "exemple": "Er ist Krankenpfleger im Krankenhaus.",
+                 "exemple_fr": "Il est infirmier à l'hôpital."},
+                {"de": "das Rezept, -e", "fr": "l'ordonnance",
+                 "exemple": "Hier ist Ihr Rezept für die Apotheke.", "exemple_fr": "Voici votre ordonnance pour la pharmacie."},
+                {"de": "die Krankenkasse, -n", "fr": "la caisse d'assurance maladie",
+                 "exemple": "Die Krankenkasse zahlt den Termin.",
+                 "exemple_fr": "La caisse d'assurance maladie paie la consultation."},
             ],
         },
         "erreurs": [
@@ -188,6 +272,10 @@ LEÇONS = [
              "pourquoi": "La personne qui a mal est au datif (mir), pas au nominatif. Le sujet grammatical est « der Kopf »."},
             {"faux": "Ich mache Fußball.", "juste": "Ich spiele Fußball.",
              "pourquoi": "On dit Fußball spielen ; « machen » s'emploie pour certains sports comme Gymnastik machen ou Sport machen."},
+            {"faux": "Ich bin Fieber.", "juste": "Ich habe Fieber.",
+             "pourquoi": "La fièvre s'exprime avec haben : Ich habe Fieber. Mais on dit bien Ich bin erkältet (je suis enrhumé)."},
+            {"faux": "Ich habe Hals weh.", "juste": "Mir tut der Hals weh. / Ich habe Halsschmerzen.",
+             "pourquoi": "wehtun demande le datif de la personne (Mir) et le nominatif de la partie du corps (der Hals)."},
         ],
         "dialogue": {
             "titre": "In der Praxis",
@@ -1042,6 +1130,42 @@ _ex("c08-l03-ex04", "c08-l03", "traduction", "consolidation",
         {"q": "Le sport, c'est amusant !",
          "bonne": ["Sport macht Spaß!", "Sport macht Spaß"],
          "explication": "Spaß machen = faire plaisir, amuser."},
+    ])
+
+# --- Leçon 1 bis : maladies ------------------------------------------------
+_ex("c08-l01-ex05", "c08-l01", "qcm", "decouverte",
+    "Choisissez le mot correct.",
+    [
+        {"q": "« Ich habe ___ . » (de la fièvre)",
+         "choix": ["Fieber", "Husten", "Schnupfen", "Unfall"], "bonne": 0,
+         "explication": "das Fieber = la fièvre. On dit Ich habe Fieber."},
+        {"q": "La toux se dit :",
+         "choix": ["der Schnupfen", "der Husten", "die Grippe", "die Allergie"],
+         "bonne": 1, "explication": "der Husten = la toux."},
+        {"q": "Les urgences de l'hôpital :",
+         "choix": ["die Apotheke", "die Praxis", "die Notaufnahme", "das Rezept"],
+         "bonne": 2, "explication": "die Notaufnahme = les urgences."},
+        {"q": "L'infirmière se dit :",
+         "choix": ["die Ärztin", "die Krankenschwester", "die Apothekerin", "die Krankenkasse"],
+         "bonne": 1, "explication": "die Krankenschwester ; l'infirmier : der Krankenpfleger."},
+        {"q": "Quel numéro appeler en urgence en Allemagne ?",
+         "choix": ["110", "112", "115", "118"], "bonne": 1,
+         "explication": "Le 112 est gratuit et fonctionne partout en Allemagne."},
+    ])
+
+_ex("c08-l01-ex06", "c08-l01", "complete", "entrainement",
+    "Complétez avec le nom de la maladie.",
+    [
+        {"q": "Ich habe ___ , 39 Grad. (de la fièvre)", "bonne": ["Fieber"],
+         "explication": "das Fieber = la fièvre."},
+        {"q": "Ich habe ___ , ich huste die ganze Nacht. (la toux)", "bonne": ["Husten"],
+         "explication": "der Husten = la toux."},
+        {"q": "Mein Hals tut weh. Ich habe ___ . (mal à la gorge)", "bonne": ["Halsschmerzen"],
+         "explication": "die Halsschmerzen = les maux de gorge."},
+        {"q": "Ich brauche ein ___ für die Apotheke. (ordonnance)", "bonne": ["Rezept"],
+         "explication": "das Rezept = l'ordonnance."},
+        {"q": "Es ist ein ___ ! Rufen Sie einen Arzt! (urgence)", "bonne": ["Notfall"],
+         "explication": "der Notfall = l'urgence."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

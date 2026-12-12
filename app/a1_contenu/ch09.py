@@ -119,6 +119,49 @@ LEÇONS = [
                     "+ NK 120 €, ab 1. Mai.*"
                 ),
             },
+            {
+                "titre": "6. Die Farben — décrire la couleur des choses",
+                "texte": (
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **rot** | rouge |\n"
+                    "| **blau** | bleu |\n"
+                    "| **grün** | vert |\n"
+                    "| **gelb** | jaune |\n"
+                    "| **schwarz** | noir |\n"
+                    "| **weiß** | blanc |\n"
+                    "| **grau** | gris |\n"
+                    "| **braun** | marron |\n"
+                    "| **orange** | orange |\n"
+                    "| **rosa** | rose |\n"
+                    "| **lila / violett** | violet |\n"
+                    "| **beige** | beige |\n\n"
+                    "**Emploi avec le verbe sein** — la couleur se place **après** le "
+                    "verbe, sans terminaison :\n"
+                    "- *Die Wand ist **weiß**.* — Le mur est blanc.\n"
+                    "- *Der Teppich ist **grau**.* — Le tapis est gris.\n"
+                    "- *Die Küche ist **blau**.* — La cuisine est bleue.\n"
+                    "- *Die Vorhänge sind **grün**.* — Les rideaux sont verts.\n\n"
+                    "**Attention** : avec *sein*, l'adjectif ne prend **aucune** "
+                    "terminaison, même au pluriel. On ne dit jamais *die Wände sind "
+                    "weiß**e***. Les terminaisons n'apparaissent que devant un nom : "
+                    "*die weiß**e** Wand* (le mur blanc) — point plus avancé, à voir "
+                    "plus tard.\n\n"
+                    "**Avec haben / brauchen / mögen** :\n"
+                    "- *Ich möchte ein **blaues** Sofa.* (au choix de l'achat, la "
+                    "terminaison est celle du neutre accusatif — forme à mémoriser "
+                    "telle quelle)\n"
+                    "- *Wir brauchen **weiße** Farbe für die Wand.* — Nous avons besoin "
+                    "de peinture blanche pour le mur.\n\n"
+                    "**La couleur qui sert partout** : **die Farbe, -n** = la couleur ; "
+                    "**farbig** = coloré ; **dunkel-** = foncé (*dunkelblau*) ; "
+                    "**hell-** = clair (*hellgrün*). Ces deux préfixes se collent "
+                    "toujours au nom de couleur.\n\n"
+                    "**Repères culturels** : les toits allemands sont souvent **rot** "
+                    "(tuiles), les portes d'entrée souvent **grün** dans le nord, et "
+                    "la **schwarze Null** (« le zéro noir ») désigne en politique le "
+                    "budget équilibré — une expression qu'on entend à la radio."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — logement",
@@ -179,6 +222,30 @@ LEÇONS = [
                  "exemple": "Die Miete ist 650 Euro.", "exemple_fr": "Le loyer est de 650 euros."},
                 {"de": "die Nebenkosten (pl.)", "fr": "les charges",
                  "exemple": "Die Nebenkosten sind 120 Euro.", "exemple_fr": "Les charges sont de 120 euros."},
+                {"de": "rot", "fr": "rouge",
+                 "exemple": "Die Wand im Wohnzimmer ist rot.", "exemple_fr": "Le mur du salon est rouge."},
+                {"de": "blau", "fr": "bleu",
+                 "exemple": "Der Teppich ist blau.", "exemple_fr": "Le tapis est bleu."},
+                {"de": "grün", "fr": "vert",
+                 "exemple": "Die Vorhänge sind grün.", "exemple_fr": "Les rideaux sont verts."},
+                {"de": "gelb", "fr": "jaune",
+                 "exemple": "Die Küche ist gelb.", "exemple_fr": "La cuisine est jaune."},
+                {"de": "schwarz", "fr": "noir",
+                 "exemple": "Das Sofa ist schwarz.", "exemple_fr": "Le canapé est noir."},
+                {"de": "weiß", "fr": "blanc",
+                 "exemple": "Die Wand im Bad ist weiß.", "exemple_fr": "Le mur de la salle de bains est blanc."},
+                {"de": "grau", "fr": "gris",
+                 "exemple": "Der Fußboden ist grau.", "exemple_fr": "Le sol est gris."},
+                {"de": "braun", "fr": "marron",
+                 "exemple": "Der Schrank ist braun.", "exemple_fr": "L'armoire est marron."},
+                {"de": "die Farbe, -n", "fr": "la couleur",
+                 "exemple": "Welche Farbe hat dein Zimmer?", "exemple_fr": "De quelle couleur est ta chambre ?"},
+                {"de": "hell- / dunkel-", "fr": "clair / foncé",
+                 "exemple": "Die Wände sind hellgrau.", "exemple_fr": "Les murs sont gris clair."},
+                {"de": "die Wandfarbe, -n", "fr": "la couleur du mur (la peinture)",
+                 "exemple": "Wir brauchen weiße Wandfarbe.", "exemple_fr": "Nous avons besoin de peinture murale blanche."},
+                {"de": "das Fenster, -", "fr": "la fenêtre",
+                 "exemple": "Das Fenster ist groß und hell.", "exemple_fr": "La fenêtre est grande et claire."},
             ],
         },
         "erreurs": [
@@ -190,6 +257,10 @@ LEÇONS = [
              "pourquoi": "Un tableau est suspendu : hängen."},
             {"faux": "Die Küche ist im Zimmer.", "juste": "Die Küche ist ein Zimmer der Wohnung.",
              "pourquoi": "« im Zimmer » convient pour un objet, pas pour une pièce. Une cuisine est une pièce."},
+            {"faux": "Die Wände sind weiße.", "juste": "Die Wände sind weiß.",
+             "pourquoi": "Après sein, l'adjectif ne prend pas de terminaison, même au pluriel."},
+            {"faux": "Die Farbe von dem Wand ist blau.", "juste": "Die Wand ist blau.",
+             "pourquoi": "La tournure « die Farbe von … ist » est lourde. On dit simplement que la chose a cette couleur : Die Wand ist blau."},
         ],
         "dialogue": {
             "titre": "Eine Wohnung besichtigen",
@@ -401,6 +472,41 @@ LEÇONS = [
                     "ins Wohnzimmer.* · *Die Kisten stehen im Flur.*"
                 ),
             },
+            {
+                "titre": "6. Eine Einladung beantworten — répondre à une invitation",
+                "texte": (
+                    "Après un déménagement, la coutume allemande est d'organiser une "
+                    "**Einweihungsparty** (pendaison de crémaillère). On reçoit un "
+                    "carton, un message ou un e-mail — et il faut y répondre, "
+                    "rapidement et poliment.\n\n"
+                    "**Une invitation type**\n"
+                    "*Liebe(r) …, wir haben eine neue Wohnung! Am Samstag, den 14. "
+                    "Juni, feiern wir unsere Einweihungsparty. Wir fangen um 19 Uhr an. "
+                    "Bring bitte gute Laune mit! Adresse: Rosenweg 12, 3. Stock. "
+                    "Bitte antworte bis zum 10. Juni. Liebe Grüße, Mia und Jonas*\n\n"
+                    "**Accepter**\n"
+                    "- **Vielen Dank für die Einladung! Ich komme sehr gern.**\n"
+                    "- *Ich freue mich schon darauf.* — Je m'en réjouis déjà.\n"
+                    "- *Soll ich etwas mitbringen?* — Dois-je apporter quelque chose ?\n"
+                    "- *Ich bringe einen Kuchen mit.* — J'apporte un gâteau.\n\n"
+                    "**Décliner poliment** — la structure en trois temps : remercier, "
+                    "s'excuser avec une raison, proposer autre chose.\n"
+                    "- **Vielen Dank für die Einladung. Leider kann ich nicht kommen, "
+                    "weil ich an diesem Wochenende arbeiten muss.**\n"
+                    "- *Das ist wirklich schade.* — C'est vraiment dommage.\n"
+                    "- *Ich wünsche euch viel Spaß!* — Je vous souhaite beaucoup de plaisir !\n"
+                    "- *Wir sehen uns bald, oder?* — On se voit bientôt, non ?\n\n"
+                    "**Point culturel** : décliner une invitation sans donner de raison "
+                    "paraît impoli. La raison n'a pas besoin d'être grave — « parce que "
+                    "je travaille » suffit — mais elle doit être **dite**. Et "
+                    "**antworte bis zum …** est à prendre au sérieux : une réponse "
+                    "après la date indiquée est un manquement réel, pas un détail.\n\n"
+                    "**Le vocabulaire de la réponse** : *die Zusage* (l'acceptation), "
+                    "*die Absage* (le refus), *zusagen / absagen* (accepter / "
+                    "décliner), *das Geschenk* (le cadeau), *der Kuchen* (le gâteau), "
+                    "*die Getränke* (les boissons)."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — prépositions",
@@ -460,6 +566,31 @@ LEÇONS = [
                  "exemple": "Die Küche ist gegenüber dem Bad.", "exemple_fr": "La cuisine est en face de la salle de bains."},
                 {"de": "die Ecke, -n", "fr": "le coin",
                  "exemple": "Das Regal steht in der Ecke.", "exemple_fr": "L'étagère est dans le coin."},
+                {"de": "die Einladung, -en", "fr": "l'invitation",
+                 "exemple": "Danke für die Einladung!", "exemple_fr": "Merci pour l'invitation !"},
+                {"de": "einladen (lädt ein)", "fr": "inviter",
+                 "exemple": "Wir laden alle Nachbarn ein.", "exemple_fr": "Nous invitons tous les voisins."},
+                {"de": "die Einweihungsparty, -s", "fr": "la pendaison de crémaillère",
+                 "exemple": "Am Samstag ist unsere Einweihungsparty.",
+                 "exemple_fr": "Samedi, c'est notre pendaison de crémaillère."},
+                {"de": "zusagen (sagt zu)", "fr": "accepter (une invitation)",
+                 "exemple": "Ich sage gern zu.", "exemple_fr": "J'accepte volontiers."},
+                {"de": "absagen (sagt ab)", "fr": "décliner, annuler",
+                 "exemple": "Leider muss ich absagen.", "exemple_fr": "Malheureusement, je dois décliner."},
+                {"de": "die Zusage, -n", "fr": "l'acceptation",
+                 "exemple": "Danke für die Zusage!", "exemple_fr": "Merci pour votre acceptation !"},
+                {"de": "die Absage, -n", "fr": "le refus",
+                 "exemple": "Wir haben drei Absagen bekommen.", "exemple_fr": "Nous avons reçu trois refus."},
+                {"de": "Ich komme sehr gern.", "fr": "Je viens avec grand plaisir.",
+                 "exemple": "Vielen Dank! Ich komme sehr gern.", "exemple_fr": "Merci beaucoup ! Je viens avec plaisir."},
+                {"de": "Leider kann ich nicht kommen.", "fr": "Malheureusement, je ne peux pas venir.",
+                 "exemple": "Leider kann ich nicht kommen, ich arbeite.", "exemple_fr": "Je ne peux pas venir, je travaille."},
+                {"de": "Soll ich etwas mitbringen?", "fr": "Dois-je apporter quelque chose ?",
+                 "exemple": "Soll ich etwas mitbringen? Ein Salat?", "exemple_fr": "Dois-je apporter quelque chose ? Une salade ?"},
+                {"de": "Ich freue mich darauf.", "fr": "Je m'en réjouis.",
+                 "exemple": "Ich freue mich schon darauf!", "exemple_fr": "Je m'en réjouis déjà !"},
+                {"de": "die Adresse, -n", "fr": "l'adresse",
+                 "exemple": "Die Adresse ist Rosenweg 12.", "exemple_fr": "L'adresse est Rosenweg 12."},
             ],
         },
         "erreurs": [
@@ -471,6 +602,10 @@ LEÇONS = [
              "pourquoi": "legen implique un mouvement vers : accusatif → auf das Bett."},
             {"faux": "Ich ziehe um im Mai in der neuen Wohnung.", "juste": "Ich ziehe im Mai in die neue Wohnung.",
              "pourquoi": "umziehen vers un nouveau lieu : accusatif → in die neue Wohnung."},
+            {"faux": "Leider ich kann nicht kommen.", "juste": "Leider kann ich nicht kommen.",
+             "pourquoi": "Leider en tête de phrase occupe la position 1 : le verbe vient ensuite, puis le sujet (inversion)."},
+            {"faux": "Ich sage ab, weil keine Zeit.", "juste": "Ich sage ab, weil ich keine Zeit habe.",
+             "pourquoi": "weil est une conjonction : elle exige une proposition complète, avec le verbe conjugué à la fin."},
         ],
         "dialogue": {
             "titre": "Ein Umzug in Hamburg",
@@ -678,6 +813,40 @@ LEÇONS = [
                     "faut-il ?)"
                 ),
             },
+            {
+                "titre": "5. Wohnformen — les formes de logement en Allemagne",
+                "texte": (
+                    "Le mot **die Wohnform, -en** désigne le type de logement. Il "
+                    "structure les annonces et les conversations.\n\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **die Mietwohnung, -en** | l'appartement loué |\n"
+                    "| **die Eigentumswohnung, -en** | l'appartement en propriété |\n"
+                    "| **das Einfamilienhaus, -̈er** | la maison individuelle |\n"
+                    "| **das Mehrfamilienhaus** | l'immeuble d'habitation |\n"
+                    "| **die WG** (Wohngemeinschaft) | la colocation |\n"
+                    "| **das Studentenwohnheim, -e** | la résidence universitaire |\n"
+                    "| **das Apartment, -s** | le studio |\n"
+                    "| **die Altbauwohnung, -en** | l'appartement ancien (avant 1949) |\n"
+                    "| **der Neubau, -ten** | la construction neuve |\n"
+                    "| **das Reihenhaus, -̈er** | la maison mitoyenne |\n\n"
+                    "**Deux notions culturelles qui reviennent partout** :\n"
+                    "1. **der Altbau** — immeuble ancien, plafonds hauts, moulures, "
+                    "parquet. Très recherché, plus cher. S'oppose à **der Neubau**, "
+                    "neuf et fonctionnel.\n"
+                    "2. **die Genossenschaft** — coopérative d'habitation. On en devient "
+                    "membre (**Mitglied**), on paie une part sociale, et le loyer reste "
+                    "modéré. C'est un pilier du logement abordable en Allemagne, "
+                    "souvent méconnu des arrivants.\n\n"
+                    "**Autres mots utiles** : *der Quadratmeter* (le mètre carré, "
+                    "noté **qm** dans les annonces), *die Zimmerzahl* (le nombre de "
+                    "pièces), *der Stock / die Etage* (l'étage), *der Aufzug* "
+                    "(l'ascenseur), *die Terrasse* (la terrasse), *der Stellplatz* "
+                    "(la place de parking).\n\n"
+                    "**Phrases de description** : *Ich wohne in einer Altbauwohnung im "
+                    "dritten Stock.* · *Wir haben eine Dreizimmerwohnung mit Balkon.* · "
+                    "*Das ist ein Reihenhaus mit kleinem Garten.*"
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — location",
@@ -737,6 +906,36 @@ LEÇONS = [
                  "exemple": "Die Warmmiete ist 780 Euro.", "exemple_fr": "Le loyer charges comprises est de 780 euros."},
                 {"de": "die Kaltmiete, -n", "fr": "le loyer hors charges",
                  "exemple": "Die Kaltmiete ist 650 Euro.", "exemple_fr": "Le loyer hors charges est de 650 euros."},
+                {"de": "die Wohnform, -en", "fr": "la forme de logement",
+                 "exemple": "Welche Wohnform ist typisch in Deutschland?",
+                 "exemple_fr": "Quelle forme de logement est typique en Allemagne ?"},
+                {"de": "die Mietwohnung, -en", "fr": "l'appartement loué",
+                 "exemple": "Wir suchen eine Mietwohnung.", "exemple_fr": "Nous cherchons un appartement à louer."},
+                {"de": "die Eigentumswohnung, -en", "fr": "l'appartement en propriété",
+                 "exemple": "Sie kauft eine Eigentumswohnung.", "exemple_fr": "Elle achète un appartement."},
+                {"de": "das Einfamilienhaus, -̈er", "fr": "la maison individuelle",
+                 "exemple": "Sie wohnen in einem Einfamilienhaus.", "exemple_fr": "Ils habitent dans une maison individuelle."},
+                {"de": "das Mehrfamilienhaus, -̈er", "fr": "l'immeuble d'habitation",
+                 "exemple": "Das ist ein Mehrfamilienhaus mit vier Wohnungen.",
+                 "exemple_fr": "C'est un immeuble de quatre appartements."},
+                {"de": "das Studentenwohnheim, -e", "fr": "la résidence universitaire",
+                 "exemple": "Im Studentenwohnheim ist es günstig.",
+                 "exemple_fr": "En résidence universitaire, ce n'est pas cher."},
+                {"de": "die Altbauwohnung, -en", "fr": "l'appartement ancien",
+                 "exemple": "Altbauwohnungen haben hohe Decken.",
+                 "exemple_fr": "Les appartements anciens ont de hauts plafonds."},
+                {"de": "der Neubau, -ten", "fr": "la construction neuve",
+                 "exemple": "Der Neubau ist sehr modern.", "exemple_fr": "La construction neuve est très moderne."},
+                {"de": "das Reihenhaus, -̈er", "fr": "la maison mitoyenne",
+                 "exemple": "Ein Reihenhaus hat oft einen kleinen Garten.",
+                 "exemple_fr": "Une maison mitoyenne a souvent un petit jardin."},
+                {"de": "die Genossenschaft, -en", "fr": "la coopérative (d'habitation)",
+                 "exemple": "Eine Genossenschaft hat günstige Mieten.",
+                 "exemple_fr": "Une coopérative pratique des loyers abordables."},
+                {"de": "der Stock / die Etage", "fr": "l'étage",
+                 "exemple": "Ich wohne im dritten Stock.", "exemple_fr": "J'habite au troisième étage."},
+                {"de": "der Quadratmeter, -", "fr": "le mètre carré",
+                 "exemple": "Die Wohnung hat 55 Quadratmeter.", "exemple_fr": "L'appartement fait 55 mètres carrés."},
             ],
         },
         "erreurs": [
@@ -748,6 +947,10 @@ LEÇONS = [
              "pourquoi": "Pour un loyer, on emploie « Wie hoch ist …? ». « Wie viel kostet… » convient pour un objet."},
             {"faux": "Die Kaution ist immer ein Monat.", "juste": "La Kaution peut aller jusqu'à trois mois de loyer.",
              "pourquoi": "En Allemagne, la caution est légalement limitée à trois mois de loyer hors charges."},
+            {"faux": "Ich wohne in ein Altbau.", "juste": "Ich wohne in einem Altbau.",
+             "pourquoi": "wohnen in + datif : einem (masculin). « in ein » exprimerait un mouvement."},
+            {"faux": "eine Wohnung mit drei Zimmern heißt « Dreizimmerwohnung » falsch geschrieben: Drei-Zimmer-Wohnung.", "juste": "die Dreizimmerwohnung",
+             "pourquoi": "Dans un mot composé, les traits d'union disparaissent : Dreizimmerwohnung s'écrit d'un seul tenant."},
         ],
         "dialogue": {
             "titre": "Ein Anruf beim Vermieter",
@@ -1062,6 +1265,82 @@ _ex("c09-l03-ex04", "c09-l03", "traduction", "consolidation",
         {"q": "Je dois m'enregistrer à la mairie.",
          "bonne": ["Ich muss mich anmelden.", "Ich muss mich anmelden"],
          "explication": "sich anmelden = s'enregistrer. Avec müssen, l'infinitif à la fin."},
+    ])
+
+# --- Leçon 1 bis : les couleurs -------------------------------------------
+_ex("c09-l01-ex05", "c09-l01", "qcm", "decouverte",
+    "Choisissez la couleur décrite.",
+    [
+        {"q": "La couleur de la neige :",
+         "choix": ["schwarz", "weiß", "grau", "braun"], "bonne": 1,
+         "explication": "weiß = blanc. Der Schnee ist weiß."},
+        {"q": "La couleur du ciel par beau temps :",
+         "choix": ["blau", "grün", "gelb", "rot"], "bonne": 0,
+         "explication": "blau = bleu. Der Himmel ist blau."},
+        {"q": "La couleur de l'herbe :",
+         "choix": ["rot", "gelb", "grün", "grau"], "bonne": 2,
+         "explication": "grün = vert. Das Gras ist grün."},
+        {"q": "La couleur du soleil dessiné par un enfant :",
+         "choix": ["gelb", "blau", "schwarz", "weiß"], "bonne": 0,
+         "explication": "gelb = jaune. Die Sonne ist gelb."},
+        {"q": "« Die Wand ___ weiß. »",
+         "choix": ["ist", "hat", "sind", "steht"], "bonne": 0,
+         "explication": "Une couleur après sein : Die Wand ist weiß."},
+    ])
+
+_ex("c09-l01-ex06", "c09-l01", "complete", "entrainement",
+    "Complétez avec la couleur en allemand.",
+    [
+        {"q": "Die Wand im Bad ist ___ . (blanc)", "bonne": ["weiß"],
+         "explication": "weiß = blanc. Pas de terminaison après sein."},
+        {"q": "Der Teppich ist ___ . (gris)", "bonne": ["grau"],
+         "explication": "grau = gris."},
+        {"q": "Die Vorhänge sind ___ . (vert)", "bonne": ["grün"],
+         "explication": "grün = vert ; au pluriel, l'adjectif après sein reste invariable."},
+        {"q": "Das Sofa ist ___ . (noir)", "bonne": ["schwarz"],
+         "explication": "schwarz = noir."},
+        {"q": "« Die Wände sind ___ , nicht schwarz. » (blanc)", "bonne": ["weiß", "weiss"],
+         "explication": "Après sein au pluriel, l'adjectif ne prend pas de terminaison : weiß."},
+    ])
+
+# --- Leçon 2 bis : répondre à une invitation -------------------------------
+_ex("c09-l02-ex05", "c09-l02", "qcm", "entrainement",
+    "Choisissez la réponse qui convient.",
+    [
+        {"q": "On vous invite. Vous acceptez poliment :",
+         "choix": ["Leider kann ich nicht.", "Vielen Dank! Ich komme sehr gern.",
+                   "Das macht nichts.", "Es geht so."],
+         "bonne": 1, "explication": "Remercier puis accepter : Vielen Dank! Ich komme sehr gern."},
+        {"q": "Vous déclinez. Quelle structure est correcte ?",
+         "choix": ["Vielen Dank. Leider kann ich nicht kommen.",
+                   "Nein.", "Ich sage nicht zu.", "Das ist nicht mein Problem."],
+         "bonne": 0, "explication": "La règle en trois temps : remercier, s'excuser avec une raison, proposer autre chose."},
+        {"q": "« Bring bitte gute Laune mit » signifie :",
+         "choix": ["Apporte un gâteau", "Apporte de la bonne humeur",
+                   "Viens à l'heure", "N'apporte rien"],
+         "bonne": 1, "explication": "die Laune = l'humeur. Formule très courante d'invitation."},
+        {"q": "Que veut dire « antworte bis zum 10. Juni » ?",
+         "choix": ["Réponds le 10 juin au plus tôt", "Réponds avant le 10 juin",
+                   "La fête est le 10 juin", "Apporte la réponse le 10 juin"],
+         "bonne": 1, "explication": "bis zum = jusqu'au : la réponse est attendue au plus tard le 10 juin."},
+        {"q": "Une pendaison de crémaillère se dit :",
+         "choix": ["die Einweihungsparty", "der Putzplan", "die Kaution", "der Umzug"],
+         "bonne": 0, "explication": "die Einweihungsparty, de einweihen (inaugurer)."},
+    ])
+
+_ex("c09-l02-ex06", "c09-l02", "complete", "entrainement",
+    "Complétez la réponse à l'invitation.",
+    [
+        {"q": "Vielen Dank für die ___ ! (invitation)", "bonne": ["Einladung"],
+         "explication": "die Einladung = l'invitation."},
+        {"q": "Ich komme ___ gern. (très volontiers)", "bonne": ["sehr"],
+         "explication": "sehr gern = avec grand plaisir."},
+        {"q": "___ kann ich nicht kommen. (malheureusement)", "bonne": ["Leider"],
+         "explication": "Leider en tête : le verbe suit, puis le sujet."},
+        {"q": "Soll ich etwas ___ ? (apporter)", "bonne": ["mitbringen"],
+         "explication": "mitbringen = apporter (en venant)."},
+        {"q": "Ich freue ___ schon darauf. (me)", "bonne": ["mich"],
+         "explication": "sich freuen : ich freue mich."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

@@ -149,6 +149,39 @@ LEÇONS = [
                     "jamais *Du sprechst*."
                 ),
             },
+            {
+                "titre": "8. Nach dem Befinden fragen — et y répondre",
+                "texte": (
+                    "La question rituelle, après le bonjour : **Wie geht es dir?** "
+                    "(tutoiement) ou **Wie geht es Ihnen?** (vouvoiement). On les "
+                    "entend le plus souvent contractées, à l'oral comme à l'écrit "
+                    "familier : **Wie geht's?** et **Wie geht's Ihnen?**\n\n"
+                    "**Réponses positives**\n"
+                    "- *Danke, gut.* — Merci, bien.\n"
+                    "- *Sehr gut, danke.* — Très bien, merci.\n"
+                    "- *Es geht.* — Ça va. (neutre, légèrement réservé)\n"
+                    "- *Nicht schlecht!* — Pas mal !\n\n"
+                    "**Réponses négatives**\n"
+                    "- *Nicht so gut.* — Pas très bien.\n"
+                    "- *Es geht so.* — Comme ci comme ça.\n"
+                    "- *Schlecht, leider.* — Mal, malheureusement.\n\n"
+                    "**La règle sociale** : à *Wie geht's?*, on répond **deux mots**, "
+                    "puis on **renvoie la question** : *Und dir?* / *Und Ihnen?* Un "
+                    "Allemand qui répond longuement à cette question surprend. Ce "
+                    "n'est pas une question médicale, c'est un signe de politesse — "
+                    "la même fonction que « ça va ? » en français.\n\n"
+                    "**Nuance importante** : *Wie geht es dir?* n'est pas *Wie alt "
+                    "bist du?* (l'âge) ni *Woher kommst du?* (l'origine). Les trois "
+                    "questions se suivent souvent dans une première rencontre : "
+                    "nom → origine → langue → âge → santé.\n\n"
+                    "**Autres formules de politesse de la première rencontre** :\n"
+                    "- *Freut mich!* / *Sehr erfreut!* — Enchanté(e) !\n"
+                    "- *Angenehm!* — Enchanté(e) ! (en présentant une personne)\n"
+                    "- *Herzlich willkommen!* — Bienvenue !\n"
+                    "- *Bis bald!* / *Bis später!* / *Bis morgen!* — À bientôt / à "
+                    "tout à l'heure / à demain."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — les sons de la leçon",
@@ -229,6 +262,23 @@ LEÇONS = [
                  "exemple": "Sie ist Studentin.", "exemple_fr": "Elle est étudiante."},
                 {"de": "die Frau, -en / der Herr, -en", "fr": "madame / monsieur",
                  "exemple": "Guten Tag, Frau Weber!", "exemple_fr": "Bonjour, Madame Weber !"},
+                {"de": "Wie geht's?", "fr": "Comment ça va ? (familier)",
+                 "exemple": "Hallo Ravaka! Wie geht's?", "exemple_fr": "Salut Ravaka ! Comment ça va ?"},
+                {"de": "Wie geht es Ihnen?", "fr": "Comment allez-vous ? (vouvoiement)",
+                 "exemple": "Guten Tag, Frau Hoffmann. Wie geht es Ihnen?",
+                 "exemple_fr": "Bonjour, Madame Hoffmann. Comment allez-vous ?"},
+                {"de": "Danke, gut.", "fr": "Merci, bien.",
+                 "exemple": "Danke, gut. Und dir?", "exemple_fr": "Merci, bien. Et toi ?"},
+                {"de": "Es geht.", "fr": "Ça va. (neutre, réservé)",
+                 "exemple": "Nicht so gut, aber es geht.", "exemple_fr": "Pas très bien, mais ça va."},
+                {"de": "Es geht so.", "fr": "Comme ci comme ça.",
+                 "exemple": "Es geht so. Die Arbeit ist viel.", "exemple_fr": "Comme ci comme ça. Le travail est intense."},
+                {"de": "Und dir? / Und Ihnen?", "fr": "Et toi ? / Et vous ?",
+                 "exemple": "Mir geht es gut. Und dir?", "exemple_fr": "Je vais bien. Et toi ?"},
+                {"de": "Freut mich!", "fr": "Enchanté(e) !",
+                 "exemple": "Ich bin Lena. Freut mich!", "exemple_fr": "Je suis Lena. Enchantée !"},
+                {"de": "Bis bald!", "fr": "À bientôt !",
+                 "exemple": "Tschüss, bis bald!", "exemple_fr": "Salut, à bientôt !"},
             ],
         },
         "erreurs": [
@@ -1113,6 +1163,46 @@ _ex("c01-l03-ex04", "c01-l03", "dictee", "consolidation",
          "bonne": ["01768432"], "explication": "0-1-7-6 / 8-4 / 3-2 → 01768432."},
         {"q": "Même texte : quel est le prénom ?", "bonne": ["Ravaka", "ravaka"],
          "explication": "La phrase « Ich heiße Ravaka » donne le prénom."},
+    ])
+
+# --- Leçon 1 bis : le Befinden --------------------------------------------
+_ex("c01-l01-ex05", "c01-l01", "qcm", "decouverte",
+    "Choisissez la bonne réponse à la question posée.",
+    [
+        {"q": "« Wie geht's? » — quelle réponse est correcte ?",
+         "choix": ["Ich bin gut.", "Danke, gut. Und dir?", "Ich heiße gut.", "Ja, danke."],
+         "bonne": 1,
+         "explication": "On répond brièvement puis on renvoie la question : Danke, gut. Und dir?"},
+        {"q": "Vouvoiement : comment demander « comment allez-vous ? »",
+         "choix": ["Wie geht's dir?", "Wie geht es Ihnen?", "Wie geht es dich?", "Wie bist du?"],
+         "bonne": 1,
+         "explication": "Wie geht es Ihnen? — Ihnen est le datif de politesse."},
+        {"q": "Quelle réponse signifie « comme ci comme ça » ?",
+         "choix": ["Sehr gut.", "Es geht so.", "Nicht schlecht!", "Danke, gut."],
+         "bonne": 1,
+         "explication": "Es geht so. = comme ci comme ça."},
+        {"q": "Quelle formule ne sert PAS à saluer ?",
+         "choix": ["Guten Morgen!", "Guten Tag!", "Gute Nacht!", "Guten Abend!"],
+         "bonne": 2,
+         "explication": "Gute Nacht ne sert qu'au moment d'aller se coucher, jamais pour saluer."},
+        {"q": "On vous présente quelqu'un. Que dites-vous ?",
+         "choix": ["Freut mich!", "Gute Besserung!", "Viel Glück!", "Bis später!"], "bonne": 0,
+         "explication": "Freut mich! = enchanté(e) !"},
+    ])
+
+_ex("c01-l01-ex06", "c01-l01", "complete", "entrainement",
+    "Complétez le dialogue.",
+    [
+        {"q": "« Guten Tag! Wie geht es ___ ? » (vouvoiement)", "bonne": ["Ihnen"],
+         "explication": "gefallen/gehen + datif : Wie geht es Ihnen?"},
+        {"q": "« Danke, gut. Und ___ ? » (tutoiement)", "bonne": ["dir"],
+         "explication": "Und dir? — datif de du."},
+        {"q": "« Es geht __ , danke. » (comme ci comme ça)", "bonne": ["so"],
+         "explication": "Es geht so. = comme ci comme ça."},
+        {"q": "« ___ mich, ich bin Lena! » (enchanté(e))", "bonne": ["Freut"],
+         "explication": "Freut mich! = enchanté(e) !"},
+        {"q": "« Bis ___ , Jonas! » (à bientôt)", "bonne": ["bald"],
+         "explication": "Bis bald! = à bientôt !"},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------
