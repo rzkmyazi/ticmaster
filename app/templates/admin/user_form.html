@@ -95,12 +95,21 @@
           </div>
           <div class="field">
             <label for="username">Nom d'utilisateur sur le site</label>
+            {% set renommable = mode != 'edit' or g.user.is_super_admin %}
             <input type="text" id="username" name="username" value="{{ form.username }}"
-                   {{ 'readonly' if mode == 'edit' }} maxlength="32" autocapitalize="none"
+                   {{ 'readonly' if not renommable }} maxlength="32" autocapitalize="none"
                    autocorrect="off" spellcheck="false"
                    placeholder="généré automatiquement si vide (ex. kanto.rasoanaivo)">
+            {% if mode == 'edit' and g.user.is_super_admin %}
+            <span class="hint">3 à 32 caractères : lettres, chiffres, point, tiret, souligné.
+              C'est le nom que la personne tape pour se connecter : la prévenir après
+              un changement. L'ancien identifiant reste inscrit dans le journal du compte.</span>
+            {% elif mode == 'edit' %}
+            <span class="hint">Seul le super administrateur peut changer le nom d'utilisateur.</span>
+            {% else %}
             <span class="hint">3 à 32 caractères : lettres, chiffres, point, tiret, souligné.
               Laissé vide, il est tiré du nom complet (le même identifiant est affiché après la création).</span>
+            {% endif %}
           </div>
           <div class="field full">
             <label for="full_name">Nom complet <span class="req">*</span></label>

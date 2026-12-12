@@ -474,6 +474,29 @@ def _read_user_form(user: User | None):
         if User.query.filter(func.lower(User.username) == username.lower()).first():
             return False, "Cet identifiant est déjà utilisé.", user
 
+    # ---- renommage de l'identifiant : super administrateur seulement ----
+    # Le nom d'utilisateur est ce que la personne tape pour se connecter. Seul
+    # le fondateur peut le changer, et le changement est journalisé (l'ancien
+    # identifiant reste lisible dans l'historique du compte).
+    if user is not None:
+        nouveau = (username or "").strip().lower()
+        ancien = (user.username or "").lower()
+        if nouveau and nouveau != ancien:
+            if not g.user.is_super_admin:
+                # Les autres rôles ne peuvent pas le modifier : on ignore
+                # simplement la valeur reçue, sans bloquer le reste du formulaire.
+                pass
+            elif not valid_username(nouveau):
+                return False, "Identifiant invalide : 3 à 32 caractères (lettres, chiffres, . _ -).", user
+            else:
+                clash = User.query.filter(func.lower(User.username) == nouveau)
+                if user.id:
+                    clash = clash.filter(User.id != user.id)
+                if clash.first():
+                    return False, "Cet identifiant est déjà utilisé.", user
+                user.username = nouveau
+                user._tic_ancien_username = ancien      # transmis au journal d'audit
+
     if email and ("@" not in email or "." not in email.split("@")[-1]):
         return False, "Adresse e-mail invalide.", user
     if email:
@@ -614,7 +637,11 @@ def user_edit(user_id: int):
             db.session.rollback()
             error = message
         else:
+            ancien_identifiant = getattr(user, "_tic_ancien_username", None)
             db.session.commit()
+            if ancien_identifiant:
+                log_audit("user.renamed", target=user.username,
+                          details=f"ancien identifiant : {ancien_identifiant}")
             log_audit("user.updated", target=user.username, details=f"rôle={user.role}, statut={user.status}")
             flash("Utilisateur mis à jour.", "success")
             return redirect(url_for("admin.user_detail", user_id=user.id))
