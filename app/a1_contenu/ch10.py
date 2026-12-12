@@ -148,6 +148,42 @@ LEÇONS = [
                     "Dans une candidature sérieuse, on écrit toujours *Stelle*."
                 ),
             },
+            {
+                "titre": "6. Arbeitsorte — où l'on travaille",
+                "texte": (
+                    "Le vocabulaire du lieu de travail est plus précis en allemand "
+                    "qu'en français : il distingue le **bâtiment**, le **service** et "
+                    "le **site**.\n\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **das Büro, -s** | le bureau |\n"
+                    "| **die Werkstatt, -̈en** | l'atelier |\n"
+                    "| **die Fabrik, -en** | l'usine |\n"
+                    "| **die Baustelle, -n** | le chantier |\n"
+                    "| **das Labor, -e** | le laboratoire |\n"
+                    "| **das Krankenhaus** | l'hôpital |\n"
+                    "| **die Filiale, -n** | l'agence, la succursale |\n"
+                    "| **die Zentrale, -n** | le siège |\n"
+                    "| **der Betrieb** | l'entreprise (au sens d'unité de production) |\n"
+                    "| **die Abteilung, -en** | le service |\n"
+                    "| **der Arbeitsplatz, -̈e** | le poste de travail |\n"
+                    "| **das Homeoffice** | le télétravail |\n\n"
+                    "**Les prépositions** :\n"
+                    "- **bei** + nom d'entreprise : *Ich arbeite **bei** VW.*\n"
+                    "- **in** + bâtiment ou service : *Ich arbeite **in** der Produktion.*\n"
+                    "- **auf** + chantier : *Ich arbeite **auf** der Baustelle.* (surface)\n"
+                    "- **im** + Büro : *Ich arbeite **im** Büro.*\n"
+                    "- **zu Hause / im Homeoffice** : télétravail\n\n"
+                    "**Combinaisons réelles** :\n"
+                    "- *Ich arbeite bei Siemens in der Entwicklung am Standort München.*\n"
+                    "  (entreprise → service → site)\n"
+                    "- *Sie arbeitet in der Abteilung für Qualitätssicherung.*\n"
+                    "- *Er ist Bauingenieur und oft auf der Baustelle.*\n\n"
+                    "**Point culturel** : **der Standort** (le site, l'implantation) est "
+                    "un mot clé des annonces : *Standort Hamburg* signifie que le poste "
+                    "est basé à Hambourg. Une entreprise peut avoir plusieurs Standorte, "
+                    "un seul siège (**die Zentrale**)."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — études et métiers",
@@ -233,6 +269,42 @@ LEÇONS = [
                 {"de": "das Vorstellungsgespräch, -e", "fr": "l'entretien d'embauche",
                  "exemple": "Ich habe morgen ein Vorstellungsgespräch.",
                  "exemple_fr": "J'ai un entretien d'embauche demain."},
+                {"de": "das Büro, -s", "fr": "le bureau",
+                 "exemple": "Ich arbeite im Büro in der dritten Etage.",
+                 "exemple_fr": "Je travaille au bureau du troisième étage."},
+                {"de": "die Werkstatt, -̈en", "fr": "l'atelier",
+                 "exemple": "Er arbeitet in der Werkstatt.",
+                 "exemple_fr": "Il travaille à l'atelier."},
+                {"de": "die Fabrik, -en", "fr": "l'usine",
+                 "exemple": "Die Fabrik liegt außerhalb der Stadt.",
+                 "exemple_fr": "L'usine est en dehors de la ville."},
+                {"de": "die Baustelle, -n", "fr": "le chantier",
+                 "exemple": "Sie arbeiten auf der Baustelle.",
+                 "exemple_fr": "Ils travaillent sur le chantier."},
+                {"de": "das Labor, -e", "fr": "le laboratoire",
+                 "exemple": "Die Chemikerin arbeitet im Labor.",
+                 "exemple_fr": "La chimiste travaille au laboratoire."},
+                {"de": "die Filiale, -n", "fr": "l'agence, la succursale",
+                 "exemple": "Die Bank hat drei Filialen in Hamburg.",
+                 "exemple_fr": "La banque a trois agences à Hambourg."},
+                {"de": "die Zentrale, -n", "fr": "le siège",
+                 "exemple": "Die Zentrale ist in Berlin.",
+                 "exemple_fr": "Le siège est à Berlin."},
+                {"de": "der Standort, -e", "fr": "le site, l'implantation",
+                 "exemple": "Der Standort Hamburg sucht Ingenieure.",
+                 "exemple_fr": "Le site de Hambourg recrute des ingénieurs."},
+                {"de": "die Abteilung, -en", "fr": "le service (d'entreprise)",
+                 "exemple": "Ich arbeite in der Abteilung für Marketing.",
+                 "exemple_fr": "Je travaille au service marketing."},
+                {"de": "der Betrieb, -e", "fr": "l'entreprise (unité de production)",
+                 "exemple": "Der Betrieb hat achtzig Mitarbeiter.",
+                 "exemple_fr": "L'entreprise compte quatre-vingts salariés."},
+                {"de": "der Arbeitsplatz, -̈e", "fr": "le poste de travail",
+                 "exemple": "Mein Arbeitsplatz ist am Fenster.",
+                 "exemple_fr": "Mon poste de travail est près de la fenêtre."},
+                {"de": "das Homeoffice", "fr": "le télétravail",
+                 "exemple": "Ich arbeite zwei Tage im Homeoffice.",
+                 "exemple_fr": "Je télétravaille deux jours par semaine."},
             ],
         },
         "erreurs": [
@@ -1231,6 +1303,43 @@ _ex("c10-l03-ex03", "c10-l03", "traduction", "consolidation",
          "bonne": ["Vielen Dank und auf Wiederhören.", "Vielen Dank und auf Wiederhören",
                    "Vielen Dank und auf Wiederhören!"],
          "explication": "Formule finale standard d'un appel professionnel."},
+    ])
+
+# --- Leçon 1 bis : les lieux de travail -----------------------------------
+_ex("c10-l01-ex05", "c10-l01", "qcm", "decouverte",
+    "Choisissez le lieu de travail qui correspond.",
+    [
+        {"q": "On y répare des machines :",
+         "choix": ["das Büro", "die Werkstatt", "die Filiale", "das Labor"],
+         "bonne": 1, "explication": "die Werkstatt = l'atelier."},
+        {"q": "On y fait de la recherche :",
+         "choix": ["das Labor", "die Baustelle", "die Zentrale", "die Fabrik"],
+         "bonne": 0, "explication": "das Labor = le laboratoire."},
+        {"q": "Le siège d'une entreprise :",
+         "choix": ["die Filiale", "die Zentrale", "der Standort", "der Betrieb"],
+         "bonne": 1, "explication": "die Zentrale = le siège ; die Filiale = l'agence."},
+        {"q": "Un chantier se dit :",
+         "choix": ["die Fabrik", "die Baustelle", "die Werkstatt", "das Büro"],
+         "bonne": 1, "explication": "die Baustelle = le chantier. On dit auf der Baustelle."},
+        {"q": "« Standort Hamburg » signifie :",
+         "choix": ["à Hambourg même", "le site de Hambourg", "l'agence de Hambourg uniquement",
+                   "un poste à Hambourg"],
+         "bonne": 1, "explication": "der Standort = le site, l'implantation."},
+    ])
+
+_ex("c10-l01-ex06", "c10-l01", "complete", "entrainement",
+    "Complétez avec la préposition correcte.",
+    [
+        {"q": "Ich arbeite ___ Siemens. (entreprise)", "bonne": ["bei"],
+         "explication": "bei + nom d'entreprise."},
+        {"q": "Ich arbeite ___ der Abteilung für Marketing. (service)", "bonne": ["in"],
+         "explication": "in + service : in der Abteilung."},
+        {"q": "Er arbeitet ___ der Baustelle. (chantier)", "bonne": ["auf"],
+         "explication": "auf der Baustelle : le chantier est une surface."},
+        {"q": "Ich arbeite ___ Büro. (bureau)", "bonne": ["im"],
+         "explication": "in + dem = im Büro."},
+        {"q": "Sie arbeitet zwei Tage ___ Homeoffice. (télétravail)", "bonne": ["im"],
+         "explication": "im Homeoffice = en télétravail."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

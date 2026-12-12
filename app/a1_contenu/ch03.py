@@ -120,6 +120,10 @@ LEÇONS = [
                  "exemples": ["die → dii", "vier → fir", "geradeaus → gué-RA-de-aouss"]},
                 {"son": "au", "explication": "Se prononce « aou ».",
                  "exemples": ["geradeaus → gué-RA-de-aouss", "auch → aou-kh", "Straße → CHTRA-sse"]},
+                {"son": "Lange und kurze Vokale", "explication": "Une voyelle suivie d'une seule consonne ou d'un h muet est longue ; suivie de deux consonnes, elle est courte.",
+                 "exemples": ["Tag → taak (long)", "Stadt → chtat (court)", "fahren → FA-ren (long)"]},
+                {"son": "h muet", "explication": "Le h après une voyelle ne se prononce pas : il allonge la voyelle.",
+                 "exemples": ["fahren → FA-ren", "Uhr → ou-èr", "sehen → ZÉ-en"]},
             ],
         },
         "vocabulaire": {
@@ -685,6 +689,64 @@ LEÇONS = [
                     "le 31 décembre)."
                 ),
             },
+            {
+                "titre": "7. Adjektiv mit sein — décrire avec l'adjectif",
+                "texte": (
+                    "En allemand, l'adjectif qui suit **sein** ne prend **aucune "
+                    "terminaison** : il reste à sa forme de dictionnaire.\n\n"
+                    "- *Die Altstadt ist **schön**.* — La vieille ville est belle.\n"
+                    "- *Der Hafen ist **groß**.* — Le port est grand.\n"
+                    "- *Die Museen sind **interessant**.* — Les musées sont intéressants.\n"
+                    "- *Das Ticket ist **teuer**.* — Le billet est cher.\n"
+                    "- *Die Straßen sind **sauber**.* — Les rues sont propres.\n\n"
+                    "**C'est une chance pour un débutant** : il n'y a qu'une forme à "
+                    "apprendre par adjectif. Les terminaisons n'apparaissent que "
+                    "lorsque l'adjectif est **devant** le nom : *die schön**e** "
+                    "Altstadt* — point plus avancé, à voir au chapitre 11.\n\n"
+                    "**Adjectifs utiles pour décrire une ville** :\n"
+                    "| Allemand | Français | Contraste |\n|---|---|---|\n"
+                    "| **groß** | grand | klein |\n"
+                    "| **schön** | beau | hässlich |\n"
+                    "| **alt** | vieux | neu |\n"
+                    "| **teuer** | cher | billig / günstig |\n"
+                    "| **voll** | plein | leer |\n"
+                    "| **laut** | bruyant | leise |\n"
+                    "| **sauber** | propre | schmutzig |\n"
+                    "| **bekannt** | connu | unbekannt |\n\n"
+                    "**Nuance culturelle** : **günstig** (avantageux) est plus élégant "
+                    "que **billig** (bon marché), qui peut suggérer « de mauvaise "
+                    "qualité ». Dans un commentaire, on écrit *günstig*.\n\n"
+                    "**Superlatif simple** : *am schönsten* (le plus beau) — *Der "
+                    "Hafen ist am schönsten am Abend.*"
+                ),
+            },
+
+            {
+                "titre": "8. Lange und kurze Vokale — voyelles longues et courtes",
+                "texte": (
+                    "La longueur d'une voyelle change le sens du mot : c'est la "
+                    "difficulté principale de la prononciation allemande, bien plus "
+                    "que les sons eux-mêmes.\n\n"
+                    "**Une voyelle est longue** quand :\n"
+                    "1. elle est **doublée** : *Saal, Meer, Boot*\n"
+                    "2. elle est suivie d'un **h muet** : *fahren, Uhr, sehen*\n"
+                    "3. elle est suivie d'**une seule consonne** : *Tag* (a long), "
+                    "*gut* (u long), *rot* (o long)\n"
+                    "4. elle est un **ie** : *Bier, vier, die*\n\n"
+                    "**Une voyelle est courte** quand elle est suivie de **deux "
+                    "consonnes ou plus** : *Stadt* (a bref), *schnell* (e bref), "
+                    "*Museum* (u bref), *Hafen* (a long, une seule consonne).\n\n"
+                    "**Paires à comparer** :\n"
+                    "| Long | Court |\n|---|---|\n"
+                    "| **Stadt** [a bref] — la ville | **Saal** [a long] — la salle |\n"
+                    "| **Bett** [e bref] — le lit | **Beet** [e long] — le parterre |\n"
+                    "| **offen** [o bref] — ouvert | **Ofen** [o long] — le four |\n\n"
+                    "**Conséquence pratique** : un mauvais allongement ne rend pas le "
+                    "mot incompréhensible, mais il signale immédiatement un accent. "
+                    "En écoutant, repérez le **h muet** et les **doubles voyelles** — "
+                    "ce sont les marques écrites les plus fiables de l'allongement."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — la ville",
@@ -787,6 +849,52 @@ LEÇONS = [
                  "exemple": "Im Januar bin ich in Berlin.", "exemple_fr": "En janvier, je suis à Berlin."},
                 {"de": "nächsten Sommer", "fr": "l'été prochain",
                  "exemple": "Nächsten Sommer machen wir Urlaub.", "exemple_fr": "L'été prochain, nous partons en vacances."},
+                {"de": "groß", "fr": "grand",
+                 "exemple": "Der Hafen ist groß.", "exemple_fr": "Le port est grand."},
+                {"de": "klein", "fr": "petit",
+                 "exemple": "Die Altstadt ist klein, aber schön.", "exemple_fr": "La vieille ville est petite mais belle."},
+                {"de": "alt / neu", "fr": "vieux / neuf",
+                 "exemple": "Die Kirche ist alt, das Museum ist neu.",
+                 "exemple_fr": "L'église est vieille, le musée est neuf."},
+                {"de": "teuer / günstig", "fr": "cher / avantageux",
+                 "exemple": "Das Ticket ist teuer, aber das Museum ist günstig.",
+                 "exemple_fr": "Le billet est cher, mais le musée est bon marché."},
+                {"de": "laut / leise", "fr": "bruyant / silencieux",
+                 "exemple": "Die Straße ist laut, der Park ist leise.",
+                 "exemple_fr": "La rue est bruyante, le parc est calme."},
+                {"de": "sauber / schmutzig", "fr": "propre / sale",
+                 "exemple": "Der Bahnhof ist sauber.", "exemple_fr": "La gare est propre."},
+                {"de": "bekannt", "fr": "connu",
+                 "exemple": "Hamburg ist bekannt für den Hafen.", "exemple_fr": "Hambourg est connu pour son port."},
+                {"de": "voll / leer", "fr": "plein / vide",
+                 "exemple": "Am Abend ist der Platz voll.", "exemple_fr": "Le soir, la place est pleine."},
+                {"de": "interessant", "fr": "intéressant",
+                 "exemple": "Die Ausstellung ist interessant.", "exemple_fr": "L'exposition est intéressante."},
+                {"de": "am schönsten", "fr": "le plus beau",
+                 "exemple": "Der Hafen ist am Abend am schönsten.",
+                 "exemple_fr": "Le port est le plus beau le soir."},
+                {"de": "die Stadt, -̈e", "fr": "la ville",
+                 "exemple": "Die Stadt ist groß.", "exemple_fr": "La ville est grande."},
+                {"de": "der Platz, -̈e", "fr": "la place",
+                 "exemple": "Der Platz ist am Sonntag voll.", "exemple_fr": "La place est pleine le dimanche."},
+                {"de": "sauber", "fr": "propre",
+                 "exemple": "Die Straßen sind sauber.", "exemple_fr": "Les rues sont propres."},
+                {"de": "der Stadtteil, -e", "fr": "le quartier",
+                 "exemple": "Die Altstadt ist ein Stadtteil.", "exemple_fr": "La vieille ville est un quartier."},
+                {"de": "die Aussicht, -en", "fr": "la vue",
+                 "exemple": "Die Aussicht ist wunderbar.", "exemple_fr": "La vue est magnifique."},
+                {"de": "wunderbar", "fr": "magnifique",
+                 "exemple": "Der Blick auf den Hafen ist wunderbar.",
+                 "exemple_fr": "La vue sur le port est magnifique."},
+                {"de": "hässlich", "fr": "laid",
+                 "exemple": "Das Gebäude ist hässlich.", "exemple_fr": "Le bâtiment est laid."},
+                {"de": "modern", "fr": "moderne",
+                 "exemple": "Die Elbphilharmonie ist sehr modern.",
+                 "exemple_fr": "La Philharmonie de l'Elbe est très moderne."},
+                {"de": "ruhig", "fr": "calme",
+                 "exemple": "Der Park ist ruhig.", "exemple_fr": "Le parc est calme."},
+                {"de": "sehr / ziemlich / ein bisschen", "fr": "très / assez / un peu",
+                 "exemple": "Das Museum ist ziemlich groß.", "exemple_fr": "Le musée est assez grand."},
             ],
         },
         "erreurs": [
@@ -1137,6 +1245,42 @@ _ex("c03-l03-ex05", "c03-l03", "traduction", "entrainement",
          "bonne": ["Im Dezember gibt es Weihnachtsmärkte.",
                    "Im Dezember gibt es Weihnachtsmärkte"],
          "explication": "es gibt + accusatif : Weihnachtsmärkte (pluriel)."},
+    ])
+
+# --- Leçon 3 bis : adjectif et voyelles ------------------------------------
+_ex("c03-l03-ex06", "c03-l03", "qcm", "entrainement",
+    "Choisissez l'adjectif qui correspond.",
+    [
+        {"q": "Contraire de « teuer » :",
+         "choix": ["groß", "günstig", "alt", "laut"], "bonne": 1,
+         "explication": "teuer (cher) ↔ günstig (avantageux). billig est plus familier."},
+        {"q": "Contraire de « laut » :",
+         "choix": ["leise", "voll", "sauber", "neu"], "bonne": 0,
+         "explication": "laut (bruyant) ↔ leise (silencieux)."},
+        {"q": "« Die Altstadt ___ schön. »",
+         "choix": ["ist", "hat", "sind", "wird nicht"], "bonne": 0,
+         "explication": "Adjectif après sein : Die Altstadt ist schön."},
+        {"q": "« Die Museen ___ interessant. »",
+         "choix": ["ist", "sind", "hat", "haben"], "bonne": 1,
+         "explication": "Pluriel : die Museen sind. L'adjectif reste invariable."},
+        {"q": "« Der Hafen ist ___. » (grand)",
+         "choix": ["groß", "große", "großer", "großen"], "bonne": 0,
+         "explication": "Après sein, aucune terminaison : groß."},
+    ])
+
+_ex("c03-l03-ex07", "c03-l03", "complete", "consolidation",
+    "Complétez les phrases.",
+    [
+        {"q": "Die Altstadt ist ___ . (belle)", "bonne": ["schön"],
+         "explication": "Après sein, l'adjectif reste invariable."},
+        {"q": "Das Ticket ist zu ___ . (cher)", "bonne": ["teuer"],
+         "explication": "zu teuer = trop cher."},
+        {"q": "Der Bahnhof ist ___ , nicht schmutzig. (propre)", "bonne": ["sauber"],
+         "explication": "sauber (propre) ↔ schmutzig (sale)."},
+        {"q": "Die Straße ist ___ , ich kann nicht schlafen. (bruyante)", "bonne": ["laut"],
+         "explication": "laut = bruyant."},
+        {"q": "Hamburg ist ___ für seinen Hafen. (connu)", "bonne": ["bekannt"],
+         "explication": "bekannt für = connu pour."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

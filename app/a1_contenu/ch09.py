@@ -814,7 +814,7 @@ LEÇONS = [
                 ),
             },
             {
-                "titre": "5. Wohnformen — les formes de logement en Allemagne",
+                "titre": "6. Wohnformen — les formes de logement en Allemagne",
                 "texte": (
                     "Le mot **die Wohnform, -en** désigne le type de logement. Il "
                     "structure les annonces et les conversations.\n\n"
@@ -845,6 +845,42 @@ LEÇONS = [
                     "**Phrases de description** : *Ich wohne in einer Altbauwohnung im "
                     "dritten Stock.* · *Wir haben eine Dreizimmerwohnung mit Balkon.* · "
                     "*Das ist ein Reihenhaus mit kleinem Garten.*"
+                ),
+            },
+            {
+                "titre": "7. Gefallen und Missfallen — exprimer son goût",
+                "texte": (
+                    "**gefallen** est le verbe de l'appréciation esthétique : « plaire "
+                    "à ». Sa construction surprend, car **ce qui plaît est sujet** et "
+                    "**la personne est au datif**.\n\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **Die Wohnung gefällt mir.** | L'appartement me plaît. |\n"
+                    "| **Die Farben gefallen mir.** | Les couleurs me plaisent. |\n"
+                    "| **Das Zimmer gefällt mir nicht.** | La chambre ne me plaît pas. |\n"
+                    "| **Wie gefällt dir Hamburg?** | Comment trouves-tu Hambourg ? |\n"
+                    "| **Hat es Ihnen gefallen?** | Cela vous a-t-il plu ? |\n\n"
+                    "**Le piège** : on ne dit pas *Ich gefalle die Wohnung*. Le sujet est "
+                    "la chose. Comparez avec l'anglais *I like it* ou le français "
+                    "*ça me plaît* : c'est cette dernière structure qu'il faut calquer.\n\n"
+                    "**Les pronoms au datif** : mir, dir, ihm, ihr, uns, euch, ihnen / "
+                    "Ihnen.\n"
+                    "- *Das Zimmer gefällt **mir**.*\n"
+                    "- *Wie gefällt **dir** die Küche?*\n"
+                    "- *Die Lage gefällt **uns** sehr.*\n\n"
+                    "**Exprimer le mécontentement** — plusieurs degrés :\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **Das gefällt mir nicht.** | Ça ne me plaît pas. |\n"
+                    "| **Das ist nicht mein Geschmack.** | Ce n'est pas mon goût. |\n"
+                    "| **Das ist mir zu klein / zu dunkel.** | C'est trop petit / trop sombre pour moi. |\n"
+                    "| **Die Lage ist ein Problem.** | L'emplacement pose problème. |\n"
+                    "| **Ich bin nicht zufrieden.** | Je ne suis pas satisfait(e). |\n\n"
+                    "**Nuance utile** : *zu* + adjectif signifie « trop » — *zu teuer* "
+                    "(trop cher), *zu laut* (trop bruyant), *zu weit* (trop loin). C'est "
+                    "la tournure polie pour refuser : *Es ist mir zu teuer.* plutôt que "
+                    "*Es ist teuer.*\n\n"
+                    "**L'inverse** : *Ich mag …* (j'aime bien) s'emploie avec un objet "
+                    "direct : *Ich mag die Wohnung.* Les deux verbes coexistent, mais "
+                    "*gefallen* insiste sur l'apparence et *mögen* sur le goût personnel."
                 ),
             },
         ],
@@ -936,6 +972,31 @@ LEÇONS = [
                  "exemple": "Ich wohne im dritten Stock.", "exemple_fr": "J'habite au troisième étage."},
                 {"de": "der Quadratmeter, -", "fr": "le mètre carré",
                  "exemple": "Die Wohnung hat 55 Quadratmeter.", "exemple_fr": "L'appartement fait 55 mètres carrés."},
+                {"de": "gefallen (gefällt)", "fr": "plaire (à quelqu'un)",
+                 "exemple": "Die Wohnung gefällt mir.", "exemple_fr": "L'appartement me plaît."},
+                {"de": "Wie gefällt dir …?", "fr": "Comment trouves-tu … ?",
+                 "exemple": "Wie gefällt dir die Küche?", "exemple_fr": "Comment trouves-tu la cuisine ?"},
+                {"de": "Das gefällt mir nicht.", "fr": "Ça ne me plaît pas.",
+                 "exemple": "Die Farbe gefällt mir nicht.", "exemple_fr": "La couleur ne me plaît pas."},
+                {"de": "der Geschmack", "fr": "le goût",
+                 "exemple": "Das ist nicht mein Geschmack.", "exemple_fr": "Ce n'est pas mon goût."},
+                {"de": "zufrieden", "fr": "satisfait",
+                 "exemple": "Ich bin mit der Wohnung zufrieden.", "exemple_fr": "Je suis satisfait de l'appartement."},
+                {"de": "zu + adjectif (zu klein)", "fr": "trop (trop petit)",
+                 "exemple": "Das Zimmer ist zu klein.", "exemple_fr": "La chambre est trop petite."},
+                {"de": "die Lage, -n", "fr": "l'emplacement, la situation",
+                 "exemple": "Die Lage ist sehr gut.", "exemple_fr": "L'emplacement est très bon."},
+                {"de": "die Größe, -n", "fr": "la taille, la grandeur",
+                 "exemple": "Die Größe ist ideal.", "exemple_fr": "La taille est idéale."},
+                {"de": "hell / dunkel", "fr": "clair / sombre",
+                 "exemple": "Das Zimmer ist hell, aber die Küche ist dunkel.",
+                 "exemple_fr": "La chambre est claire, mais la cuisine est sombre."},
+                {"de": "die Aussicht, -en", "fr": "la vue",
+                 "exemple": "Die Aussicht gefällt mir sehr.", "exemple_fr": "La vue me plaît beaucoup."},
+                {"de": "die Möbel (pl.)", "fr": "les meubles",
+                 "exemple": "Die Möbel sind alt, aber schön.", "exemple_fr": "Les meubles sont vieux mais beaux."},
+                {"de": "Ich mag …", "fr": "j'aime bien …",
+                 "exemple": "Ich mag die Altbauwohnung.", "exemple_fr": "J'aime bien l'appartement ancien."},
             ],
         },
         "erreurs": [
@@ -1341,6 +1402,44 @@ _ex("c09-l02-ex06", "c09-l02", "complete", "entrainement",
          "explication": "mitbringen = apporter (en venant)."},
         {"q": "Ich freue ___ schon darauf. (me)", "bonne": ["mich"],
          "explication": "sich freuen : ich freue mich."},
+    ])
+
+# --- Leçon 3 bis : gefallen ----------------------------------------------
+_ex("c09-l03-ex06", "c09-l03", "qcm", "entrainement",
+    "Choisissez la forme correcte.",
+    [
+        {"q": "« Die Wohnung gefällt ___ . » (à moi)",
+         "choix": ["mich", "mir", "ich", "meiner"], "bonne": 1,
+         "explication": "gefallen + datif : mir."},
+        {"q": "« Wie gefällt ___ die Küche? » (à toi)",
+         "choix": ["dich", "dir", "du", "dein"], "bonne": 1,
+         "explication": "gefallen + datif : dir."},
+        {"q": "Quelle phrase est correcte ?",
+         "choix": ["Ich gefalle die Wohnung.", "Die Wohnung gefällt mir.",
+                   "Mir gefalle die Wohnung.", "Die Wohnung gefällt mich."],
+         "bonne": 1, "explication": "La chose est sujet, la personne au datif."},
+        {"q": "« Das ist mir zu ___ . » (trop cher)",
+         "choix": ["teuer", "teure", "teurer", "teuren"], "bonne": 0,
+         "explication": "zu + adjectif invariable : zu teuer."},
+        {"q": "Comment refuser poliment ?",
+         "choix": ["Nein.", "Das ist mir zu teuer.", "Ich will nicht.",
+                   "Die Wohnung ist schlecht."],
+         "bonne": 1, "explication": "« zu + adjectif » est la tournure polie du refus."},
+    ])
+
+_ex("c09-l03-ex07", "c09-l03", "complete", "entrainement",
+    "Complétez avec le pronom au datif.",
+    [
+        {"q": "Die Farben gefallen ___ . (à moi)", "bonne": ["mir"],
+         "explication": "mir = à moi (datif)."},
+        {"q": "Wie gefällt ___ Hamburg? (à toi)", "bonne": ["dir"],
+         "explication": "dir = à toi (datif)."},
+        {"q": "Die Lage gefällt ___ sehr. (à nous)", "bonne": ["uns"],
+         "explication": "uns = à nous."},
+        {"q": "Hat es ___ gefallen? (à vous, vouvoiement)", "bonne": ["Ihnen"],
+         "explication": "Ihnen = à vous (datif de politesse)."},
+        {"q": "Die Möbel gefallen ___ nicht. (à eux)", "bonne": ["ihnen"],
+         "explication": "ihnen (minuscule) = à eux / à elles."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

@@ -418,6 +418,39 @@ LEÇONS = [
                     "l'heure."
                 ),
             },
+            {
+                "titre": "7. können — la capacité et la permission",
+                "texte": (
+                    "**können** exprime la **capacité** (savoir faire) et la "
+                    "**possibilité**. Il est irrégulier à la 1re et à la 3e personne, "
+                    "qui n'ont **aucune terminaison**.\n\n"
+                    "| Personne | können |\n|---|---|\n"
+                    "| ich | **kann** |\n"
+                    "| du | **kannst** |\n"
+                    "| er / sie / es | **kann** |\n"
+                    "| wir | **können** |\n"
+                    "| ihr | **könnt** |\n"
+                    "| sie / Sie | **können** |\n\n"
+                    "**Emplois**\n"
+                    "1. Capacité : *Ich **kann** schwimmen.* — Je sais nager.\n"
+                    "2. Possibilité matérielle : *Ich **kann** heute nicht kommen.*\n"
+                    "3. Demande polie : ***Können** Sie mir helfen?*\n"
+                    "4. Permission (proche de dürfen) : ***Kann** ich hier parken?*\n\n"
+                    "**La place du verbe** : le verbe à l'infinitif va **à la fin** de "
+                    "la phrase. C'est la *Satzklammer* — la « parenthèse verbale » :\n"
+                    "- *Ich **kann** heute Abend nicht **kommen**.*\n"
+                    "- *Kannst du mir **helfen**?*\n"
+                    "- *Wir **können** am Samstag **arbeiten**.*\n\n"
+                    "**Ne pas confondre** :\n"
+                    "- **können** = savoir faire, avoir la possibilité\n"
+                    "- **dürfen** = avoir la permission\n"
+                    "*Ich **kann** Fahrrad fahren, aber ich **darf** nicht auf dem "
+                    "Gehweg fahren.* — Je sais faire du vélo, mais je n'ai pas le droit "
+                    "de rouler sur le trottoir.\n\n"
+                    "**À l'oral** : *Kann sein.* signifie « peut-être » ; *Das kann "
+                    "nicht sein!* — Ce n'est pas possible !"
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — obligations et tâches",
@@ -501,6 +534,34 @@ LEÇONS = [
                  "exemple": "Bitte seien Sie pünktlich.", "exemple_fr": "Soyez à l'heure, s'il vous plaît."},
                 {"de": "warten (wartet)", "fr": "attendre",
                  "exemple": "Ich warte schon zehn Minuten.", "exemple_fr": "J'attends déjà depuis dix minutes."},
+                {"de": "können (kann)", "fr": "savoir, pouvoir (capacité)",
+                 "exemple": "Ich kann gut schwimmen.", "exemple_fr": "Je sais bien nager."},
+                {"de": "kannst du …?", "fr": "peux-tu … ?",
+                 "exemple": "Kannst du mir helfen?", "exemple_fr": "Peux-tu m'aider ?"},
+                {"de": "Können Sie …?", "fr": "pouvez-vous … ? (vouvoiement)",
+                 "exemple": "Können Sie das wiederholen?", "exemple_fr": "Pouvez-vous répéter ?"},
+                {"de": "Ich kann nicht kommen.", "fr": "Je ne peux pas venir.",
+                 "exemple": "Leider kann ich nicht kommen.", "exemple_fr": "Je ne peux malheureusement pas venir."},
+                {"de": "die Möglichkeit, -en", "fr": "la possibilité",
+                 "exemple": "Es gibt eine Möglichkeit.", "exemple_fr": "Il y a une possibilité."},
+                {"de": "die Fähigkeit, -en", "fr": "la capacité, la compétence",
+                 "exemple": "Schwimmen ist eine wichtige Fähigkeit.",
+                 "exemple_fr": "Nager est une capacité importante."},
+                {"de": "Das kann nicht sein!", "fr": "Ce n'est pas possible !",
+                 "exemple": "Das kann nicht sein, ich habe die Tür geschlossen.",
+                 "exemple_fr": "Ce n'est pas possible, j'ai fermé la porte."},
+                {"de": "Kann sein.", "fr": "Peut-être. (oral)",
+                 "exemple": "Kann sein, dass er später kommt.", "exemple_fr": "Il viendra peut-être plus tard."},
+                {"de": "der Termin, -e", "fr": "le rendez-vous",
+                 "exemple": "Kannst du den Termin verschieben?", "exemple_fr": "Peux-tu décaler le rendez-vous ?"},
+                {"de": "verschieben (verschiebt)", "fr": "décaler, reporter",
+                 "exemple": "Ich kann den Termin nicht verschieben.",
+                 "exemple_fr": "Je ne peux pas décaler le rendez-vous."},
+                {"de": "der Arzttermin, -e", "fr": "le rendez-vous médical",
+                 "exemple": "Ich muss den Arzttermin absagen.",
+                 "exemple_fr": "Je dois annuler le rendez-vous chez le médecin."},
+                {"de": "die Geduld", "fr": "la patience",
+                 "exemple": "Ich habe keine Geduld mehr.", "exemple_fr": "Je n'ai plus de patience."},
             ],
         },
         "erreurs": [
@@ -1133,6 +1194,43 @@ _ex("c05-l02-ex06", "c05-l02", "complete", "entrainement",
          "explication": "féminin accusatif : ihre, sans changement."},
         {"q": "Ich habe ___ Handy zu Hause. (mon)", "bonne": ["mein"],
          "explication": "neutre accusatif : mein, sans changement."},
+    ])
+
+# --- Leçon 2 bis : können ------------------------------------------------
+_ex("c05-l02-ex07", "c05-l02", "qcm", "entrainement",
+    "Choisissez la forme correcte de können.",
+    [
+        {"q": "« Ich ___ heute nicht kommen. »",
+         "choix": ["kann", "kannst", "könnt", "können"], "bonne": 0,
+         "explication": "ich kann, sans terminaison."},
+        {"q": "« ___ du mir helfen? »",
+         "choix": ["Kann", "Kannst", "Können", "Könnt"], "bonne": 1,
+         "explication": "du kannst — la 2e personne prend -st."},
+        {"q": "« Wir ___ am Samstag arbeiten. »",
+         "choix": ["kann", "kannst", "können", "könnt"], "bonne": 2,
+         "explication": "wir können."},
+        {"q": "Quelle différence entre können et dürfen ?",
+         "choix": ["Aucune", "können = capacité, dürfen = permission",
+                   "können = permission, dürfen = capacité", "können = devoir"],
+         "bonne": 1, "explication": "können : savoir / pouvoir ; dürfen : avoir le droit."},
+        {"q": "Où se place l'infinitif avec können ?",
+         "choix": ["Au début", "Juste après können", "À la fin de la phrase", "Il disparaît"],
+         "bonne": 2, "explication": "Satzklammer : Ich kann heute nicht kommen."},
+    ])
+
+_ex("c05-l02-ex08", "c05-l02", "complete", "entrainement",
+    "Complétez avec können à la personne demandée.",
+    [
+        {"q": "Ich ___ dir helfen. (1re pers.)", "bonne": ["kann"],
+         "explication": "ich kann."},
+        {"q": "___ Sie bitte langsamer sprechen? (vouvoiement)", "bonne": ["Können"],
+         "explication": "Sie können."},
+        {"q": "Ihr ___ morgen früher anfangen. (2e pers. pluriel)", "bonne": ["könnt"],
+         "explication": "ihr könnt."},
+        {"q": "Er ___ heute nicht kommen. (3e pers.)", "bonne": ["kann"],
+         "explication": "er kann, sans terminaison."},
+        {"q": "Wir ___ das Problem lösen. (1re pers. pluriel)", "bonne": ["können"],
+         "explication": "wir können."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

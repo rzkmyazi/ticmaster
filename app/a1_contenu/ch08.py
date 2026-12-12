@@ -159,6 +159,46 @@ LEÇONS = [
                     "n'importe quel téléphone."
                 ),
             },
+            {
+                "titre": "7. Der Imperativ — du, ihr et Sie",
+                "texte": (
+                    "Trois formes, trois destinataires. C'est la structure la plus "
+                    "utile chez le médecin, au club de sport et dans les modes d'emploi.\n\n"
+                    "**1. L'impératif du tutoiement (du)** — on enlève le -st de la "
+                    "forme du présent :\n"
+                    "| Infinitif | Présent (du) | Impératif |\n|---|---|---|\n"
+                    "| kommen | du kommst | **Komm!** |\n"
+                    "| trinken | du trinkst | **Trink!** |\n"
+                    "| schlafen | du schläfst | **Schlaf!** (pas de umlaut) |\n"
+                    "| essen | du isst | **Iss!** |\n"
+                    "| nehmen | du nimmst | **Nimm!** |\n"
+                    "| aufstehen | du stehst auf | **Steh auf!** (particule à la fin) |\n\n"
+                    "Irréguliers à connaître : **sein → Sei!** · **haben → Hab!** · "
+                    "**werden → Werde!**\n\n"
+                    "**2. L'impératif du vouvoiement pluriel (ihr)** — le verbe perd "
+                    "seulement le -t, **sans pronom** :\n"
+                    "| Présent (ihr) | Impératif |\n|---|---|\n"
+                    "| ihr kommt | **Kommt!** |\n"
+                    "| ihr trinkt | **Trinkt!** |\n"
+                    "| ihr esst | **Esst!** |\n"
+                    "| ihr steht auf | **Steht auf!** |\n\n"
+                    "C'est la forme qu'on entend dans un groupe : *Kommt rein!* "
+                    "(entrez !) · *Setzt euch!* (asseyez-vous !).\n\n"
+                    "**3. L'impératif de politesse (Sie)** — **inversion**, forme "
+                    "identique au présent :\n"
+                    "- *Kommen Sie bitte um acht.*\n"
+                    "- *Nehmen Sie diese Tabletten dreimal täglich.*\n"
+                    "- *Bleiben Sie drei Tage zu Hause.*\n"
+                    "- *Setzen Sie sich bitte.* — Veuillez vous asseoir.\n\n"
+                    "**Le pronom reste** au vouvoiement (*Sie*) et au pluriel tutoyé "
+                    "(*euch* dans *Setzt euch*), mais **disparaît** au tutoiement "
+                    "singulier (*Komm!*, pas *Komm du!*).\n\n"
+                    "**Adoucir un ordre** : ajouter **bitte** (*Komm bitte her!*), "
+                    "**mal** (*Schau mal!*) ou employer une question (*Könntest du …?*). "
+                    "L'impératif nu est direct, parfois sec — il convient au médecin, "
+                    "pas à un collègue."
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — corps et santé",
@@ -261,6 +301,35 @@ LEÇONS = [
                 {"de": "die Krankenkasse, -n", "fr": "la caisse d'assurance maladie",
                  "exemple": "Die Krankenkasse zahlt den Termin.",
                  "exemple_fr": "La caisse d'assurance maladie paie la consultation."},
+                {"de": "der Imperativ", "fr": "l'impératif",
+                 "exemple": "Der Imperativ von « kommen » ist « Komm! ».",
+                 "exemple_fr": "L'impératif de « kommen » est « Komm ! »."},
+                {"de": "Komm! / Kommt! / Kommen Sie!", "fr": "Viens ! / Venez ! (à plusieurs) / Venez (poli)",
+                 "exemple": "Komm her! Kommt her! Kommen Sie her!",
+                 "exemple_fr": "Viens ! Venez ! Veuillez venir !"},
+                {"de": "Sei ruhig!", "fr": "Sois tranquille ! (sein)",
+                 "exemple": "Sei ruhig, das ist nicht schlimm.", "exemple_fr": "Sois tranquille, ce n'est pas grave."},
+                {"de": "Nimm diese Tabletten!", "fr": "Prends ces comprimés !",
+                 "exemple": "Nimm diese Tabletten dreimal am Tag.",
+                 "exemple_fr": "Prends ces comprimés trois fois par jour."},
+                {"de": "Steh auf!", "fr": "Lève-toi !",
+                 "exemple": "Steh auf und beweg dich!", "exemple_fr": "Lève-toi et bouge !"},
+                {"de": "Setzt euch!", "fr": "Asseyez-vous ! (à plusieurs)",
+                 "exemple": "Kommt rein und setzt euch!", "exemple_fr": "Entrez et asseyez-vous !"},
+                {"de": "Setzen Sie sich bitte.", "fr": "Veuillez vous asseoir.",
+                 "exemple": "Setzen Sie sich bitte, der Arzt kommt gleich.",
+                 "exemple_fr": "Veuillez vous asseoir, le médecin arrive."},
+                {"de": "Bleiben Sie im Bett!", "fr": "Restez au lit !",
+                 "exemple": "Bleiben Sie drei Tage im Bett.", "exemple_fr": "Restez trois jours au lit."},
+                {"de": "die Tablette, -n", "fr": "le comprimé",
+                 "exemple": "Nehmen Sie zwei Tabletten am Tag.", "exemple_fr": "Prenez deux comprimés par jour."},
+                {"de": "dreimal täglich", "fr": "trois fois par jour",
+                 "exemple": "Nehmen Sie die Tabletten dreimal täglich.",
+                 "exemple_fr": "Prenez les comprimés trois fois par jour."},
+                {"de": "sich bewegen (bewegt sich)", "fr": "bouger, se mouvoir",
+                 "exemple": "Bewegen Sie sich mehr!", "exemple_fr": "Bougez davantage !"},
+                {"de": "aufpassen (passt auf)", "fr": "faire attention",
+                 "exemple": "Pass auf dich auf!", "exemple_fr": "Fais attention à toi !"},
             ],
         },
         "erreurs": [
@@ -1166,6 +1235,42 @@ _ex("c08-l01-ex06", "c08-l01", "complete", "entrainement",
          "explication": "das Rezept = l'ordonnance."},
         {"q": "Es ist ein ___ ! Rufen Sie einen Arzt! (urgence)", "bonne": ["Notfall"],
          "explication": "der Notfall = l'urgence."},
+    ])
+
+# --- Leçon 1 bis : impératif ---------------------------------------------
+_ex("c08-l01-ex07", "c08-l01", "qcm", "entrainement",
+    "Choisissez l'impératif correct.",
+    [
+        {"q": "Impératif de « kommen » (du) :",
+         "choix": ["Komm!", "Kommst!", "Kommen!", "Kommt du!"], "bonne": 0,
+         "explication": "du kommst → Komm! (sans -st, sans pronom)."},
+        {"q": "Impératif de « kommen » (ihr) :",
+         "choix": ["Komm!", "Kommt!", "Kommen Sie!", "Ihr kommt!"], "bonne": 1,
+         "explication": "ihr kommt → Kommt! (sans pronom)."},
+        {"q": "Impératif de politesse de « nehmen » :",
+         "choix": ["Nimm!", "Nehmt!", "Nehmen Sie!", "Nimmst du!"], "bonne": 2,
+         "explication": "Sie nehmen → Nehmen Sie! (inversion, pronom conservé)."},
+        {"q": "Impératif irrégulier de « sein » (du) :",
+         "choix": ["Bist!", "Sei!", "Sein!", "Seid!"], "bonne": 1,
+         "explication": "sein → Sei! (Seid! pour ihr)."},
+        {"q": "« ___ Sie drei Tage im Bett! » (rester)",
+         "choix": ["Bleib", "Bleibt", "Bleiben", "Bleibst"], "bonne": 2,
+         "explication": "Vouvoiement : Bleiben Sie … (verbe d'abord, puis Sie)."},
+    ])
+
+_ex("c08-l01-ex08", "c08-l01", "complete", "entrainement",
+    "Mettez le verbe à l'impératif indiqué.",
+    [
+        {"q": "___ mehr Wasser! (trinken, du)", "bonne": ["Trink"],
+         "explication": "du trinkst → Trink!"},
+        {"q": "___ euch bitte! (setzen, ihr)", "bonne": ["Setzt"],
+         "explication": "ihr setzt → Setzt euch!"},
+        {"q": "___ Sie bitte um acht. (kommen, Sie)", "bonne": ["Kommen"],
+         "explication": "Kommen Sie bitte um acht."},
+        {"q": "___ diese Tabletten! (nehmen, du)", "bonne": ["Nimm"],
+         "explication": "nehmen est irrégulier : Nimm!"},
+        {"q": "___ ruhig, das ist nicht schlimm! (sein, du)", "bonne": ["Sei"],
+         "explication": "sein → Sei!"},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

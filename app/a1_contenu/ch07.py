@@ -142,6 +142,37 @@ LEÇONS = [
                     "- *Ich gehe **zum** Arzt.* — Je vais chez le médecin."
                 ),
             },
+            {
+                "titre": "7. Bank, Medien und Ortsangaben — les mots du bureau",
+                "texte": (
+                    "Trois familles de vocabulaire reviennent chaque jour au travail.\n\n"
+                    "**La banque (die Bank)** — indispensable dès le premier salaire :\n"
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **das Konto** | le compte |\n"
+                    "| **die Überweisung** | le virement |\n"
+                    "| **das Geld abheben** | retirer de l'argent |\n"
+                    "| **einzahlen** | déposer |\n"
+                    "| **der Kontoauszug** | le relevé de compte |\n"
+                    "| **die Gebühr, -en** | les frais |\n"
+                    "| **der Dauerauftrag** | l'ordre de virement permanent |\n\n"
+                    "Formules : *Ich möchte ein Konto eröffnen.* (ouvrir un compte) · "
+                    "*Wo ist der nächste Automat?* · *Die Karte funktioniert nicht.*\n\n"
+                    "**Les médias (die Medien)** : *die Zeitung* (le journal), *die "
+                    "Zeitschrift* (le magazine), *die Nachrichten* (les informations), "
+                    "*die Sendung* (l'émission), *die Webseite*, *der Blog*, *die "
+                    "Anzeige* (l'annonce). On dit *in den Medien* (dans les médias) et "
+                    "*über etwas berichten* (rendre compte de quelque chose).\n\n"
+                    "**Les indications de lieu au travail (Ortsangaben)** — toujours "
+                    "au **datif** :\n"
+                    "- *im Büro* · *in der Produktion* · *am Empfang* (à l'accueil)\n"
+                    "- *auf der dritten Etage* (au troisième étage)\n"
+                    "- *bei der Firma Bosch* · *an der Kasse* (à la caisse)\n"
+                    "- *neben dem Kopierer* (à côté de la photocopieuse)\n\n"
+                    "**Point utile** : *die Abteilung* (le service) est le mot le plus "
+                    "fréquent pour situer quelqu'un dans une entreprise : *Ich arbeite "
+                    "in der Abteilung für Marketing.*"
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — métiers",
@@ -228,6 +259,38 @@ LEÇONS = [
                  "exemple": "Ich arbeite seit einem Monat hier.", "exemple_fr": "Je travaille ici depuis un mois."},
                 {"de": "von", "fr": "de (+ datif)",
                  "exemple": "Ich komme von der Arbeit.", "exemple_fr": "Je viens du travail."},
+                {"de": "die Bank, -en", "fr": "la banque",
+                 "exemple": "Die Bank ist um neun geöffnet.", "exemple_fr": "La banque ouvre à neuf heures."},
+                {"de": "das Konto, Konten", "fr": "le compte (bancaire)",
+                 "exemple": "Ich habe ein Konto bei der Sparkasse.",
+                 "exemple_fr": "J'ai un compte à la caisse d'épargne."},
+                {"de": "das Geld abheben", "fr": "retirer de l'argent",
+                 "exemple": "Ich hebe Geld am Automaten ab.", "exemple_fr": "Je retire de l'argent au distributeur."},
+                {"de": "überweisen (überweist)", "fr": "virer (de l'argent)",
+                 "exemple": "Die Firma überweist das Gehalt am Ersten.",
+                 "exemple_fr": "L'entreprise vire le salaire le 1er."},
+                {"de": "der Automat, -en", "fr": "le distributeur automatique",
+                 "exemple": "Der Automat ist kaputt.", "exemple_fr": "Le distributeur est en panne."},
+                {"de": "die Rechnung, -en", "fr": "la facture",
+                 "exemple": "Bitte bezahlen Sie die Rechnung bis Freitag.",
+                 "exemple_fr": "Veuillez payer la facture avant vendredi."},
+                {"de": "die Medien (pl.)", "fr": "les médias",
+                 "exemple": "Die Medien berichten über die Firma.",
+                 "exemple_fr": "Les médias parlent de l'entreprise."},
+                {"de": "die Zeitung, -en", "fr": "le journal",
+                 "exemple": "Ich lese jeden Morgen die Zeitung.",
+                 "exemple_fr": "Je lis le journal chaque matin."},
+                {"de": "die Nachrichten (pl.)", "fr": "les informations (journal)",
+                 "exemple": "Ich höre abends die Nachrichten.", "exemple_fr": "J'écoute les informations le soir."},
+                {"de": "die Webseite, -n", "fr": "le site web",
+                 "exemple": "Die Webseite der Firma ist neu.",
+                 "exemple_fr": "Le site de l'entreprise est nouveau."},
+                {"de": "der Blog, -s", "fr": "le blog",
+                 "exemple": "Ich schreibe einen Blog über mein Praktikum.",
+                 "exemple_fr": "J'écris un blog sur mon stage."},
+                {"de": "die Anzeige, -n", "fr": "l'annonce",
+                 "exemple": "Die Anzeige steht in der Zeitung.",
+                 "exemple_fr": "L'annonce paraît dans le journal."},
             ],
         },
         "erreurs": [
@@ -1164,6 +1227,42 @@ _ex("c07-l01-ex06", "c07-l01", "complete", "entrainement",
          "explication": "oder dans une question alternative."},
         {"q": "Es ist spät, ___ ich bin noch im Büro. (mais)", "bonne": ["aber"],
          "explication": "aber : le sujet vient après, puis le verbe."},
+    ])
+
+# --- Leçon 1 bis : banque et médias ---------------------------------------
+_ex("c07-l01-ex07", "c07-l01", "qcm", "decouverte",
+    "Choisissez le mot correct.",
+    [
+        {"q": "L'endroit où l'on retire de l'argent :",
+         "choix": ["die Bank", "die Werkstatt", "der Markt", "das Amt"], "bonne": 0,
+         "explication": "die Bank = la banque."},
+        {"q": "« Geld ___ » signifie retirer de l'argent.",
+         "choix": ["einzahlen", "abheben", "überweisen", "wechseln"], "bonne": 1,
+         "explication": "abheben = retirer ; einzahlen = déposer."},
+        {"q": "Le journal se dit :",
+         "choix": ["die Zeitschrift", "die Zeitung", "die Nachricht", "die Sendung"],
+         "bonne": 1, "explication": "die Zeitung = le journal quotidien."},
+        {"q": "Les informations (radio, TV) :",
+         "choix": ["die Nachrichten", "die Zeitungen", "die Blogs", "die Anzeigen"],
+         "bonne": 0, "explication": "die Nachrichten = les informations."},
+        {"q": "« Ich arbeite ___ der Abteilung für Marketing. »",
+         "choix": ["auf", "in", "bei", "an"], "bonne": 1,
+         "explication": "in + service : in der Abteilung."},
+    ])
+
+_ex("c07-l01-ex08", "c07-l01", "complete", "entrainement",
+    "Complétez avec le mot du bureau.",
+    [
+        {"q": "Ich möchte ein ___ eröffnen. (compte)", "bonne": ["Konto"],
+         "explication": "ein Konto eröffnen = ouvrir un compte."},
+        {"q": "Die Firma ___ das Gehalt am Ersten. (vire)", "bonne": ["überweist"],
+         "explication": "überweisen = virer. La terminaison -et à la 3e personne."},
+        {"q": "Ich lese jeden Morgen die ___ . (journal)", "bonne": ["Zeitung"],
+         "explication": "die Zeitung = le journal."},
+        {"q": "Mein Arbeitsplatz ist im ___ in der dritten Etage. (bureau)", "bonne": ["Büro"],
+         "explication": "im Büro = au bureau (datif)."},
+        {"q": "Er arbeitet ___ der Baustelle. (sur le chantier)", "bonne": ["auf"],
+         "explication": "auf der Baustelle : le chantier est une surface."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------

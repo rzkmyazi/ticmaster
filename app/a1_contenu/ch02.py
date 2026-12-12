@@ -111,6 +111,69 @@ LEÇONS = [
                     "mais l'allemand en fait un mot à part entière, très utilisé."
                 ),
             },
+            {
+                "titre": "6. Die Wochentage — les jours de la semaine",
+                "texte": (
+                    "| Allemand | Français |\n|---|---|\n"
+                    "| **der Montag** | lundi |\n"
+                    "| **der Dienstag** | mardi |\n"
+                    "| **der Mittwoch** | mercredi |\n"
+                    "| **der Donnerstag** | jeudi |\n"
+                    "| **der Freitag** | vendredi |\n"
+                    "| **der Samstag** (ou *Sonnabend* dans le nord) | samedi |\n"
+                    "| **der Sonntag** | dimanche |\n\n"
+                    "Tous **masculins**. Origine : *Sonntag* (jour du soleil) et "
+                    "*Montag* (jour de la lune) viennent de l'astronomie ; *Mittwoch* "
+                    "signifie littéralement « milieu de la semaine » — c'est le seul "
+                    "jour qui ne porte pas le nom d'un dieu germanique, un choix "
+                    "volontaire de l'Église au Moyen Âge.\n\n"
+                    "**Situer dans la semaine** :\n"
+                    "- *am Montag* — lundi (accompli ou habitude) : *Am Montag arbeite ich.*\n"
+                    "- *am Montag abend* — lundi soir\n"
+                    "- *jeden Montag* — tous les lundis : *Jeden Montag spiele ich Fußball.*\n"
+                    "- *Montag**s*** — le lundi (habitude, sans préposition) : *Montags "
+                    "ist das Museum geschlossen.*\n"
+                    "- *diesen / nächsten / letzten Montag* — ce lundi / lundi prochain / "
+                    "lundi dernier (accusatif, sans am)\n\n"
+                    "**Attention** : *am Montag* pour un jour précis, *montags* pour "
+                    "une habitude. Et *Mittwoch* a bien deux d : Mitt-woch.\n\n"
+                    "**Dans la conversation** : *Welcher Tag ist heute?* — Quel jour "
+                    "sommes-nous ? · *Heute ist Dienstag.* · *Am Wochenende* — le "
+                    "week-end (*das Wochenende*, neutre)."
+                ),
+            },
+            {
+                "titre": "7. Sich verabreden — se donner rendez-vous",
+                "texte": (
+                    "**sich verabreden** signifie « convenir d'un rendez-vous ». Le "
+                    "verbe est **pronominaux** et **séparable** : la particule *ver-* "
+                    "reste attachée, mais le verbe se conjugue normalement.\n\n"
+                    "| Personne | sich verabreden |\n|---|---|\n"
+                    "| ich | verabrede mich |\n"
+                    "| du | verabredest dich |\n"
+                    "| er / sie | verabredet sich |\n"
+                    "| wir | verabreden uns |\n"
+                    "| ihr | verabredet euch |\n"
+                    "| sie / Sie | verabreden sich |\n\n"
+                    "Exemples :\n"
+                    "- *Ich **verabrede mich** mit Mia.* — Je prends rendez-vous avec Mia.\n"
+                    "- *Wir **haben uns** für acht Uhr **verabredet**.* — Nous nous "
+                    "sommes donné rendez-vous à huit heures.\n"
+                    "- *Wollen wir uns morgen **verabreden**?* — On se donne rendez-vous demain ?\n\n"
+                    "**Les formules pour proposer un rendez-vous** :\n"
+                    "- **Hast du am Samstag Zeit?** — Tu as du temps samedi ?\n"
+                    "- **Hast du Lust, ins Kino zu gehen?** — Ça te dit d'aller au cinéma ?\n"
+                    "- **Wollen wir uns um sieben treffen?** — On se retrouve à sept heures ?\n"
+                    "- **Passt es dir um acht?** — Huit heures te convient ?\n\n"
+                    "**Accepter** : *Ja, gern!* · *Abgemacht!* (entendu !) · *Das passt mir gut.*\n"
+                    "**Refuser** : *Leider habe ich keine Zeit.* · *Das passt mir nicht, "
+                    "aber Donnerstag wäre gut.*\n\n"
+                    "**Ne pas confondre** :\n"
+                    "- **sich verabreden** — convenir d'un rendez-vous (réciproque)\n"
+                    "- **verabschieden** — saluer quelqu'un qui part, prendre congé\n"
+                    "- **sich verabreden mit** + datif : la personne avec qui l'on convient"
+                ),
+            },
         ],
         "prononciation": {
             "titre": "Prononciation — loisirs et goûts",
@@ -174,6 +237,57 @@ LEÇONS = [
                  "exemple": "Ich mag Schokolade.", "exemple_fr": "J'aime le chocolat."},
                 {"de": "interessant", "fr": "intéressant",
                  "exemple": "Fußball ist interessant.", "exemple_fr": "Le football est intéressant."},
+                {"de": "der Montag, -e", "fr": "lundi",
+                 "exemple": "Am Montag habe ich Deutsch.", "exemple_fr": "Lundi, j'ai allemand."},
+                {"de": "der Dienstag, -e", "fr": "mardi",
+                 "exemple": "Am Dienstag arbeite ich bis sechs.", "exemple_fr": "Mardi, je travaille jusqu'à six heures."},
+                {"de": "der Mittwoch, -e", "fr": "mercredi",
+                 "exemple": "Am Mittwoch ist das Museum gratis.", "exemple_fr": "Le mercredi, le musée est gratuit."},
+                {"de": "der Donnerstag, -e", "fr": "jeudi",
+                 "exemple": "Am Donnerstag spielen wir Fußball.", "exemple_fr": "Jeudi, nous jouons au football."},
+                {"de": "der Freitag, -e", "fr": "vendredi",
+                 "exemple": "Am Freitag bin ich frei.", "exemple_fr": "Vendredi, je suis libre."},
+                {"de": "der Samstag, -e", "fr": "samedi",
+                 "exemple": "Am Samstag machen wir eine Party.", "exemple_fr": "Samedi, nous faisons une fête."},
+                {"de": "der Sonntag, -e", "fr": "dimanche",
+                 "exemple": "Am Sonntag schlafe ich lange.", "exemple_fr": "Dimanche, je dors longtemps."},
+                {"de": "montags / dienstags", "fr": "le lundi / le mardi (habitude)",
+                 "exemple": "Montags ist das Museum geschlossen.", "exemple_fr": "Le lundi, le musée est fermé."},
+                {"de": "das Wochenende, -n", "fr": "le week-end",
+                 "exemple": "Am Wochenende besuche ich Freunde.", "exemple_fr": "Le week-end, je rends visite à des amis."},
+                {"de": "welcher Tag ist heute?", "fr": "quel jour sommes-nous ?",
+                 "exemple": "Welcher Tag ist heute? — Dienstag.", "exemple_fr": "Quel jour sommes-nous ? — Mardi."},
+                {"de": "nächsten Montag", "fr": "lundi prochain",
+                 "exemple": "Nächsten Montag fangen die Kurse an.", "exemple_fr": "Lundi prochain, les cours commencent."},
+                {"de": "jeden Tag", "fr": "chaque jour",
+                 "exemple": "Ich lerne jeden Tag Vokabeln.", "exemple_fr": "J'apprends du vocabulaire chaque jour."},
+                {"de": "sich verabreden (verabredet sich)", "fr": "se donner rendez-vous",
+                 "exemple": "Ich verabrede mich mit Mia.", "exemple_fr": "Je prends rendez-vous avec Mia."},
+                {"de": "Hast du Zeit?", "fr": "Tu as du temps ?",
+                 "exemple": "Hast du am Samstag Zeit?", "exemple_fr": "Tu as du temps samedi ?"},
+                {"de": "Hast du Lust?", "fr": "Ça te dit ?",
+                 "exemple": "Hast du Lust, ins Kino zu gehen?", "exemple_fr": "Ça te dit d'aller au cinéma ?"},
+                {"de": "Abgemacht!", "fr": "Entendu ! / D'accord !",
+                 "exemple": "Um sieben? Abgemacht!", "exemple_fr": "À sept heures ? Entendu !"},
+                {"de": "Passt es dir?", "fr": "Ça te convient ?",
+                 "exemple": "Passt es dir um acht?", "exemple_fr": "Huit heures te convient ?"},
+                {"de": "Das passt mir gut.", "fr": "Cela me convient.",
+                 "exemple": "Donnerstag? Das passt mir gut.", "exemple_fr": "Jeudi ? Cela me convient."},
+                {"de": "sich treffen (trifft sich)", "fr": "se retrouver, se voir",
+                 "exemple": "Wir treffen uns um sieben vor dem Kino.",
+                 "exemple_fr": "On se retrouve à sept heures devant le cinéma."},
+                {"de": "sich verabschieden", "fr": "prendre congé, dire au revoir",
+                 "exemple": "Ich verabschiede mich von meinen Kollegen.",
+                 "exemple_fr": "Je prends congé de mes collègues."},
+                {"de": "die Verabredung, -en", "fr": "le rendez-vous (entre amis)",
+                 "exemple": "Ich habe eine Verabredung mit Tovo.",
+                 "exemple_fr": "J'ai un rendez-vous avec Tovo."},
+                {"de": "der Vorschlag, -̈e", "fr": "la proposition",
+                 "exemple": "Das ist ein guter Vorschlag.", "exemple_fr": "C'est une bonne proposition."},
+                {"de": "vorschlagen (schlägt vor)", "fr": "proposer",
+                 "exemple": "Ich schlage acht Uhr vor.", "exemple_fr": "Je propose huit heures."},
+                {"de": "Leider habe ich keine Zeit.", "fr": "Malheureusement, je n'ai pas le temps.",
+                 "exemple": "Leider habe ich keine Zeit, aber Freitag?", "exemple_fr": "Je n'ai pas le temps, mais vendredi ?"},
             ],
         },
         "erreurs": [
@@ -187,6 +301,8 @@ LEÇONS = [
              "pourquoi": "Avec un verbe de modalité, l'infinitif va à la FIN : kann … kochen. Les compléments passent devant lui."},
             {"faux": "Du magst spielen Fußball?", "juste": "Magst du Fußball spielen?",
              "pourquoi": "Dans une question, le verbe de modalité passe en tête et l'infinitif reste à la fin."},
+            {"faux": "In Montag habe ich Deutsch.", "juste": "Am Montag habe ich Deutsch.",
+             "pourquoi": "Pour un jour, on emploie am (an + dem), jamais in."},
         ],
         "dialogue": {
             "titre": "In der Mittagspause",
@@ -1133,6 +1249,58 @@ _ex("c02-l02-ex06", "c02-l02", "complete", "entrainement",
          "explication": "ledig = célibataire, verheiratet = marié(e)."},
         {"q": "Hier fehlt Ihre ___ . (signature)", "bonne": ["Unterschrift"],
          "explication": "die Unterschrift = la signature."},
+    ])
+
+# --- Leçon 1 bis : les jours de la semaine ---------------------------------
+_ex("c02-l01-ex06", "c02-l01", "qcm", "decouverte",
+    "Choisissez le jour de la semaine.",
+    [
+        {"q": "Le troisième jour de la semaine (lundi = 1) :",
+         "choix": ["der Dienstag", "der Mittwoch", "der Donnerstag", "der Freitag"],
+         "bonne": 1, "explication": "Mittwoch = milieu de la semaine, mercredi."},
+        {"q": "Le jour qui précède le week-end :",
+         "choix": ["der Donnerstag", "der Freitag", "der Samstag", "der Sonntag"],
+         "bonne": 1, "explication": "Freitag, puis Samstag et Sonntag forment le week-end."},
+        {"q": "« Am ___ arbeite ich nicht. » (dimanche)",
+         "choix": ["Sonntag", "Montag", "Dienstag", "Mittwoch"], "bonne": 0,
+         "explication": "Sonntag = dimanche. En Allemagne, presque tout est fermé."},
+        {"q": "Quel jour a deux « d » ?",
+         "choix": ["Montag", "Mittwoch", "Donnerstag", "Freitag"], "bonne": 1,
+         "explication": "Mittwoch : Mitt + woch."},
+        {"q": "Quel est le genre de « Montag » ?",
+         "choix": ["der", "die", "das", "aucun"], "bonne": 0,
+         "explication": "Tous les jours sont masculins : der Montag, der Dienstag…"},
+    ])
+
+_ex("c02-l01-ex07", "c02-l01", "complete", "entrainement",
+    "Complétez avec la préposition correcte (am / jeden / nächsten).",
+    [
+        {"q": "___ Montag habe ich Deutsch. (lundi prochain)", "bonne": ["Am"],
+         "explication": "am + jour pour une date précise."},
+        {"q": "Ich spiele ___ Montag Fußball. (tous les lundis)", "bonne": ["jeden"],
+         "explication": "jeden Montag = tous les lundis (accusatif)."},
+        {"q": "___ Freitag fahren wir nach Hamburg. (vendredi prochain)", "bonne": ["Nächsten", "nächsten"],
+         "explication": "nächsten Freitag = vendredi prochain, sans am."},
+        {"q": "___ Wochenende bin ich zu Hause. (le week-end)", "bonne": ["Am"],
+         "explication": "am Wochenende = le week-end."},
+        {"q": "Das Museum ist ___ geschlossen. (le lundi, habitude)", "bonne": ["montags"],
+         "explication": "montags = le lundi (habitude), sans préposition."},
+    ])
+
+# --- Leçon 1 ter : se donner rendez-vous ----------------------------------
+_ex("c02-l01-ex08", "c02-l01", "complete", "entrainement",
+    "Complétez la conversation.",
+    [
+        {"q": "___ du am Samstag Zeit? (avoir)", "bonne": ["Hast"],
+         "explication": "Hast du Zeit? = tu as du temps ?"},
+        {"q": "Um sieben? ___ ! (entendu)", "bonne": ["Abgemacht"],
+         "explication": "Abgemacht! = entendu, d'accord."},
+        {"q": "___ es dir um acht? (convenir)", "bonne": ["Passt"],
+         "explication": "passt es dir? = ça te convient ?"},
+        {"q": "Ich verabrede ___ mit Mia. (pronom)", "bonne": ["mich"],
+         "explication": "sich verabreden : ich verabrede mich."},
+        {"q": "Wir treffen ___ um sieben. (pronom)", "bonne": ["uns"],
+         "explication": "sich treffen : wir treffen uns."},
     ])
 
 # --- Évaluation de fin de chapitre ----------------------------------------
