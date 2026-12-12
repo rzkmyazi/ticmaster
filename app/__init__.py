@@ -104,6 +104,20 @@ def create_app(config_object: str | None = None) -> Flask:
                     except Exception:  # pragma: no cover
                         app.logger.exception("Chargement du parcours A1 ignoré")
 
+                # Build 1.059.0 — compte de vérification du parcours A1.
+                # Jamais actif pendant les tests ; sans mot de passe dans
+                # l'environnement, le module ne fait rien du tout.
+                if not app.config.get("TESTING"):
+                    try:
+                        from .a1_verification import assurer_compte_verification
+
+                        rapport_verif = assurer_compte_verification()
+                        app.logger.info(
+                            "Compte de vérification A1 : %s", rapport_verif["raison"])
+                    except Exception:  # pragma: no cover
+                        app.logger.exception(
+                            "Compte de vérification A1 ignoré")
+
                 # V2.4 : les cinq matières fondatrices (TIC, Histoire-Géographie,
                 # EPS, Anglais, Philosophie). Idempotent : ne s'exécute qu'une
                 # fois, ne modifie ni ne supprime aucune donnée existante.
