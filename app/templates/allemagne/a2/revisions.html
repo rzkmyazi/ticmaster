@@ -1,0 +1,40 @@
+{% extends "allemagne/a2/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# Les quatre stations de révision du manuel. #}
+
+{% block page_title %}Stations de révision · A2.1{% endblock %}
+{% block a2_espaces %}{% endblock %}
+
+{% block a2_contenu %}
+<div class="a2-section-tete">
+  <h3><span aria-hidden="true">🏛️</span> Les stations de révision</h3>
+  <p>Quatre haltes, après les unités 4, 7, 11 et 14. On n'y apprend rien de neuf :
+     on rebrasse, on consolide, on se prépare aux tâches de type DTZ.</p>
+</div>
+
+<div class="a2-grille a2-grille--plates">
+  {% for m in stations %}
+  <article class="a2-carte a2-carte--plate">
+    <a class="a2-carte-lien" href="{{ url_for('a2.revision', cle=m.cle) }}">
+      <header class="a2-carte-tete">
+        <span class="a2-carte-num a2-carte-num--plate" aria-hidden="true">★</span>
+        <div class="a2-carte-titres">
+          <h4>{{ m.titre_de }}</h4>
+          <p>{{ m.titre_fr }}</p>
+        </div>
+      </header>
+      {% if m.couvre %}<p class="a2-carte-couvre">Unités {{ m.couvre }}</p>{% endif %}
+      <div class="a2-carte-jauge">
+        <div class="a2-carte-barre"><span style="width:{{ m.part }}%"></span></div>
+        <div class="a2-carte-meta">
+          <span>{{ m.nb_lecons }} leçon{{ 's' if m.nb_lecons > 1 }}</span>
+          <span>{{ m.nb_exercices }} exercice{{ 's' if m.nb_exercices > 1 }}</span>
+          <span class="a2-carte-pct">{{ m.part }} %</span>
+        </div>
+      </div>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

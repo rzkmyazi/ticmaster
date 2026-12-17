@@ -318,8 +318,12 @@ def dashboard():
 @login_required
 def mes_cours():
     etat = _etat(g.user.id)
+    # Build 1.062.0 — la carte A2.1 n'apparaît que pour les comptes autorisés
+    # (niveau A2 ou administrateur). La garde est côté serveur : la carte est
+    # un raccourci, pas une porte.
+    from ..a2_acces import autorise_niveau as acces_a2
     return render_template("allemagne/cours.html", etat=etat, niveaux=cours.NIVEAUX,
-                           onglet="cours")
+                           onglet="cours", acces_a2=acces_a2(g.user))
 
 
 @bp.route("/aupair")

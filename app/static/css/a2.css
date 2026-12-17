@@ -1,0 +1,593 @@
+/* ==========================================================================
+   PARCOURS A2 — feuille de style (build 1.056.0)
+   --------------------------------------------------------------------------
+   Deux espaces, deux couleurs : les leçons ont la couleur du livre (rouge
+   profond de l'Allemagne), les exercices celle du cahier (bleu encre). La
+   forme le dit avant le texte : on ne confond jamais les deux.
+
+   Responsive : une colonne sur téléphone, deux sur tablette, trois sur PC.
+   Les caractères ä ö ü ß sont servis par la police du site ; cette feuille
+   n'introduit aucune police distante (le site doit rester autonome).
+   ========================================================================== */
+
+.a2-page {
+  --a2-rouge: #b3121a;
+  --a2-rouge-clair: #fdf0f1;
+  --a2-bleu: #1d4f8f;
+  --a2-bleu-clair: #eef4fc;
+  --a2-or: #b8860b;
+  --a2-encre: #1b1b1f;
+  --a2-gris: #6b6b76;
+  --a2-bord: #e4e4ea;
+  --a2-fond: #ffffff;
+  --a2-rayon: 14px;
+  color: var(--a2-encre);
+}
+
+/* ------------------------------- Commun --------------------------------- */
+.a2-page h1 { font-size: 1.5rem; line-height: 1.25; margin: .2rem 0 .3rem; }
+.a2-page h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
+.a2-page h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.a2-page p  { margin: 0 0 .6rem; line-height: 1.6; }
+.a2-fr { color: #2b2b33; }
+.a2-note {
+  font-size: .84rem; color: var(--a2-gris);
+  background: #f7f7fa; border-left: 3px solid var(--a2-bord);
+  padding: .5rem .7rem; border-radius: 0 8px 8px 0; margin: .5rem 0 .8rem;
+  line-height: 1.55;
+}
+.a2-or { color: var(--a2-or); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ------------------------------- Bandeau -------------------------------- */
+.a2-hero {
+  background: linear-gradient(135deg, #1b1b22 0%, #2c2c38 60%, #3a1c1f 100%);
+  color: #fff; border-radius: var(--a2-rayon);
+  padding: 1.1rem 1.2rem; margin-bottom: 1rem;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .16);
+}
+.a2-hero-haut {
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  justify-content: space-between; align-items: center;
+}
+.a2-hero-titre { display: flex; gap: .85rem; align-items: center; min-width: 0; }
+.a2-hero-badge {
+  flex: none; display: grid; place-items: center;
+  width: 52px; height: 52px; border-radius: 12px;
+  background: var(--a2-rouge); color: #fff;
+  font-weight: 800; font-size: 1.15rem; letter-spacing: .02em;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25);
+}
+.a2-hero-titre h2 { color: #fff; margin: 0; font-size: 1.3rem; }
+.a2-hero-titre p  { color: #cfcfda; margin: .15rem 0 0; font-size: .86rem; }
+.a2-hero-fr { color: #e8c98b !important; font-size: .95rem !important; }
+.a2-hero-desc { color: #dcdce6; font-size: .9rem; margin-top: .7rem; }
+.a2-hero-obj {
+  margin: .5rem 0 0; padding-left: 1.1rem; color: #d6d6e0; font-size: .87rem;
+  line-height: 1.6;
+}
+
+.a2-hero-chiffres { display: flex; gap: .5rem; flex-wrap: wrap; }
+.a2-chiffre {
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 10px; padding: .45rem .7rem; min-width: 92px;
+}
+.a2-chiffre strong { display: block; font-size: 1.15rem; color: #fff; }
+.a2-chiffre span   { font-size: .72rem; color: #b9b9c8; }
+.a2-chiffre--or strong { color: #e8c98b; }
+
+.a2-barre {
+  margin-top: .9rem; height: 9px; border-radius: 99px;
+  background: rgba(255, 255, 255, .14); overflow: hidden;
+}
+.a2-barre > span {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #e8c98b, #b3121a);
+  transition: width .5s ease;
+}
+
+/* ------------------------- Les deux espaces ----------------------------- */
+.a2-espaces {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-bottom: 1rem;
+}
+.a2-espace {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .85rem .9rem; border-radius: 12px; text-decoration: none;
+  border: 2px solid transparent; background: #fff;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+}
+.a2-espace:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .09); }
+.a2-espace--lecon { border-color: #f0d3d5; }
+.a2-espace--exercice { border-color: #d3e0f2; }
+.a2-espace.is-actif { border-color: currentColor; }
+.a2-espace-ic {
+  flex: none; width: 44px; height: 44px; border-radius: 10px;
+  display: grid; place-items: center;
+}
+.a2-espace--lecon .a2-espace-ic { background: var(--a2-rouge-clair); color: var(--a2-rouge); }
+.a2-espace--exo .a2-espace-ic   { background: var(--a2-bleu-clair); color: var(--a2-bleu); }
+.a2-espace-texte { flex: 1; min-width: 0; }
+.a2-espace-texte strong { display: block; font-size: .98rem; color: var(--a2-encre); }
+.a2-espace-texte em { font-style: normal; font-size: .78rem; color: var(--a2-gris); }
+.a2-espace-nb {
+  flex: none; font-size: .78rem; font-weight: 700; color: var(--a2-gris);
+  background: #f4f4f7; padding: .2rem .5rem; border-radius: 99px;
+}
+
+/* ------------------------------ Grille ---------------------------------- */
+.a2-section-tete { margin: 0 0 .8rem; }
+.a2-section-tete h3 { font-size: 1.05rem; margin: 0 0 .15rem; }
+.a2-section-tete p { font-size: .84rem; color: var(--a2-gris); margin: 0; }
+
+.a2-grille {
+  display: grid; gap: .8rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.a2-carte {
+  background: #fff; border: 1px solid var(--a2-bord); border-radius: var(--a2-rayon);
+  overflow: hidden; transition: transform .15s, box-shadow .15s, border-color .15s;
+  border-left: 4px solid var(--a2-rouge);
+}
+.a2-carte:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, .1); }
+.a2-carte.is-vide { opacity: .62; border-left-color: var(--a2-bord); }
+.a2-carte--encours { border-left-color: var(--a2-or); }
+.a2-carte--termine { border-left-color: #15803d; }
+.a2-carte--plate { border-left-color: var(--a2-bleu); }
+.a2-carte-lien { display: block; padding: .9rem 1rem; text-decoration: none; color: inherit; }
+
+.a2-carte-tete { display: flex; gap: .7rem; align-items: flex-start; margin-bottom: .55rem; }
+.a2-carte-num {
+  flex: none; width: 38px; height: 38px; border-radius: 9px;
+  display: grid; place-items: center;
+  background: var(--a2-rouge-clair); color: var(--a2-rouge);
+  font-weight: 800; font-size: .98rem;
+}
+.a2-carte-num--plate { background: var(--a2-bleu-clair); color: var(--a2-bleu); }
+.a2-carte-titres h4 { margin: 0; font-size: 1rem; line-height: 1.25; }
+.a2-carte-titres p { margin: .1rem 0 0; font-size: .82rem; color: var(--a2-gris); }
+
+.a2-carte-couvre {
+  font-size: .76rem; color: var(--a2-bleu); background: var(--a2-bleu-clair);
+  display: inline-block; padding: .12rem .5rem; border-radius: 99px; margin: 0 0 .5rem;
+}
+.a2-carte-obj {
+  margin: 0 0 .6rem; padding-left: 1rem; font-size: .79rem;
+  color: #4a4a55; line-height: 1.5;
+}
+
+.a2-carte-jauge { margin-top: auto; }
+.a2-carte-barre {
+  height: 6px; border-radius: 99px; background: #eeeff3; overflow: hidden;
+}
+.a2-carte-barre > span {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #e8c98b, var(--a2-rouge));
+}
+.a2-carte-meta {
+  display: flex; gap: .6rem; align-items: center; flex-wrap: wrap;
+  font-size: .75rem; color: var(--a2-gris); margin-top: .35rem;
+}
+.a2-carte-pct { margin-left: auto; font-weight: 700; color: var(--a2-encre); }
+
+.a2-carte-pied {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--a2-bord);
+}
+.a2-carte-ouvrir { font-size: .78rem; color: var(--a2-rouge); font-weight: 600;
+  display: inline-flex; align-items: center; gap: .25rem; }
+
+/* ------------------------------- États ---------------------------------- */
+.a2-etat {
+  display: inline-flex; align-items: center; gap: .25rem;
+  font-size: .74rem; font-weight: 600; padding: .16rem .5rem;
+  border-radius: 99px; white-space: nowrap;
+}
+.a2-etat--fini  { background: #e8f5ec; color: #15803d; }
+.a2-etat--cours { background: #fdf6e3; color: #a16207; }
+.a2-etat--neuf  { background: #f2f2f6; color: var(--a2-gris); }
+.a2-etat--vide  { background: #f2f2f6; color: var(--a2-gris); }
+
+/* ------------------------------ Raccourcis ------------------------------ */
+.a2-raccourcis { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: 1.2rem; }
+.a2-raccourci {
+  display: flex; gap: .7rem; align-items: center; text-decoration: none;
+  padding: .75rem .9rem; border-radius: 12px; background: #fff;
+  border: 1px solid var(--a2-bord); color: inherit;
+}
+.a2-raccourci > span { font-size: 1.4rem; }
+.a2-raccourci strong { display: block; font-size: .9rem; }
+.a2-raccourci em { font-style: normal; font-size: .78rem; color: var(--a2-gris); }
+
+/* ------------------------------- Leçon ---------------------------------- */
+.a2-retour {
+  display: inline-flex; align-items: center; gap: .3rem;
+  font-size: .84rem; color: var(--a2-gris); text-decoration: none; margin-bottom: .8rem;
+}
+.a2-retour:hover { color: var(--a2-rouge); }
+
+.a2-lecon-tete, .a2-exo-tete {
+  background: #fff; border: 1px solid var(--a2-bord); border-left: 4px solid var(--a2-rouge);
+  border-radius: var(--a2-rayon); padding: 1rem 1.1rem; margin-bottom: .9rem;
+}
+.a2-exo-tete { border-left-color: var(--a2-bleu); }
+.a2-lecon-rubrique { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem; }
+.a2-puce {
+  font-size: .74rem; font-weight: 600; padding: .16rem .5rem; border-radius: 99px;
+  background: #f2f2f6; color: #4a4a55; display: inline-flex; align-items: center; gap: .25rem;
+}
+.a2-puce--fr { background: var(--a2-rouge-clair); color: var(--a2-rouge); }
+.a2-puce--min { background: #f4f4f7; }
+.a2-puce--fini { background: #e8f5ec; color: #15803d; }
+.a2-puce--exo { background: var(--a2-bleu-clair); color: var(--a2-bleu); }
+.a2-puce--niv { background: #fdf6e3; color: #a16207; }
+.a2-lecon-sous, .a2-exo-sous { color: var(--a2-gris); font-size: .9rem; margin: 0; }
+
+.a2-bloc {
+  background: #fff; border: 1px solid var(--a2-bord); border-radius: var(--a2-rayon);
+  padding: 1rem 1.1rem; margin-bottom: .9rem;
+}
+.a2-bloc > h2 {
+  display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+  padding-bottom: .5rem; border-bottom: 1px solid var(--a2-bord); margin-bottom: .7rem;
+}
+.a2-compte {
+  margin-left: auto; font-size: .74rem; font-weight: 500;
+  color: var(--a2-gris); background: #f4f4f7; padding: .1rem .45rem; border-radius: 99px;
+}
+.a2-bloc--obj { background: linear-gradient(180deg, #fffdf7, #fff); }
+.a2-bloc--resume { background: linear-gradient(180deg, #f7fdf9, #fff); border-color: #cfe8d8; }
+.a2-bloc--erreurs { background: linear-gradient(180deg, #fffafa, #fff); }
+
+.a2-objectifs { margin: 0; padding-left: 1.15rem; line-height: 1.65; font-size: .9rem; }
+.a2-essentiel { margin: .3rem 0 0; padding-left: 1.15rem; line-height: 1.7; font-size: .88rem; }
+.a2-sous-titre { font-size: .92rem; margin: .9rem 0 .4rem; color: #33333d; }
+
+.a2-partie { margin-bottom: 1rem; }
+.a2-partie:last-child { margin-bottom: 0; }
+.a2-partie h3 {
+  font-size: .95rem; color: var(--a2-rouge); margin-bottom: .35rem;
+  padding-left: .55rem; border-left: 3px solid var(--a2-rouge);
+}
+.a2-partie .a2-fr { font-size: .9rem; }
+
+/* Tableaux dans les explications */
+.a2-fr table, .a2-tableau {
+  width: 100%; border-collapse: collapse; font-size: .86rem; margin: .6rem 0;
+}
+.a2-fr table th, .a2-tableau th {
+  text-align: left; background: #f6f6f9; font-weight: 700;
+  padding: .45rem .6rem; border-bottom: 2px solid var(--a2-bord);
+}
+.a2-fr table td, .a2-tableau td {
+  padding: .45rem .6rem; border-bottom: 1px solid #f0f0f4; vertical-align: top;
+}
+.a2-fr table tr:last-child td, .a2-tableau tr:last-child td { border-bottom: none; }
+.a2-tableau-cadre {
+  border: 1px solid var(--a2-bord); border-radius: 10px; overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.a2-tableau-cadre .a2-tableau { margin: 0; }
+.a2-voc-de { white-space: nowrap; }
+.a2-voc-de strong { color: var(--a2-rouge); }
+.a2-voc-fr { color: #33333d; }
+.a2-voc-ex { font-size: .82rem; color: #4a4a55; }
+.a2-voc-ex em { color: var(--a2-gris); font-size: .78rem; }
+.a2-col-fav { width: 40px; text-align: center; }
+
+.a2-fav {
+  background: none; border: none; cursor: pointer; font-size: 1.15rem;
+  color: #c9c9d4; line-height: 1; padding: .1rem .25rem; border-radius: 6px;
+  transition: color .15s, transform .15s;
+}
+.a2-fav:hover { color: var(--a2-or); transform: scale(1.15); }
+.a2-fav.est-favori { color: var(--a2-or); }
+
+/* Prononciation */
+.a2-bloc--pronon { background: linear-gradient(180deg, #f7f9fd, #fff); }
+.a2-pronon { display: grid; gap: .6rem; }
+.a2-pronon-item {
+  display: flex; gap: .8rem; align-items: flex-start;
+  padding: .6rem .7rem; background: #fff; border: 1px solid var(--a2-bord);
+  border-radius: 10px;
+}
+.a2-pronon-son {
+  flex: none; min-width: 62px; text-align: center; font-weight: 800;
+  font-size: 1.05rem; color: var(--a2-bleu); background: var(--a2-bleu-clair);
+  border-radius: 8px; padding: .35rem .4rem;
+}
+.a2-pronon-item .a2-fr { font-size: .86rem; margin: 0 0 .3rem; }
+.a2-pronon-ex { margin: 0; padding-left: 1rem; font-size: .82rem; color: #4a4a55; }
+.a2-pronon-ex li { margin-bottom: .12rem; }
+
+/* Erreurs fréquentes */
+.a2-erreur {
+  border-left: 3px solid #efc7c7; padding: .5rem .8rem; margin-bottom: .6rem;
+  background: #fffafa; border-radius: 0 8px 8px 0;
+}
+.a2-erreur:last-child { margin-bottom: 0; }
+.a2-erreur-paire { display: flex; flex-direction: column; gap: .2rem; margin: 0 0 .35rem; }
+.a2-faux  { color: #b91c1c; font-size: .88rem; }
+.a2-juste { color: #15803d; font-size: .88rem; font-weight: 600; }
+.a2-erreur .a2-fr { font-size: .84rem; color: var(--a2-gris); margin: 0; }
+
+/* Dialogue */
+.a2-bloc--dialogue { background: linear-gradient(180deg, #fbf9ff, #fff); }
+.a2-situation { font-size: .87rem; color: #4a4a55; font-style: italic; }
+.a2-dialogue { display: grid; gap: .5rem; margin: .6rem 0; }
+.a2-replique {
+  background: #fff; border: 1px solid var(--a2-bord); border-radius: 10px;
+  padding: .55rem .8rem;
+}
+.a2-qui {
+  display: inline-block; font-size: .74rem; font-weight: 700; color: var(--a2-bleu);
+  background: var(--a2-bleu-clair); padding: .1rem .45rem; border-radius: 99px;
+  margin-bottom: .25rem;
+}
+.a2-de { font-size: .93rem; font-weight: 500; margin: 0 0 .15rem; }
+.a2-tr { font-size: .84rem; color: var(--a2-gris); margin: 0; }
+.a2-expressions { display: grid; gap: .5rem; }
+.a2-expression {
+  background: #fff; border: 1px solid var(--a2-bord); border-radius: 9px;
+  padding: .5rem .75rem;
+}
+.a2-expression strong { color: var(--a2-rouge); font-size: .88rem; }
+.a2-expression > span { font-size: .84rem; color: #33333d; margin-left: .4rem; }
+.a2-expression .a2-fr { font-size: .81rem; color: var(--a2-gris); margin: .2rem 0 0; }
+
+/* Passerelle + navigation */
+.a2-passerelle {
+  display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between;
+  align-items: center; background: #1b1b22; color: #fff;
+  border-radius: var(--a2-rayon); padding: 1rem 1.1rem; margin-top: 1rem;
+}
+.a2-passerelle h3 { color: #fff; margin: 0 0 .2rem; }
+.a2-passerelle p { color: #c9c9d6; font-size: .86rem; margin: 0; }
+.a2-passerelle .a2-note {
+  background: rgba(255, 255, 255, .07); border-left-color: #e8c98b;
+  color: #d8d8e4; margin: .4rem 0 0;
+}
+.a2-passerelle-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.a2-btn {
+  display: inline-flex; align-items: center; gap: .35rem;
+  border: none; cursor: pointer; font-size: .86rem; font-weight: 600;
+  padding: .55rem .95rem; border-radius: 9px; text-decoration: none;
+  transition: transform .12s, box-shadow .12s, background .15s; font-family: inherit;
+}
+.a2-btn:hover { transform: translateY(-1px); }
+.a2-btn--or { background: #e8c98b; color: #241a00; }
+.a2-btn--or:hover { background: #f0d6a2; box-shadow: 0 6px 16px rgba(232, 201, 139, .3); }
+.a2-btn--fantome {
+  background: transparent; color: #e8e8f0; border: 1px solid rgba(255, 255, 255, .28);
+}
+.a2-btn--fantome:hover { background: rgba(255, 255, 255, .08); }
+.a2-btn:disabled { opacity: .6; cursor: default; transform: none; }
+.a2-btn.est-fini { background: #15803d; color: #fff; }
+.a2-btn.est-lu { background: #fdf6e3; color: #a16207; }
+
+.a2-nav-lecon {
+  display: flex; justify-content: space-between; gap: .7rem; margin-top: 1rem;
+}
+.a2-nav-item {
+  flex: 1; background: #fff; border: 1px solid var(--a2-bord); border-radius: 10px;
+  padding: .6rem .8rem; text-decoration: none; color: inherit;
+}
+.a2-nav-item span { display: block; font-size: .74rem; color: var(--a2-gris); }
+.a2-nav-item strong { font-size: .86rem; }
+.a2-nav-item--droite { text-align: right; }
+
+/* ------------------------------ Exercice -------------------------------- */
+.a2-exo { max-width: 860px; margin: 0 auto; }
+.a2-form { display: grid; gap: .7rem; }
+.a2-question {
+  background: #fff; border: 1px solid var(--a2-bord); border-radius: var(--a2-rayon);
+  padding: .85rem 1rem; margin: 0; transition: border-color .2s, background .2s;
+}
+.a2-question legend {
+  display: flex; gap: .55rem; align-items: flex-start; font-size: .93rem;
+  font-weight: 500; padding: 0; width: 100%; margin-bottom: .55rem;
+}
+.a2-qnum {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .74rem; font-weight: 700;
+  background: var(--a2-bleu-clair); color: var(--a2-bleu);
+}
+.a2-qtexte { flex: 1; }
+
+.a2-choix { display: grid; gap: .4rem; }
+.a2-choix-item {
+  display: flex; align-items: flex-start; gap: .55rem; cursor: pointer;
+  padding: .45rem .65rem; border: 1px solid var(--a2-bord); border-radius: 9px;
+  font-size: .89rem; transition: border-color .15s, background .15s;
+}
+.a2-choix-item:hover { border-color: #c7d6ea; background: #fafcff; }
+.a2-choix-item input { margin-top: .18rem; accent-color: var(--a2-bleu); flex: none; }
+
+.a2-saisie {
+  width: 100%; padding: .55rem .7rem; font-size: .92rem;
+  border: 1px solid var(--a2-bord); border-radius: 9px;
+  font-family: inherit; background: #fff;
+}
+.a2-saisie:focus {
+  outline: none; border-color: var(--a2-bleu);
+  box-shadow: 0 0 0 3px rgba(29, 79, 143, .12);
+}
+
+.a2-question.est-juste { border-color: #86d0a0; background: #f7fdf9; }
+.a2-question.est-faux  { border-color: #eab3b3; background: #fffafa; }
+.a2-feedback {
+  margin: .55rem 0 0; padding: .5rem .65rem; border-radius: 8px;
+  background: #f7f7fa; font-size: .84rem; line-height: 1.55;
+  display: flex; flex-direction: column; gap: .22rem;
+}
+.a2-feedback[hidden] { display: none; }
+.a2-fb-marque { font-weight: 700; font-size: .82rem; }
+.a2-question.est-juste .a2-fb-marque { color: #15803d; }
+.a2-question.est-faux  .a2-fb-marque { color: #b91c1c; }
+.a2-fb-bonne { color: #15803d; }
+.a2-fb-expl { color: #4a4a55; }
+
+.a2-form-pied {
+  display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
+  background: #fff; border: 1px solid var(--a2-bord); border-radius: var(--a2-rayon);
+  padding: .8rem 1rem; position: sticky; bottom: .5rem;
+  box-shadow: 0 -2px 16px rgba(0, 0, 0, .06);
+}
+.a2-form-pied .a2-btn--or { background: var(--a2-bleu); color: #fff; }
+.a2-form-pied .a2-btn--or:hover { background: #16407a; }
+.a2-form-pied .a2-btn--fantome {
+  color: var(--a2-bleu); border-color: #c7d6ea; background: #fff;
+}
+.a2-form-pied .a2-btn--fantome:hover { background: var(--a2-bleu-clair); }
+.a2-score { font-size: .86rem; margin-left: auto; }
+.a2-score strong { font-size: 1rem; }
+.a2-score.est-reussi { color: #15803d; }
+.a2-score.est-rate { color: #b91c1c; }
+
+.a2-tableau--histo { font-size: .82rem; }
+
+/* ------------------------------- Zones ---------------------------------- */
+.a2-zone {
+  background: #fff; border: 1px solid var(--a2-bord); border-radius: var(--a2-rayon);
+  padding: 1rem 1.1rem; margin-bottom: .9rem;
+}
+.a2-zone--lecon { border-top: 3px solid var(--a2-rouge); }
+.a2-zone--exo { border-top: 3px solid var(--a2-bleu); }
+.a2-zone-tete { display: flex; gap: .7rem; align-items: center; margin-bottom: .7rem; }
+.a2-zone-ic {
+  flex: none; width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center; font-size: 1.15rem;
+}
+.a2-zone--lecon .a2-zone-ic { background: var(--a2-rouge-clair); color: var(--a2-rouge); }
+.a2-zone--exo .a2-zone-ic { background: var(--a2-bleu-clair); color: var(--a2-bleu); }
+.a2-zone-tete > div { flex: 1; min-width: 0; }
+.a2-zone-tete h3 { margin: 0; font-size: .98rem; }
+.a2-zone-tete p { margin: .1rem 0 0; font-size: .8rem; color: var(--a2-gris); }
+.a2-zone-nb {
+  flex: none; font-size: .8rem; font-weight: 700;
+  background: #f4f4f7; padding: .2rem .55rem; border-radius: 99px; color: var(--a2-gris);
+}
+
+.a2-liste { display: grid; gap: .45rem; }
+.a2-ligne {
+  display: flex; align-items: center; gap: .6rem; text-decoration: none;
+  color: inherit; padding: .6rem .7rem; border: 1px solid var(--a2-bord);
+  border-radius: 10px; transition: border-color .15s, transform .12s, background .15s;
+}
+.a2-ligne:hover { border-color: #d8d8e2; transform: translateX(2px); background: #fcfcfe; }
+.a2-ligne-num {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .76rem; font-weight: 700;
+  background: var(--a2-rouge-clair); color: var(--a2-rouge);
+}
+.a2-ligne-num--exo { border-radius: 7px; background: var(--a2-bleu-clair); color: var(--a2-bleu); }
+.a2-ligne-texte { flex: 1; min-width: 0; }
+.a2-ligne-texte strong { display: block; font-size: .89rem; line-height: 1.3; }
+.a2-ligne-texte em {
+  font-style: normal; font-size: .78rem; color: var(--a2-gris);
+  display: block; margin-top: .1rem;
+}
+.a2-ligne-meta { font-size: .76rem; color: var(--a2-gris); flex: none; }
+
+/* ------------------------------ Responsive ------------------------------ */
+@media (max-width: 760px) {
+  .a2-espaces { grid-template-columns: 1fr; }
+  .a2-raccourcis { grid-template-columns: 1fr; }
+  .a2-hero-chiffres { width: 100%; }
+  .a2-chiffre { flex: 1; min-width: 0; }
+  .a2-hero-titre h2 { font-size: 1.15rem; }
+  .a2-page h1 { font-size: 1.25rem; }
+  .a2-lecon-tete, .a2-exo-tete, .a2-bloc, .a2-zone { padding: .85rem .9rem; }
+  .a2-ligne { flex-wrap: wrap; }
+  .a2-ligne-meta { order: 3; }
+  .a2-pronon-item { flex-direction: column; gap: .5rem; }
+  .a2-pronon-son { min-width: 0; align-self: flex-start; }
+  .a2-passerelle { flex-direction: column; align-items: stretch; }
+  .a2-passerelle-actions { flex-direction: column; }
+  .a2-passerelle-actions .a2-btn { justify-content: center; }
+  .a2-nav-lecon { flex-direction: column; }
+  .a2-form-pied { position: static; }
+  .a2-score { margin-left: 0; width: 100%; }
+  .a2-grille { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 420px) {
+  .a2-hero { padding: .9rem; }
+  .a2-hero-badge { width: 44px; height: 44px; font-size: 1rem; }
+  .a2-chiffre { padding: .4rem .5rem; }
+  .a2-chiffre strong { font-size: 1rem; }
+  .a2-carte-titres h4 { font-size: .94rem; }
+}
+
+@media print {
+  .a2-espaces, .a2-passerelle, .a2-nav-lecon, .a2-form-pied, .a2-fav { display: none; }
+  .a2-bloc, .a2-hero { break-inside: avoid; box-shadow: none; }
+}
+
+/* ==========================================================================
+   Point d'entrée dans la page « Cours » — build 1.056.0
+   Il doit être visible sans faire défiler la page : c'est la porte du
+   programme A2 complet.
+   ========================================================================== */
+.a2-entree {
+  display: flex; align-items: center; gap: .9rem; text-decoration: none;
+  background: linear-gradient(135deg, #1b1b22, #3a1c1f);
+  color: #fff; border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1rem;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .16);
+  border: 1px solid rgba(255, 255, 255, .08);
+  transition: transform .15s, box-shadow .15s;
+}
+.a2-entree:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .22); }
+.a2-entree-ic {
+  flex: none; width: 46px; height: 46px; border-radius: 11px;
+  display: grid; place-items: center; font-size: 1.4rem;
+  background: rgba(232, 201, 139, .16);
+}
+.a2-entree-texte { flex: 1; min-width: 0; }
+.a2-entree-texte strong { display: block; font-size: 1rem; color: #fff; }
+.a2-entree-texte em {
+  font-style: normal; font-size: .8rem; color: #c9c9d6;
+}
+.a2-entree-cta {
+  flex: none; font-size: .82rem; font-weight: 700; color: #241a00;
+  background: #e8c98b; padding: .4rem .8rem; border-radius: 8px;
+}
+@media (max-width: 520px) {
+  .a2-entree { flex-wrap: wrap; }
+  .a2-entree-cta { width: 100%; text-align: center; }
+}
+
+/* ---------------------------------------------------------------------------
+   Carte d'entrée du parcours A2.1 — page « Mes cours d'allemand ».
+   Reprend la forme de la carte A1, avec une accentuation propre.
+   --------------------------------------------------------------------------- */
+.a2-entree {
+  display: flex; align-items: center; gap: .9rem; text-decoration: none;
+  background: linear-gradient(135deg, #102a2b, #123f3a);
+  color: #fff; border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1rem;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .16);
+  border: 1px solid rgba(255, 255, 255, .08);
+  transition: transform .15s, box-shadow .15s;
+}
+.a2-entree:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .22); }
+.a2-entree-ic {
+  flex: none; width: 46px; height: 46px; border-radius: 11px;
+  display: grid; place-items: center; font-size: 1.4rem;
+  background: rgba(94, 234, 212, .16);
+}
+.a2-entree-texte { flex: 1; min-width: 0; }
+.a2-entree-texte strong { display: block; font-size: 1rem; color: #fff; }
+.a2-entree-texte em { font-style: normal; font-size: .8rem; color: #c9c9d6; }
+.a2-entree-cta {
+  flex: none; font-size: .82rem; font-weight: 700; color: #04211d;
+  background: #5eead4; padding: .4rem .8rem; border-radius: 8px;
+}
+@media (max-width: 520px) {
+  .a2-entree { flex-wrap: wrap; }
+  .a2-entree-cta { width: 100%; text-align: center; }
+}

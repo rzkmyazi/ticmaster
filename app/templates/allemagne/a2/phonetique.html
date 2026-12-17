@@ -1,0 +1,99 @@
+{% extends "allemagne/a2/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# HÖREN UND AUSSPRACHE — écoute et prononciation.
+   Règle absolue : aucun faux bouton audio. Aucun fichier audio du manuel
+   n'est fourni avec cette intégration ; la section propose donc des activités
+   écrites et une prononciation indicative, clairement identifiées. #}
+
+{% block page_title %}HÖREN UND AUSSPRACHE · A2.1{% endblock %}
+{% block a2_espaces %}{% endblock %}
+
+{% block a2_contenu %}
+<section class="a2-bloc a2-bloc--intro">
+  <h2><span aria-hidden="true">🎧</span> HÖREN UND AUSSPRACHE — Écoute et prononciation</h2>
+  <p class="a2-fr">
+    Le manuel de référence contient des textes audio et des exercices de
+    phonétique. <strong>Aucun fichier audio ni vidéo n'a été fourni</strong> avec
+    cette intégration : cette section ne crée donc <strong>aucun bouton audio
+    factice</strong>. Elle propose des activités écrites et des conseils de
+    prononciation indicative, à utiliser avec un locuteur natif ou un
+    enregistrement libre de droits de ton choix.
+  </p>
+</section>
+
+{% if module %}
+<section class="a2-zone a2-zone--lecon" style="margin-top:1rem">
+  <header class="a2-zone-tete">
+    <span class="a2-zone-ic" aria-hidden="true">{{ icon('book-open', 22) }}</span>
+    <div><h3>{{ module.titre_de }}</h3><p>{{ module.titre_fr }}</p></div>
+  </header>
+  <div class="a2-liste">
+    {% for l in module.lecons %}
+    <a class="a2-ligne" href="{{ url_for('a2.lecon', cle=l.cle) }}">
+      <span class="a2-ligne-num">{{ loop.index }}</span>
+      <span class="a2-ligne-texte"><strong>{{ l.titre_de }}</strong><em>{{ l.titre_fr }}</em></span>
+      <span class="a2-ligne-meta">{{ l.minutes }} min</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="a2-zone a2-zone--exo" style="margin-top:1rem">
+  <header class="a2-zone-tete">
+    <span class="a2-zone-ic" aria-hidden="true">{{ icon('edit', 22) }}</span>
+    <div><h3>Activités d'écoute et de prononciation</h3>
+         <p>Compréhension de dialogues, reconnaissance de mots, répétition.</p></div>
+  </header>
+  <div class="a2-liste">
+    {% for ex in module.exercices %}
+    <a class="a2-ligne a2-ligne--exo" href="{{ url_for('a2.exercice', cle=ex.cle) }}">
+      <span class="a2-ligne-num a2-ligne-num--exo">{{ icon('edit', 13) }}</span>
+      <span class="a2-ligne-texte">
+        <strong>{{ ex.consigne }}</strong>
+        <em>{{ ex.type|replace('_', ' ') }} · {{ ex.palier }}</em>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="a2-note">La section d'écoute sera disponible dès l'unité chargée.</p>
+{% endif %}
+
+<section class="a2-bloc a2-bloc--pronon" style="margin-top:1rem">
+  <h2><span aria-hidden="true">🔊</span> Prononciation indicative</h2>
+  <p class="a2-note">
+    Les transcriptions entre crochets sont des <em>approches</em> du son en
+    français, pas des notations phonétiques officielles. Aucune ne remplace
+    l'oreille d'un locuteur natif.
+  </p>
+  <div class="a2-pronon">
+    <div class="a2-pronon-item">
+      <div class="a2-pronon-son">ch doux [ich]</div>
+      <div><p class="a2-fr">Souffler doucement derrière les dents, comme un « ch » léger.</p>
+        <ul class="a2-pronon-ex"><li>ich, mich, Licht, richtig</li></ul></div>
+    </div>
+    <div class="a2-pronon-item">
+      <div class="a2-pronon-son">ch dur [ach]</div>
+      <div><p class="a2-fr">Racler doucement le fond de la gorge.</p>
+        <ul class="a2-pronon-ex"><li>Bach, ach, machen, Sprache</li></ul></div>
+    </div>
+    <div class="a2-pronon-item">
+      <div class="a2-pronon-son">ü [u arrondi]</div>
+      <div><p class="a2-fr">Lèvres arrondies vers l'avant, comme le « u » français.</p>
+        <ul class="a2-pronon-ex"><li>üben, für, Prüfung, grün</li></ul></div>
+    </div>
+    <div class="a2-pronon-item">
+      <div class="a2-pronon-son">ö [eu fermé]</div>
+      <div><p class="a2-fr">Comme le « eu » de « peu », mais plus fermé.</p>
+        <ul class="a2-pronon-ex"><li>schön, können, glücklich, Höflichkeit</li></ul></div>
+    </div>
+    <div class="a2-pronon-item">
+      <div class="a2-pronon-son">ß [s long]</div>
+      <div><p class="a2-fr">Un « s » long, jamais un « b ».</p>
+        <ul class="a2-pronon-ex"><li>groß, heißen, weiß, Straße</li></ul></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

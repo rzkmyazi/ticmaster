@@ -78,6 +78,19 @@ PAGES_ALLEMAGNE = [
     "/allemagne/a1/exercices",
     "/allemagne/a1/progression",
     "/allemagne/a1/favoris",
+    # Build 1.062.0 — PARCOURS A2.1 : ses pages entrent dans le balayage, elles
+    # sont donc vérifiées pour les sept rôles comme les autres. Un compte qui
+    # n'a pas le niveau A2 reçoit un 403 lisible (jamais un 500) ; les pages à
+    # clé (`/lecon/<cle>`, `/exercice/<cle>`…) restent hors liste, comme pour
+    # le B1 et le A1, et sont couvertes par `tests/test_a2_1062.py`.
+    "/allemagne/a2/",
+    "/allemagne/a2/lecons",
+    "/allemagne/a2/exercices",
+    "/allemagne/a2/evaluations",
+    "/allemagne/a2/progression",
+    "/allemagne/a2/favoris",
+    "/allemagne/a2/revisions",
+    "/allemagne/a2/phonetique",
 ]
 
 

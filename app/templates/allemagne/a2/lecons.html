@@ -1,0 +1,39 @@
+{% extends "allemagne/a2/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# ESPACE LEÇON — toutes les leçons, unité par unité. Aucun exercice. #}
+
+{% block page_title %}Leçons d'allemand A2.1{% endblock %}
+{% block a2_espaces %}{% endblock %}
+
+{% block a2_contenu %}
+{% for bloc in modules %}
+<section class="a2-zone a2-zone--lecon" style="margin-top:1rem">
+  <header class="a2-zone-tete">
+    <span class="a2-zone-ic" aria-hidden="true">{{ icon('book-open', 22) }}</span>
+    <div>
+      <h3>Unité {{ bloc.module.numero }} — {{ bloc.module.titre_de }}</h3>
+      <p>{{ bloc.module.titre_fr }}</p>
+    </div>
+    <span class="a2-zone-nb">{{ bloc.faites }}/{{ bloc.lecons|length }}</span>
+  </header>
+  <div class="a2-liste">
+    {% for item in bloc.lecons %}
+    {% set l = item.lecon %}{% set p = item.progression %}
+    <a class="a2-ligne" href="{{ url_for('a2.lecon', cle=l.cle) }}">
+      <span class="a2-ligne-num">{{ loop.index }}</span>
+      <span class="a2-ligne-texte">
+        <strong>{{ l.titre_de }}</strong><em>{{ l.titre_fr }}</em>
+      </span>
+      <span class="a2-ligne-meta">{{ l.minutes }} min</span>
+      {% if p and p.terminee %}<span class="a2-etat a2-etat--fini">{{ icon('check', 12) }} Terminée</span>
+      {% elif p and p.lue %}<span class="a2-etat a2-etat--cours">Lue</span>
+      {% else %}<span class="a2-etat a2-etat--neuf">À lire</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="a2-note">Les leçons paraîtront unité par unité.</p>
+{% endfor %}
+{% endblock %}

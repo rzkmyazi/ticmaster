@@ -1,0 +1,32 @@
+{#- ============================================================================
+    PATCH — page « Mes cours d'allemand » (app/templates/allemagne/cours.html)
+
+    Ajoute la carte d'entrée du parcours A2.1, immédiatement après la carte A1.
+    Aucun autre contenu n'est modifié : les leçons historiques A1/B1/B2/AUP
+    restent en dessous, intactes.
+
+    1) Feuille de style : le bloc <link> doit charger a2.css en plus de a1.css.
+
+    ANCIEN :
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/a1.css') }}">
+    NOUVEAU :
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/a1.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/a2.css') }}">
+
+    2) Carte d'entrée : à coller juste après la balise
+       <a class="a1-entree" ...>…</a> et avant {% for niveau in etat.niveaux %}.
+
+    {% if acces_a2 %}
+    <a class="a2-entree" href="{{ url_for('a2.accueil') }}">
+      <span class="a2-entree-ic" aria-hidden="true">📗</span>
+      <span class="a2-entree-texte">
+        <strong>Parcours A2.1 complet — 14 unités</strong>
+        <em>Leçons · Exercices · Révisions · Évaluations · Prononciation</em>
+      </span>
+      <span class="a2-entree-cta">Ouvrir →</span>
+    </a>
+    {% endif %}
+
+    La variable `acces_a2` doit être fournie par le blueprint allemagne :
+    voir patches/allemagne_bp.py.
+    ============================================================================ #}

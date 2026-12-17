@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+
+{# Page de refus — un compte A1 ou B1 ne doit jamais voir le programme A2. #}
+
+{% block title %}Accès réservé · A2.1{% endblock %}
+{% block content %}
+<div class="a2-page" style="max-width:720px;margin:3rem auto;padding:0 1rem">
+  <section class="a2-bloc a2-bloc--erreurs">
+    <h1 style="margin-top:0">{{ titre }}</h1>
+    <p class="a2-fr">{{ message }}</p>
+    <p class="a2-note">Espace concerné : {{ espace }}.</p>
+    <p><a class="a2-btn a2-btn--or" href="{{ url_for('allemagne.mes_cours') }}">
+      {{ icon('arrow-left', 15) }} Retour à mes cours</a></p>
+  </section>
+</div>
+{% endblock %}

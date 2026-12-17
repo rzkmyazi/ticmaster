@@ -104,6 +104,21 @@ def create_app(config_object: str | None = None) -> Flask:
                     except Exception:  # pragma: no cover
                         app.logger.exception("Chargement du parcours A1 ignoré")
 
+                # Build 1.062.0 — contenu du parcours A2.1. Mêmes garanties :
+                # idempotent, non destructeur, progression jamais touchée.
+                if not app.config.get("TESTING"):
+                    try:
+                        from .a2_chargement import charger_programme as charger_a2
+
+                        bilan_a2 = charger_a2()
+                        app.logger.info(
+                            "Parcours A2.1 chargé : %s modules, %s leçons, "
+                            "%s exercices, %s évaluations",
+                            bilan_a2.get("modules"), bilan_a2["lecons"],
+                            bilan_a2["exercices"], bilan_a2["evaluations"])
+                    except Exception:  # pragma: no cover
+                        app.logger.exception("Chargement du parcours A2.1 ignoré")
+
                 # Build 1.059.0 — compte de vérification du parcours A1.
                 # Jamais actif pendant les tests ; sans mot de passe dans
                 # l'environnement, le module ne fait rien du tout.
@@ -435,6 +450,14 @@ def create_app(config_object: str | None = None) -> Flask:
     # propres : rien de l'existant n'est modifié.
     from .blueprints.a1 import bp as a1_bp
     app.register_blueprint(a1_bp)
+
+    # Build 1.062.0 — PARCOURS D'ALLEMAND A2.1 : les quatorze unités du manuel
+    # Pluspunkt Deutsch (Leben in Deutschland, Teilband 1), les stations de
+    # révision et HÖREN UND AUSSPRACHE, sous /allemagne/a2. Tables propres
+    # (`a2_`), gabarits propres, garde d'accès par niveau : rien de l'existant
+    # n'est modifié.
+    from .blueprints.a2 import bp as a2_bp
+    app.register_blueprint(a2_bp)
 
     # Build 1.040.0 — GESTION DES ÉTUDIANTS DEUTSCH : espace Super Admin
     # (création, rôle, niveau, autorisations exceptionnelles, suspension).
