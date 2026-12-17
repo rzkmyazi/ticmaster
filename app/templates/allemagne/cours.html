@@ -80,6 +80,22 @@
   </p>
   {% endif %}
 
+  {#- Build 1.062.0 — LE PARCOURS A2.1, à l'endroit où l'élève A2 le cherche :
+      dans son propre niveau, juste au-dessus des sept leçons historiques. La
+      carte de tête de page reste ; celle-ci évite de la manquer sur téléphone.
+      Le lien n'apparaît que pour les comptes autorisés (`acces_a2`) : A1, B1
+      et B2 ne le voient pas, et la route elle-même répond 403 de toute façon. -#}
+  {% if acces_a2 and niveau.meta.cle == 'A2' %}
+  <a class="a2-entree a2-entree--dans-niveau" href="{{ url_for('a2.accueil') }}">
+    <span class="a2-entree-ic" aria-hidden="true">📗</span>
+    <span class="a2-entree-texte">
+      <strong>Parcours A2.1 « Leben in Deutschland » — 14 unités</strong>
+      <em>57 leçons · 304 exercices · 19 évaluations · prononciation</em>
+    </span>
+    <span class="a2-entree-cta">Ouvrir →</span>
+  </a>
+  {% endif %}
+
   <ul class="de-lecons" style="margin-top:.7rem">
     {% for item in niveau.lecons %}
     <li>

@@ -529,42 +529,12 @@
   .a2-bloc, .a2-hero { break-inside: avoid; box-shadow: none; }
 }
 
-/* ==========================================================================
-   Point d'entrée dans la page « Cours » — build 1.056.0
-   Il doit être visible sans faire défiler la page : c'est la porte du
-   programme A2 complet.
-   ========================================================================== */
-.a2-entree {
-  display: flex; align-items: center; gap: .9rem; text-decoration: none;
-  background: linear-gradient(135deg, #1b1b22, #3a1c1f);
-  color: #fff; border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1rem;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, .16);
-  border: 1px solid rgba(255, 255, 255, .08);
-  transition: transform .15s, box-shadow .15s;
-}
-.a2-entree:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .22); }
-.a2-entree-ic {
-  flex: none; width: 46px; height: 46px; border-radius: 11px;
-  display: grid; place-items: center; font-size: 1.4rem;
-  background: rgba(232, 201, 139, .16);
-}
-.a2-entree-texte { flex: 1; min-width: 0; }
-.a2-entree-texte strong { display: block; font-size: 1rem; color: #fff; }
-.a2-entree-texte em {
-  font-style: normal; font-size: .8rem; color: #c9c9d6;
-}
-.a2-entree-cta {
-  flex: none; font-size: .82rem; font-weight: 700; color: #241a00;
-  background: #e8c98b; padding: .4rem .8rem; border-radius: 8px;
-}
-@media (max-width: 520px) {
-  .a2-entree { flex-wrap: wrap; }
-  .a2-entree-cta { width: 100%; text-align: center; }
-}
-
 /* ---------------------------------------------------------------------------
-   Carte d'entrée du parcours A2.1 — page « Mes cours d'allemand ».
-   Reprend la forme de la carte A1, avec une accentuation propre.
+   Cartes d'entrée du parcours A2.1 — page « Mes cours d'allemand » (build 1.062.0)
+   Deux emplacements, même forme que la carte A1, avec une accentuation propre :
+     · en tête de page, au-dessus des niveaux ;
+     · dans le bloc du niveau A2, juste au-dessus des leçons historiques, là où
+       l'élève cherche son cours.
    --------------------------------------------------------------------------- */
 .a2-entree {
   display: flex; align-items: center; gap: .9rem; text-decoration: none;
@@ -591,3 +561,6 @@
   .a2-entree { flex-wrap: wrap; }
   .a2-entree-cta { width: 100%; text-align: center; }
 }
+
+/* Entrée placée dans le bloc du niveau A2 (sous la barre de progression). */
+.a2-entree--dans-niveau { margin: .85rem 0 .2rem; }
