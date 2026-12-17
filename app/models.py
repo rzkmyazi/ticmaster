@@ -2108,3 +2108,14 @@ from . import b1_models  # noqa: E402,F401  (import pour effet de bord)
 # modèle existant. Aucun compte, aucune progression n'est concerné.
 # ---------------------------------------------------------------------------
 from . import a1_models  # noqa: E402,F401  (import pour effet de bord)
+
+# ---------------------------------------------------------------------------
+# Build 1.062.0 — PARCOURS D'ALLEMAND A2.1 (14 unités + 4 stations).
+# Même principe que pour le A1 et le B1 : les tables sont préfixées `a2_`, et
+# l'import en fin de fichier les inscrit dans les métadonnées de `db`. Sans
+# cette ligne, `create_all()` — appelé par `ensure_schema()` pendant
+# `create_app()` — ignorerait les neuf tables `a2_*` : le chargeur échouerait
+# silencieusement au démarrage et le parcours resterait vide. Aucun modèle
+# existant ne change, aucune donnée n'est touchée.
+# ---------------------------------------------------------------------------
+from . import a2_models  # noqa: E402,F401  (import pour effet de bord)

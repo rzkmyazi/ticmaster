@@ -3,6 +3,7 @@
 {% block head_extra %}
 {{ super() }}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/a1.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/a2.css') }}">
 {% endblock %}
 
 {% block title %}Mes cours d'allemand{% endblock %}
@@ -35,6 +36,16 @@
   </span>
   <span class="a1-entree-cta">Ouvrir →</span>
 </a>
+{% if acces_a2 %}
+<a class="a2-entree" href="{{ url_for('a2.accueil') }}">
+  <span class="a2-entree-ic" aria-hidden="true">📗</span>
+  <span class="a2-entree-texte">
+    <strong>Parcours A2.1 complet — 14 unités</strong>
+    <em>Leçons · Exercices · Révisions · Évaluations · Prononciation</em>
+  </span>
+  <span class="a2-entree-cta">Ouvrir →</span>
+</a>
+{% endif %}
 
 {% for niveau in etat.niveaux %}
 <section class="de-bloc de-niveau" id="niveau-{{ niveau.meta.cle }}">
@@ -67,6 +78,22 @@
     {% endif %}
     <a href="{{ url_for('allemagne.progression') }}">Voir ma progression →</a>
   </p>
+  {% endif %}
+
+  {#- Build 1.062.0 — LE PARCOURS A2.1, à l'endroit où l'élève A2 le cherche :
+      dans son propre niveau, juste au-dessus des sept leçons historiques. La
+      carte de tête de page reste ; celle-ci évite de la manquer sur téléphone.
+      Le lien n'apparaît que pour les comptes autorisés (`acces_a2`) : A1, B1
+      et B2 ne le voient pas, et la route elle-même répond 403 de toute façon. -#}
+  {% if acces_a2 and niveau.meta.cle == 'A2' %}
+  <a class="a2-entree a2-entree--dans-niveau" href="{{ url_for('a2.accueil') }}">
+    <span class="a2-entree-ic" aria-hidden="true">📗</span>
+    <span class="a2-entree-texte">
+      <strong>Parcours A2.1 « Leben in Deutschland » — 14 unités</strong>
+      <em>57 leçons · 304 exercices · 19 évaluations · prononciation</em>
+    </span>
+    <span class="a2-entree-cta">Ouvrir →</span>
+  </a>
   {% endif %}
 
   <ul class="de-lecons" style="margin-top:.7rem">

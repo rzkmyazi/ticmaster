@@ -1,0 +1,87 @@
+{% extends "allemagne/a2/_base.html" %}
+{% from "macros.html" import icon %}
+
+{% block page_title %}Ma progression A2.1{% endblock %}
+{% block a2_espaces %}{% endblock %}
+
+{% block a2_contenu %}
+<section class="a2-zone">
+  <header class="a2-zone-tete">
+    <span class="a2-zone-ic" aria-hidden="true">📈</span>
+    <div><h3>Ma progression</h3><p>Unité par unité — uniquement la mienne.</p></div>
+  </header>
+  <div class="a2-tableau-cadre">
+    <table class="a2-tableau">
+      <thead>
+        <tr><th>Unité</th><th>Leçons</th><th>Exercices</th><th>Avancement</th></tr>
+      </thead>
+      <tbody>
+        {% for m in etat.unites %}
+        <tr>
+          <td><strong>{{ m.titre_de }}</strong><br><em>{{ m.titre_fr }}</em></td>
+          <td>{{ m.faites }}/{{ m.nb_lecons }}</td>
+          <td>{{ m.reussis }}/{{ m.nb_exercices }}</td>
+          <td>
+            <div class="a2-carte-barre"><span style="width:{{ m.part }}%"></span></div>
+            <span class="a2-carte-pct">{{ m.part }} %</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if evals %}
+<section class="a2-zone" style="margin-top:1rem">
+  <header class="a2-zone-tete">
+    <span class="a2-zone-ic" aria-hidden="true">📝</span>
+    <div><h3>Mes évaluations</h3><p>Historiques par compétence.</p></div>
+  </header>
+  <div class="a2-tableau-cadre">
+    <table class="a2-tableau a2-tableau--histo">
+      <thead><tr><th>Date</th><th>Évaluation</th><th>Compétence</th><th>Score</th></tr></thead>
+      <tbody>
+        {% for h in evals %}
+        <tr>
+          <td>{{ h.fait_le.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td><code>{{ h.evaluation_cle }}</code></td>
+          <td>{{ h.competence }}</td>
+          <td><strong>{{ h.score }}/{{ h.total }}</strong> ({{ h.pourcentage }} %)</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="a2-zone" style="margin-top:1rem">
+  <header class="a2-zone-tete">
+    <span class="a2-zone-ic" aria-hidden="true">🕘</span>
+    <div><h3>Mes trente dernières tentatives</h3>
+         <p>Chaque essai est conservé : c'est le meilleur score qui compte.</p></div>
+  </header>
+  {% if historique %}
+  <div class="a2-tableau-cadre">
+    <table class="a2-tableau a2-tableau--histo">
+      <thead><tr><th>Date</th><th>Exercice</th><th>Score</th><th>Résultat</th></tr></thead>
+      <tbody>
+        {% for h in historique %}
+        <tr>
+          <td>{{ h.fait_le.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td><code>{{ h.exercice_cle }}</code></td>
+          <td><strong>{{ h.score }}/{{ h.total }}</strong> ({{ h.pourcentage }} %)</td>
+          <td>{% if h.reussite %}<span class="a2-etat a2-etat--fini">Réussi</span>
+              {% else %}<span class="a2-etat a2-etat--cours">À revoir</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="a2-note">Aucune tentative pour le moment. Commence par un exercice :
+    <a href="{{ url_for('a2.exercices') }}">voir les exercices</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

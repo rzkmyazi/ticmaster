@@ -1,0 +1,57 @@
+{% extends "allemagne/a2/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# Évaluations : fin d'unité, fin de station, bilan global A2.1. #}
+
+{% block page_title %}Évaluations · A2.1{% endblock %}
+{% block a2_espaces %}{% endblock %}
+
+{% block a2_contenu %}
+<div class="a2-section-tete">
+  <h3><span aria-hidden="true">📝</span> Les évaluations du programme A2.1</h3>
+  <p>Quatre compétences : HÖREN, LESEN, SCHREIBEN, SPRECHEN. Note, pourcentage,
+     points maîtrisés, points à améliorer et historique des tentatives.</p>
+</div>
+
+{% set genres = {'unite': 'Évaluations d’unité', 'station': 'Évaluations de station',
+                 'global': 'Bilan général'} %}
+{% for cle, titre in genres.items() %}
+{% set liste = evaluations|selectattr('genre', 'equalto', cle)|list %}
+{% if liste %}
+<div class="a2-section-tete" style="margin-top:1.5rem">
+  <h4>{{ titre }}</h4>
+</div>
+<div class="a2-grille">
+  {% for ev in liste %}
+  <article class="a2-carte a2-carte--neuf">
+    <a class="a2-carte-lien" href="{{ url_for('a2.evaluation', cle=ev.cle) }}">
+      <header class="a2-carte-tete">
+        <span class="a2-carte-num a2-carte-num--plate" aria-hidden="true">📝</span>
+        <div class="a2-carte-titres">
+          <h4>{{ ev.titre }}</h4>
+          <p>{{ ev.genre }}</p>
+        </div>
+      </header>
+      <div class="a2-carte-jauge">
+        <div class="a2-carte-meta">
+          <span>{{ ev.points }} points</span>
+          <span class="a2-carte-ouvrir">Ouvrir {{ icon('arrow-right', 13) }}</span>
+        </div>
+      </div>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+
+<section class="a2-bloc a2-bloc--resume" style="margin-top:2rem">
+  <h2><span aria-hidden="true">🎓</span> Attestation interne TIC MASTER</h2>
+  <p class="a2-fr">
+    Le programme A2.1 délivre une <strong>attestation interne TIC MASTER</strong>,
+    remise à l'élève après le bilan global. Ce n'est <strong>pas</strong> un
+    certificat officiel reconnu par une institution externe : il atteste du
+    travail réalisé sur la plateforme.
+  </p>
+</section>
+{% endblock %}

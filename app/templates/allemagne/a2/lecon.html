@@ -1,0 +1,297 @@
+{% extends "allemagne/a2/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# ==========================================================================
+   ESPACE LEÇON — la théorie seule.
+   Aucune question, aucune correction : les exercices de cette leçon sont
+   seulement *signalés* par un compteur, jamais affichés ici.
+   ========================================================================== #}
+
+{% block page_title %}{{ lecon.titre_de }} · A2.1{% endblock %}
+
+{% block a2_bandeau %}{% endblock %}
+{% block a2_espaces %}
+<a class="a2-retour" href="{{ url_for('a2.lecons') }}">{{ icon('arrow-left', 15) }} Toutes les leçons</a>
+{% endblock %}
+
+{% block a2_contenu %}
+<article class="a2-lecon">
+
+  {# ---------- En-tête de la leçon --------------------------------------- #}
+  <header class="a2-lecon-tete">
+    <div class="a2-lecon-rubrique">
+      <span class="a2-puce">Unité {{ module.numero }}</span>
+      <span class="a2-puce a2-puce--fr">{{ module.titre_fr }}</span>
+      <span class="a2-puce a2-puce--min">{{ icon('clock', 12) }} {{ lecon.minutes }} min</span>
+      {% if progression and progression.terminee %}
+      <span class="a2-puce a2-puce--fini">{{ icon('check', 12) }} Terminée</span>
+      {% endif %}
+    </div>
+    <h1>{{ lecon.titre_de }}</h1>
+    <p class="a2-lecon-sous">{{ lecon.titre_fr }}</p>
+  </header>
+
+  {# ---------- Objectifs ------------------------------------------------ #}
+  {% if corps.objectifs %}
+  <section class="a2-bloc a2-bloc--obj">
+    <h2><span aria-hidden="true">🎯</span> Objectifs de la leçon</h2>
+    <ul class="a2-objectifs">{% for o in corps.objectifs %}<li>{{ o }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {# ---------- Introduction -------------------------------------------- #}
+  {% if corps.intro %}
+  <section class="a2-bloc a2-bloc--intro">
+    <h2><span aria-hidden="true">📌</span> Introduction</h2>
+    <p class="a2-fr">{{ corps.intro|de_gras }}</p>
+  </section>
+  {% endif %}
+
+  {# ---------- Grammaire expliquée en français ------------------------ #}
+  {% if corps.grammaire %}
+  <section class="a2-bloc">
+    <h2><span aria-hidden="true">📖</span> Grammaire expliquée en français
+      <span class="a2-compte">{{ corps.grammaire|length }} point{{ 's' if corps.grammaire|length > 1 }}</span></h2>
+    {% for g in corps.grammaire %}
+    <div class="a2-partie">
+      <h3>{{ g.titre }}</h3>
+      <div class="a2-fr">{{ g.texte|de_gras }}</div>
+
+      {% if g.tableau %}
+      <div class="a2-tableau-cadre">
+        <table class="a2-tableau">
+          <thead>
+            <tr>{% for h in g.tableau.entetes %}<th scope="col">{{ h }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for ligne in g.tableau.lignes %}
+            <tr>{% for c in ligne %}<td>{{ c }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% if g.exemples %}
+      <h4 class="a2-sous-titre">Exemples traduits</h4>
+      <ul class="a2-exemples">
+        {% for e in g.exemples %}
+        <li>
+          <strong>{{ e[0] }}</strong>
+          <span class="a2-fr">→ {{ e[1] }}</span>
+          {% if e[2] %}<em class="a2-note">{{ e[2] }}</em>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if g.erreurs %}
+      <h4 class="a2-sous-titre">Erreurs fréquentes à éviter</h4>
+      <div class="a2-erreurs">
+        {% for e in g.erreurs %}
+        <p class="a2-erreur-paire">
+          <span class="a2-faux">✗ {{ e[0] }}</span>
+          <span class="a2-juste">✓ {{ e[1] }}</span>
+        </p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if g.comparaison %}
+      <p class="a2-comparaison"><strong>Comparer avec le français :</strong> {{ g.comparaison }}</p>
+      {% endif %}
+      {% if g.conseil %}
+      <p class="a2-conseil"><strong>Conseil de mémorisation :</strong> {{ g.conseil }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {# ---------- Vocabulaire -------------------------------------------- #}
+  {% if corps.vocabulaire %}
+  <section class="a2-bloc">
+    <h2><span aria-hidden="true">🗂️</span> Vocabulaire détaillé
+      <span class="a2-compte">{{ corps.vocabulaire|length }} mots</span></h2>
+    <p class="a2-note">
+      Pour chaque nom : <strong>article + pluriel</strong>. Pour chaque verbe :
+      infinitif, traduction, exemple. Clique sur le ☆ pour ranger un mot dans
+      tes mots difficiles.
+    </p>
+    <div class="a2-tableau-cadre">
+      <table class="a2-tableau a2-tableau--voc">
+        <thead>
+          <tr>
+            <th scope="col">Allemand</th>
+            <th scope="col">Français</th>
+            <th scope="col">Exemple</th>
+            <th scope="col" class="a2-col-fav"><span class="sr-only">Favori</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in corps.vocabulaire %}
+          <tr>
+            <td class="a2-voc-de"><strong>{{ v.de }}</strong></td>
+            <td class="a2-voc-fr">{{ v.fr }}</td>
+            <td class="a2-voc-ex">{{ v.exemple }}<br><em>{{ v.exemple_fr }}</em></td>
+            <td class="a2-col-fav">
+              <button type="button" class="a2-fav" data-mot="{{ v.de }}"
+                      data-fr="{{ v.fr }}" data-ex="{{ v.exemple }}"
+                      data-lecon="{{ lecon.cle }}"
+                      aria-label="Ajouter {{ v.de }} aux mots difficiles"
+                      title="Ajouter à mes mots difficiles">☆</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------- Dialogues (au moins deux) ------------------------------- #}
+  {% for d in corps.dialogues %}
+  <section class="a2-bloc a2-bloc--dialogue">
+    <h2><span aria-hidden="true">💬</span> Dialogue {{ loop.index }} : {{ d.titre }}</h2>
+    <p class="a2-fr a2-situation">{{ d.presentation }}</p>
+    {% if d.situation %}<p class="a2-note">Situation : {{ d.situation }}</p>{% endif %}
+    <div class="a2-dialogue">
+      {% for ligne in d.lignes %}
+      <div class="a2-replique">
+        <span class="a2-qui">{{ ligne.qui }}</span>
+        <p class="a2-de">{{ ligne.de }}</p>
+        <p class="a2-fr a2-tr">{{ ligne.fr }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% if d.explications %}
+    <h3 class="a2-sous-titre">Expressions à retenir</h3>
+    <div class="a2-expressions">
+      {% for e in d.explications %}
+      <div class="a2-expression">
+        <strong>{{ e.expression }}</strong>
+        <span>{{ e.sens }}</span>
+        <p class="a2-fr">{{ e.note }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if d.prononciation %}
+    <h3 class="a2-sous-titre">Prononciation du dialogue</h3>
+    <ul class="a2-pronon-liste">
+      {% for p in d.prononciation %}
+      <li><strong>{{ p.son }}</strong> — {{ p.explication }}
+        {% if p.exemples %}<em>({{ p.exemples|join(', ') }})</em>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  {# ---------- Expression et prononciation ---------------------------- #}
+  {% if corps.expressions %}
+  <section class="a2-bloc a2-bloc--expr">
+    <h2><span aria-hidden="true">🗣️</span> Expressions courantes</h2>
+    <ul class="a2-expressions-liste">
+      {% for e in corps.expressions %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if corps.prononciation %}
+  <section class="a2-bloc a2-bloc--pronon">
+    <h2><span aria-hidden="true">🔊</span> Prononciation</h2>
+    <p class="a2-note">
+      Les transcriptions entre crochets donnent une <em>approche</em> du son en
+      français : ce ne sont pas des notations phonétiques officielles.
+    </p>
+    <div class="a2-pronon">
+      {% for p in corps.prononciation %}
+      <div class="a2-pronon-item">
+        <div class="a2-pronon-son">{{ p.son }}</div>
+        <div>
+          <p class="a2-fr">{{ p.explication }}</p>
+          {% if p.exemples %}
+          <ul class="a2-pronon-ex">
+            {% for e in p.exemples %}<li>{{ e }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------- Erreurs fréquentes -------------------------------------- #}
+  {% if corps.erreurs %}
+  <section class="a2-bloc a2-bloc--erreurs">
+    <h2><span aria-hidden="true">⚠️</span> Erreurs fréquentes des francophones</h2>
+    {% for e in corps.erreurs %}
+    <div class="a2-erreur">
+      <p class="a2-erreur-paire">
+        <span class="a2-faux">✗ {{ e.faux }}</span>
+        <span class="a2-juste">✓ {{ e.juste }}</span>
+      </p>
+      <p class="a2-fr">{{ e.pourquoi }}</p>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {# ---------- Résumé -------------------------------------------------- #}
+  {% if corps.resume %}
+  <section class="a2-bloc a2-bloc--resume">
+    <h2><span aria-hidden="true">✅</span> Résumé de la leçon</h2>
+    <p class="a2-fr">{{ corps.resume|de_gras }}</p>
+    {% if corps.essentiel %}
+    <h3 class="a2-sous-titre">L'essentiel à retenir</h3>
+    <ul class="a2-essentiel">{% for e in corps.essentiel %}<li>{{ e|de_gras }}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {# ---------- Passerelle vers les exercices (sans les afficher) -------- #}
+  <section class="a2-passerelle">
+    <div>
+      <h3>Leçon terminée ?</h3>
+      <p>La leçon se valide en la marquant lue <strong>et</strong> en réussissant
+         au moins un de ses exercices.</p>
+      {% if exercices %}
+      <p class="a2-note">
+        {% if exercices|length == 1 %}Un exercice disponible pour cette leçon.
+        {% else %}{{ exercices|length }} exercices disponibles pour cette leçon.{% endif %}
+      </p>
+      {% endif %}
+    </div>
+    <div class="a2-passerelle-actions">
+      <button type="button" class="a2-btn a2-btn--or" id="a2-terminer"
+              data-cle="{{ lecon.cle }}">
+        {{ icon('check', 15) }} J'ai terminé cette leçon
+      </button>
+      {% if exercices %}
+      <a class="a2-btn a2-btn--fantome" href="{{ url_for('a2.exercice', cle=exercices[0].cle) }}">
+        {{ icon('edit', 15) }} Passer aux exercices
+      </a>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ---------- Navigation ---------------------------------------------- #}
+  <nav class="a2-nav-lecon">
+    {% if precedente %}
+    <a class="a2-nav-item" href="{{ url_for('a2.lecon', cle=precedente.cle) }}">
+      <span>← Précédente</span><strong>{{ precedente.titre_de }}</strong></a>
+    {% else %}<span></span>{% endif %}
+    {% if suivante %}
+    <a class="a2-nav-item a2-nav-item--droite" href="{{ url_for('a2.lecon', cle=suivante.cle) }}">
+      <span>Suivante →</span><strong>{{ suivante.titre_de }}</strong></a>
+    {% endif %}
+  </nav>
+</article>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/a2.js') }}" defer></script>
+{% endblock %}

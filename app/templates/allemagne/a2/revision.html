@@ -1,0 +1,85 @@
+{% extends "allemagne/a2/_base.html" %}
+{% from "macros.html" import icon %}
+
+{# Une station : révision grammaticale, vocabulaire, compréhension, dialogue. #}
+
+{% block page_title %}{{ module.titre_de }} · A2.1{% endblock %}
+{% block a2_bandeau %}{% endblock %}
+{% block a2_espaces %}
+<a class="a2-retour" href="{{ url_for('a2.revisions') }}">{{ icon('arrow-left', 15) }} Les stations</a>
+{% endblock %}
+
+{% block a2_contenu %}
+<article class="a2-unite">
+  <header class="a2-lecon-tete">
+    <div class="a2-lecon-rubrique">
+      <span class="a2-puce">Station</span>
+      <span class="a2-puce a2-puce--min">{{ lecons|length }} leçons · {{ exercices|length }} exercices</span>
+    </div>
+    <h1>{{ module.titre_de }}</h1>
+    <p class="a2-lecon-sous">{{ module.titre_fr }}</p>
+  </header>
+
+  <section class="a2-bloc a2-bloc--intro">
+    <h2><span aria-hidden="true">📌</span> Présentation</h2>
+    <p class="a2-fr">{{ module.resume_fr }}</p>
+  </section>
+
+  {% if module.objectifs %}
+  <section class="a2-bloc a2-bloc--obj">
+    <h2><span aria-hidden="true">🎯</span> Objectifs de la station</h2>
+    <ul class="a2-objectifs">
+      {% for o in module.objectifs.split('\n') %}{% if o.strip() %}<li>{{ o }}</li>{% endif %}{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="a2-zone a2-zone--lecon">
+    <header class="a2-zone-tete">
+      <span class="a2-zone-ic" aria-hidden="true">{{ icon('book-open', 22) }}</span>
+      <div><h3>Espace LEÇON — la révision</h3><p>La théorie, en français.</p></div>
+    </header>
+    <div class="a2-liste">
+      {% for item in lecons %}
+      {% set l = item.lecon %}{% set p = item.progression %}
+      <a class="a2-ligne" href="{{ url_for('a2.lecon', cle=l.cle) }}">
+        <span class="a2-ligne-num">{{ loop.index }}</span>
+        <span class="a2-ligne-texte"><strong>{{ l.titre_de }}</strong><em>{{ l.titre_fr }}</em></span>
+        <span class="a2-ligne-meta">{{ l.minutes }} min</span>
+        {% if p and p.terminee %}<span class="a2-etat a2-etat--fini">{{ icon('check', 12) }} Terminée</span>
+        {% else %}<span class="a2-etat a2-etat--neuf">À lire</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="a2-zone a2-zone--exo">
+    <header class="a2-zone-tete">
+      <span class="a2-zone-ic" aria-hidden="true">{{ icon('edit', 22) }}</span>
+      <div><h3>Espace EXERCICE — la consolidation</h3><p>Corrigés et expliqués.</p></div>
+    </header>
+    <div class="a2-liste">
+      {% for ex in exercices %}
+      <a class="a2-ligne a2-ligne--exo" href="{{ url_for('a2.exercice', cle=ex.cle) }}">
+        <span class="a2-ligne-num a2-ligne-num--exo">{{ icon('edit', 13) }}</span>
+        <span class="a2-ligne-texte">
+          <strong>{{ ex.consigne }}</strong>
+          <em>{{ ex.type|replace('_', ' ') }} · {{ ex.palier }}</em>
+        </span>
+        {% if ex.fait %}<span class="a2-etat a2-etat--fini">{{ icon('check', 12) }} {{ ex.meilleur }} %</span>
+        {% elif ex.meilleur %}<span class="a2-etat a2-etat--cours">{{ ex.meilleur }} %</span>
+        {% else %}<span class="a2-etat a2-etat--neuf">À faire</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if evaluation %}
+  <section class="a2-bloc a2-bloc--resume">
+    <h2><span aria-hidden="true">📝</span> Évaluation de la station</h2>
+    <p><a class="a2-btn a2-btn--or" href="{{ url_for('a2.evaluation', cle=evaluation.cle) }}">
+      {{ icon('edit', 15) }} Ouvrir l'évaluation</a></p>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}
