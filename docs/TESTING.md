@@ -146,6 +146,9 @@ Prérequis : base initialisée (`python seed.py init`, `superadmin`, `seed`, `de
 
 | Date | Périmètre | Résultat |
 |---|---|---|
+| 17/12/2026 | **2810 tests automatisés** — V3.6 **build 1.062.0** : parcours d'allemand **A2.1** (14 unités, 4 stations, prononciation ; 19 modules, 57 leçons, 304 exercices, 19 évaluations), accès réservé au niveau A2, intégration non destructive (`pytest tests/ -q`) | **2810/2810** (+ 1 test ignoré) |
+| 17/12/2026 | Parcours A2.1 seul : `pytest tests/test_a2_1062.py -q` | **90/90** |
+| 17/12/2026 | `tools/verifier_integration_a2.py` (base en mémoire, 65 tables existantes relevées avant/après) | **VERDICT OK** |
 | 28/10/2026 | 19 tests automatisés (première version) | **19/19** |
 | 30/10/2026 | **167 tests automatisés** (`pytest -q`) | **167/167** |
 | 30/10/2026 | `tools/verify.py` sur l'instance locale | **281 contrôles, 0 échec** |
