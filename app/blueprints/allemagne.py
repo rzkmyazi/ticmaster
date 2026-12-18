@@ -249,6 +249,20 @@ def _donnees_assistante():
     return {"accueil_assistante": assistante.salutation()}
 
 
+@bp.app_context_processor
+def _acces_a2():
+    """`acces_a2` pour tous les gabarits : l'onglet « Cours A2.1 » de la
+    navigation (`_onglets.html`) n'existe que pour les comptes autorisés
+    (niveau A2 ou administrateur).
+
+    Même calcul que la carte A2.1 de `mes_cours`, mais servi ici aux pages qui
+    ne passent pas la valeur explicitement. Zéro requête pour un anonyme ou un
+    non-Deutsch, une seule pour un Deutsch qui n'est pas à A2.
+    """
+    from ..a2_acces import autorise_niveau
+    return {"acces_a2": autorise_niveau(getattr(g, "user", None))}
+
+
 def _maj_affichee() -> str:
     """La date de vérification des démarches, au format français."""
     return date.fromisoformat(demarches.MISE_A_JOUR).strftime("%d/%m/%Y")

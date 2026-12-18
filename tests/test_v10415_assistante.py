@@ -350,7 +350,8 @@ def test_l_onglet_assistante_est_dans_la_navigation():
     html = (GABARITS / "_onglets.html").read_text(encoding="utf-8")
     assert "allemagne.assistante_page" in html
     # Build 1.043.0 : douzième entrée, « Programme B1 » (route réelle).
-    assert len(re.findall(r'class="de-onglet\{\{', html)) == 12
+    # Build 1.063.0 : treizième entrée, « Cours A2.1 » (route réelle).
+    assert len(re.findall(r'class="de-onglet\{\{', html)) == 13
 
 
 def test_le_script_de_l_assistante_est_branche():

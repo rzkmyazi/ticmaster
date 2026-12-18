@@ -343,7 +343,9 @@ def test_l_onglet_demarches_est_dans_la_navigation():
     assert "allemagne.demarches_page" in html
     # Build 1.043.0 : le programme B1 ajoute une entrée « Programme B1 »,
     # qui pointe vers une route réelle (b1.accueil). Onze + une = douze.
-    assert len(re.findall(r'class="de-onglet\{\{', html)) == 12
+    # Build 1.063.0 : l'onglet « Cours A2.1 » (a2.accueil, sous garde
+    # `acces_a2`) s'ajoute en treizième position : douze + une = treize.
+    assert len(re.findall(r'class="de-onglet\{\{', html)) == 13
     assert "b1.accueil" in html, "l'onglet ajouté doit pointer vers une route réelle"
 
 
