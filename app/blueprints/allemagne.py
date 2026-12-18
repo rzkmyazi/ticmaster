@@ -263,6 +263,26 @@ def _acces_a2():
     return {"acces_a2": autorise_niveau(getattr(g, "user", None))}
 
 
+@bp.app_context_processor
+def _niveaux_visibles():
+    """Les niveaux scolaires que ce compte a le droit de voir (build 1.064.0).
+
+    Chaque élève ne voit que **son** niveau : la carte « Parcours A1 » de
+    `cours.html` et l'onglet « Programme B1 » de `_onglets.html` se ferment
+    aux autres — A1, A2, B1 et B2 ne se voient pas entre eux (les entrées
+    seulement : les pages restent ouvertes à l'URL, décision du fondateur).
+
+    Même mécanisme que `_etat` : `acces_de` lit le niveau principal **et** les
+    autorisations exceptionnelles, donc une exception « niveau » accordée par
+    la Super Admin rouvre l'entrée. L'Au Pair n'est pas un niveau scolaire :
+    il reste visible pour tous.
+    """
+    acces = acces_de(getattr(g, "user", None))
+    return {"niveaux_visibles": {meta["cle"] for meta in cours.NIVEAUX
+                                 if meta["cle"] != "AUP"
+                                 and acces.niveau_ouvert(meta["cle"])}}
+
+
 def _maj_affichee() -> str:
     """La date de vérification des démarches, au format français."""
     return date.fromisoformat(demarches.MISE_A_JOUR).strftime("%d/%m/%Y")
