@@ -27,7 +27,11 @@
 {#- Build 1.056.0 — LE PARCOURS A1 COMPLET : douze chapitres, avec les leçons
     et les exercices dans deux espaces séparés. Il est placé en tête parce que
     c'est le programme de référence du niveau A1 ; les leçons historiques
-    restent en dessous, intactes. -#}
+    restent en dessous, intactes.
+    Build 1.064.0 — la carte ne s'affiche qu'aux comptes qui voient le cours
+    A1 (élève A1, administrateur, compte complet ou autorisation exceptionnelle)
+    : un élève A2, B1 ou B2 ne voit pas le cours A1. -#}
+{% if 'A1' in niveaux_visibles %}
 <a class="a1-entree" href="{{ url_for('a1.accueil') }}">
   <span class="a1-entree-ic" aria-hidden="true">📘</span>
   <span class="a1-entree-texte">
@@ -36,6 +40,7 @@
   </span>
   <span class="a1-entree-cta">Ouvrir →</span>
 </a>
+{% endif %}
 {% if acces_a2 %}
 <a class="a2-entree" href="{{ url_for('a2.accueil') }}">
   <span class="a2-entree-ic" aria-hidden="true">📗</span>

@@ -1,4 +1,11 @@
-{# Navigation du tableau de bord allemand — 12 entrées, toutes réelles. #}
+{# Navigation du tableau de bord allemand — 13 entrées, toutes réelles. #}
+{# Build 1.063.0 — sur une page du parcours A2.1 (endpoint `a2.*`), `onglet`
+   est réécrit **dans ce gabarit seulement** : les routes A2 passent toujours
+   `cours`, `exercices`, … (les valeurs attendues par `data-de-page` et par
+   les espaces de `a2/_base.html`), et un `{% include %}` ne propage pas ses
+   `set` à l'extérieur. Les onglets historiques s'éteignent donc d'eux-mêmes :
+   un seul `aria-current` dans la barre. #}
+{% set onglet = 'a2' if request.endpoint and request.endpoint.startswith('a2.') else onglet %}
 <nav class="de-onglets" aria-label="Navigation de l'espace allemand">
   <a class="de-onglet{{ ' is-active' if onglet == 'accueil' }}" href="{{ url_for('allemagne.dashboard') }}"
      {% if onglet == 'accueil' %}aria-current="page"{% endif %}><span aria-hidden="true">🏠</span> Accueil</a>
@@ -27,7 +34,20 @@
   <a class="de-onglet{{ ' is-active' if onglet == 'parametres' }}" href="{{ url_for('allemagne.parametres') }}"
      {% if onglet == 'parametres' %}aria-current="page"{% endif %}><span aria-hidden="true">⚙️</span> Paramètres</a>
   {# Build 1.043.0 — PROGRAMME B1 : ajouté **après** les onze entrées existantes
-     pour ne déplacer aucun onglet (les onglets A1/A2 gardent leur ordre). #}
+     pour ne déplacer aucun onglet (les onglets A1/A2 gardent leur ordre).
+     Build 1.064.0 — visibilité par niveau : l'onglet ne s'affiche qu'aux
+     comptes qui voient le cours B1 (élève B1, administrateur, compte complet
+     ou autorisation exceptionnelle) ; un élève A1, A2 ou B2 ne le voit pas. #}
+  {% if 'B1' in niveaux_visibles %}
   <a class="de-onglet{{ ' is-active' if onglet == 'b1' }}" href="{{ url_for('b1.accueil') }}"
      {% if onglet == 'b1' %}aria-current="page"{% endif %}><span aria-hidden="true">🇩🇪</span> Programme B1</a>
+  {% endif %}
+  {# Build 1.063.0 — COURS A2.1 : ajouté **après** les entrées existantes,
+     comme le B1, pour ne déplacer aucun onglet. Le lien n'existe que pour les
+     comptes autorisés (niveau A2 ou administrateur) : les autres comptes ne
+     voient même pas l'entrée. #}
+  {% if acces_a2 %}
+  <a class="de-onglet{{ ' is-active' if onglet == 'a2' }}" href="{{ url_for('a2.accueil') }}"
+     {% if onglet == 'a2' %}aria-current="page"{% endif %}><span aria-hidden="true">📗</span> Cours A2.1</a>
+  {% endif %}
 </nav>
